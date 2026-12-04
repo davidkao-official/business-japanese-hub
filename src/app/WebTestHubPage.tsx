@@ -302,6 +302,7 @@ function WebTestRunnerEntry({ mixed = false }: { mixed?: boolean }) {
   const stopwatchHandleRef = useRef<WebTestStopwatchHandle | null>(null)
   const answersRef = useRef<RunnerAnswer[]>([])
   const startedAt = useRef<number>(0)
+  const sampleNoticeRef = useRef<HTMLElement>(null)
   const questionHeadingRef = useRef<HTMLHeadingElement>(null)
   const feedbackHeadingRef = useRef<HTMLHeadingElement>(null)
   const completionHeadingRef = useRef<HTMLHeadingElement>(null)
@@ -499,9 +500,12 @@ function WebTestRunnerEntry({ mixed = false }: { mixed?: boolean }) {
     } else if (feedback && checkpointFeedback === null) feedbackHeadingRef.current?.focus()
     else if (checkpointIndex !== null) checkpointHeadingRef.current?.focus()
     else if (feedback) feedbackHeadingRef.current?.focus()
-    else if (question) questionHeadingRef.current?.focus()
+    else if (question && index === 0 && runNumber === 0 && sampleNoticeRef.current) {
+      sampleNoticeRef.current.focus({ preventScroll: true })
+      sampleNoticeRef.current.scrollIntoView({ block: 'start', behavior: 'instant' })
+    } else if (question) questionHeadingRef.current?.focus()
     else if (finish) completionHeadingRef.current?.focus()
-  }, [feedback, checkpointFeedback, checkpointIndex, question, question?.id, finish])
+  }, [feedback, checkpointFeedback, checkpointIndex, question, question?.id, finish, index, runNumber])
   useDocumentTitle(
     family && validSearch && validMode && (mixed || (domain && category))
       ? mixed
@@ -598,7 +602,7 @@ function WebTestRunnerEntry({ mixed = false }: { mixed?: boolean }) {
         questionKey={`${index}|${question?.id ?? ''}`}
         handleRef={stopwatchHandleRef}
       />}
-      {viewState.kind === 'ready' && viewState.source.freeSample && !finish && <FreeSampleNotice signedIn={Boolean(user)} count={viewState.questions.length} mixed={mixed} />}
+      {viewState.kind === 'ready' && viewState.source.freeSample && !finish && <FreeSampleNotice noticeRef={sampleNoticeRef} signedIn={Boolean(user)} count={viewState.questions.length} mixed={mixed} />}
       <RunnerStateView signedIn={Boolean(user)} stopwatchAnswer={stopwatchAnswer} nextSampleLink={nextSampleLink} onRestart={() => setRunNumber((current) => current + 1)} questionHeadingRef={questionHeadingRef} feedbackHeadingRef={feedbackHeadingRef} completionHeadingRef={completionHeadingRef} checkpointHeadingRef={checkpointHeadingRef} categoryLabel={categoryLabel} categoryLabelFor={mixed ? (answerCategory) => labelForAnswerCategory(family.testFamily, answerCategory) : undefined} state={viewState} finish={finish} question={question} response={response} answers={answers} feedback={feedback} checkpointIndex={checkpointIndex} checkpointResponse={checkpointResponse} checkpointFeedback={checkpointFeedback} persistence={persistence} canRetryPersist={retryAvailable} lastCorrect={lastCorrect} lastExplanation={lastExplanation} setResponse={setResponse} setCheckpointResponse={setCheckpointResponse} onRetryPersist={retryPersist} onSubmit={() => {
         if (!question || state.kind !== 'ready' || response === '') return
         const correct = scoreQuestion(question, response)
@@ -766,10 +770,20 @@ function RunnerStateView({ signedIn, stopwatchAnswer, nextSampleLink, onRestart,
   </section>
 }
 
-function FreeSampleNotice({ signedIn, count, mixed = false }: { signedIn: boolean; count: number; mixed?: boolean }) {
+function FreeSampleNotice({ noticeRef, signedIn, count, mixed = false }: { noticeRef: RefObject<HTMLElement | null>; signedIn: boolean; count: number; mixed?: boolean }) {
   const ui = useStrings().learningUi
   return (
-    <section className="web-test-hub__sample-notice" aria-labelledby="web-test-sample-title">
+    <section
+      ref={noticeRef}
+      className="web-test-hub__sample-notice"
+      aria-labelledby="web-test-sample-title"
+      tabIndex={-1}
+      onFocus={({ currentTarget, target, relatedTarget }) => {
+        if (target !== currentTarget && !currentTarget.contains(relatedTarget)) {
+          currentTarget.scrollIntoView({ block: 'start', behavior: 'instant' })
+        }
+      }}
+    >
       <h2 id="web-test-sample-title">{ui.webSampleTitle}</h2>
       <p>{signedIn ? ui.webSampleSignedInBody(count, mixed) : ui.webSampleSignedOutBody(count, mixed)}</p>
       {signedIn
