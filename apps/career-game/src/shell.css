@@ -75,6 +75,7 @@ button {
 
 .career-game-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
@@ -87,10 +88,12 @@ button {
 
 .career-game-header__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-2);
   min-width: 0;
+  margin-inline-start: auto;
 }
 
 .career-game-brand {
@@ -161,6 +164,12 @@ button {
   text-align: end;
 }
 
+.career-game-status,
+.career-game-account-control__toggle {
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+}
+
 .career-game-account-control {
   position: relative;
   z-index: var(--z-header);
@@ -177,6 +186,10 @@ button {
   font-size: var(--text-xs);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
+}
+
+.career-game-account-control__toggle > span {
+  display: block;
 }
 
 .career-game-login {
