@@ -7,6 +7,8 @@ time. The GitHub `production` environment requires `SUPABASE_ACCESS_TOKEN` with
 access to project `apndyhorzaxgdbipbecq`. The CLI uses a temporary database login
 role, so the workflow uses the access token alone.
 
+Reruns skip deployment and smoke checks when the checked-out commit is no longer the current `origin/main` head.
+
 1. Print the linked migration ledger, apply pending migrations, then print and
    verify the ledger again.
 2. Deploy each `supabase/functions/*/index.ts` through the Supabase API with its
