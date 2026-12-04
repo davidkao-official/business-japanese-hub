@@ -52,7 +52,7 @@ export function AccountControl({
             setStatus('idle')
           }}
         >
-          共通アカウントでログイン
+          <span>共通アカウントでログイン</span>
         </button>
         {isOpen ? (
           <form className="career-game-login" onSubmit={handleSubmit}>
