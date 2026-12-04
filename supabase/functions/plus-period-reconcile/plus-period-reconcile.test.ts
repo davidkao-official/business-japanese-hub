@@ -99,6 +99,28 @@ describe('plus-period-reconcile', () => {
     expect(mock.rpcCalls('record_plus_membership_event')).toHaveLength(0);
   });
 
+  it('preserves cancellation requested after the active order was claimed', async () => {
+    let storedStatus = 'active';
+    const stopped = { status: 200, body: JSON.stringify({
+      MerchantTradeNo: activeOrder.merchant_trade_no, RtnCode: 1, ExecStatus: '0', ExecLog: [],
+    }) };
+    const post = vi.fn().mockImplementationOnce(() => {
+      storedStatus = 'cancel_requested';
+      return stopped;
+    }).mockResolvedValueOnce(await cancelResponse());
+    const { mock, handle } = setup({ post });
+    const rpc = mock.db.rpc;
+    vi.spyOn(mock.db, 'rpc').mockImplementation(async (fn, args) => {
+      if (fn === 'set_plus_ecpay_order_status' && args.p_status === 'ended') storedStatus = 'ended';
+      if (fn === 'end_plus_ecpay_order_if_status' && args.p_expected_status === storedStatus) storedStatus = 'ended';
+      return rpc(fn, args);
+    });
+
+    await handle();
+
+    expect(storedStatus).toBe('cancel_requested');
+  });
+
   it('uses the durable claim queue, including retries that remain open', async () => {
     const { mock, handle } = setup({ post: vi.fn().mockRejectedValue(new Error('timeout')) });
     await handle();
