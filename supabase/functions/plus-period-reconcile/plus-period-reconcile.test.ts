@@ -129,8 +129,9 @@ describe('plus-period-reconcile', () => {
   });
 
   it('reaches a paying order beyond 1,000 retained failed checkouts on the next run', async () => {
+    const createdAt = NOW.toISOString();
     const abandoned = Array.from({ length: 1000 }, (_, i) => ({
-      ...activeOrder, merchant_trade_no: `abandoned-${i}`, status: 'pending',
+      ...activeOrder, merchant_trade_no: `abandoned-${i}`, status: 'pending', created_at: createdAt,
     }));
     const post = vi.fn(async (_url: string, fields: Record<string, string>) => {
       if (fields.MerchantTradeNo.startsWith('abandoned-')) throw new Error('provider unavailable');
