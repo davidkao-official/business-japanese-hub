@@ -9,6 +9,8 @@ where key = 'plus_period_reconcile_function_url';
 create role plus_cron_vault_test nologin;
 grant usage on schema public, vault to plus_cron_vault_test;
 grant select on public.scheduled_job_config to plus_cron_vault_test;
+create policy plus_cron_vault_test_read on public.scheduled_job_config
+  for select to plus_cron_vault_test using (true);
 alter function public.scheduled_plus_period_reconcile_call() owner to plus_cron_vault_test;
 
 select throws_ok(
