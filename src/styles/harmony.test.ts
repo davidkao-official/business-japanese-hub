@@ -30,6 +30,25 @@ describe('Source & Gloss production typography and visual harmony', () => {
     expect(harmonyCss).toContain('.web-test-hub__runner fieldset > label:has(input:checked)')
   })
 
+  it('gives disabled primary buttons precedence over hover and pressed colors', () => {
+    expect(harmonyCss).toMatch(
+      /\.btn--primary:active,[^{}]*\{[^}]*\}\s*\.btn\.btn--primary:disabled[^{}]*\{[^}]*background: var\(--role-surface-inset\);[^}]*color: var\(--state-disabled-fg\);/,
+    )
+  })
+
+  it('wraps ChoiceRow text and gives the representation its own full-width line', () => {
+    expect(harmonyCss).toMatch(
+      /\.web-test-hub__runner fieldset > label \{[^}]*display: grid;[^}]*grid-template-columns: auto minmax\(0, 1fr\);[^}]*overflow-wrap: anywhere;/,
+    )
+    expect(harmonyCss).toMatch(/\.web-test-hub__runner fieldset > label > figure \{[^}]*grid-column: 1 \/ -1;/)
+  })
+
+  it('applies selected Appearance colors to the visible segment', () => {
+    expect(harmonyCss).toMatch(
+      /\.appearance-control__option--active \.appearance-control__label \{[^}]*background: var\(--role-accent-background\);[^}]*color: var\(--role-accent-foreground\);/,
+    )
+  })
+
   it('aligns initial Reader paper theme with an explicit app data-theme', () => {
     const root = document.documentElement
     const previous = root.getAttribute('data-theme')

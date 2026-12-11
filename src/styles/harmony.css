@@ -425,7 +425,7 @@ output {
   color: var(--role-text-secondary);
 }
 
-.appearance-control__option:has(input:checked) {
+.appearance-control__option--active .appearance-control__label {
   background: var(--role-accent-background);
   color: var(--role-accent-foreground);
   font-weight: var(--weight-bold);
@@ -507,6 +507,13 @@ output {
   background: var(--role-action-primary-pressed);
   border-color: var(--role-action-primary-pressed);
   transform: none;
+}
+
+.btn.btn--primary:disabled,
+.reading-save__button:not(.reading-save__button--quiet):disabled {
+  background: var(--role-surface-inset);
+  border-color: var(--role-border-subtle);
+  color: var(--state-disabled-fg);
 }
 
 .btn--secondary,
@@ -649,7 +656,8 @@ output {
 }
 
 .web-test-hub__runner fieldset > label {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--space-3);
   min-block-size: var(--choice-min);
@@ -660,8 +668,13 @@ output {
   color: var(--role-text-primary);
   font-size: var(--size-body);
   line-height: 1.5;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.web-test-hub__runner fieldset > label > figure {
+  grid-column: 1 / -1;
 }
 
 .web-test-hub__runner fieldset > label:hover {
@@ -685,7 +698,6 @@ output {
 .web-test-hub__runner fieldset > label > input[type='checkbox'] {
   inline-size: 1.125rem;
   block-size: 1.125rem;
-  flex-shrink: 0;
   margin: 0;
   accent-color: var(--role-action-primary-background);
 }
