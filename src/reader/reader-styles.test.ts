@@ -232,11 +232,11 @@ describe('Reader design contract', () => {
     document.body.append(fixture)
     try {
       const cases = [
-        ['.book-hero__title', '.book-hero__title em', 'var(--font-serif)', 'var(--font-en)'],
-        ['.about-page__title', '.about-page__title em', 'var(--font-serif)', 'var(--font-en)'],
+        ['.book-hero__title', '.book-hero__title em', 'var(--font-sans)', 'var(--font-en)'],
+        ['.about-page__title', '.about-page__title em', 'var(--font-sans)', 'var(--font-en)'],
         ['.concept-c-home', '.concept-c-home em', 'var(--font-sans)', 'var(--font-zh-hant)'],
-        ['.plus-audience h2', '.plus-audience em', 'var(--font-serif)', 'var(--font-ko)'],
-        ['.learning-modes__title', '.learning-modes__title em', 'var(--font-serif)', 'var(--font-zh-hans)'],
+        ['.plus-audience h2', '.plus-audience em', 'var(--font-sans)', 'var(--font-ko)'],
+        ['.learning-modes__title', '.learning-modes__title em', 'var(--font-sans)', 'var(--font-zh-hans)'],
         ['.reader-main', '.reader-main em', 'var(--font-reader-serif)', 'var(--font-en)'],
       ] as const
       for (const [roleSelector, boundarySelector, roleFont, languageFont] of cases) {
