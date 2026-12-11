@@ -1,5 +1,5 @@
 import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom'
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useMemo, type ComponentType } from 'react'
 import {
   AuthProvider,
   createBrowserPlatformServices,
@@ -44,11 +44,34 @@ import {
 import type { LibraryLearningEvidenceRepository } from './lib/learning/repository'
 import { SupabaseLibraryLearningEvidenceRepository } from './lib/learning/supabase'
 
-const BookPage = lazy(() => import('./app/BookPage').then(({ BookPage }) => ({ default: BookPage })))
-const LibraryLinkPage = lazy(() => import('./app/LibraryLinkPage').then(({ LibraryLinkPage }) => ({ default: LibraryLinkPage })))
-const LibraryPage = lazy(() => import('./app/LibraryPage').then(({ LibraryPage }) => ({ default: LibraryPage })))
-const ReadDetailPage = lazy(() => import('./app/ReadDetailPage').then(({ ReadDetailPage }) => ({ default: ReadDetailPage })))
-const ReaderPage = lazy(() => import('./reader/ReaderPage').then(({ ReaderPage }) => ({ default: ReaderPage })))
+const BookPage = lazyRoute(() => import('./app/BookPage').then(({ BookPage }) => ({ default: BookPage })))
+const LibraryLinkPage = lazyRoute(() => import('./app/LibraryLinkPage').then(({ LibraryLinkPage }) => ({ default: LibraryLinkPage })))
+const LibraryPage = lazyRoute(() => import('./app/LibraryPage').then(({ LibraryPage }) => ({ default: LibraryPage })))
+const ReadDetailPage = lazyRoute(() => import('./app/ReadDetailPage').then(({ ReadDetailPage }) => ({ default: ReadDetailPage })))
+const ReaderPage = lazyRoute(() => import('./reader/ReaderPage').then(({ ReaderPage }) => ({ default: ReaderPage })), ReaderLoadError)
+
+function lazyRoute(load: () => Promise<{ default: ComponentType }>, errorPage = RouteLoadError) {
+  return lazy(() => load().catch((error: unknown) => {
+    console.error('Failed to load route module', error)
+    return { default: errorPage }
+  }))
+}
+
+function RouteLoadError() {
+  const { app } = useStrings()
+  return (
+    <div className="library-state">
+      <p role="alert">{app.routeLoadFailed}</p>
+      <button type="button" className="btn btn--ghost" onClick={() => window.location.reload()}>
+        {app.reloadPage}
+      </button>
+    </div>
+  )
+}
+
+function ReaderLoadError() {
+  return <main className="app-main"><RouteLoadError /></main>
+}
 
 function RouteLoading() {
   const strings = useStrings()
