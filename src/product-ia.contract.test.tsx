@@ -89,6 +89,9 @@ describe('Issue #108 — canonical learning-service IA', () => {
       ['/books/meeting-japanese/read/meeting-purpose', '成果から逆算する会議設計'],
     ]) {
       const view = renderAt(path)
+      expect(
+        screen.queryByRole('heading', { name: 'ページが見つかりません' }),
+      ).not.toBeInTheDocument()
       expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
       view.unmount()
     }
