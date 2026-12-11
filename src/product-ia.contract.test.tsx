@@ -82,16 +82,17 @@ describe('Issue #108 — canonical learning-service IA', () => {
     }
   })
 
-  it('positions historical Library / Book / Reader routes as preserved compatibility paths', () => {
-    for (const path of [
-      '/library',
-      '/books/meeting-japanese',
-      '/books/meeting-japanese/read/meeting-purpose',
+  it('positions historical Library / Book / Reader routes as preserved compatibility paths', async () => {
+    for (const [path, heading] of [
+      ['/library', 'マイライブラリ'],
+      ['/books/meeting-japanese', '会議の日本語'],
+      ['/books/meeting-japanese/read/meeting-purpose', '成果から逆算する会議設計'],
     ]) {
       const view = renderAt(path)
       expect(
         screen.queryByRole('heading', { name: 'ページが見つかりません' }),
       ).not.toBeInTheDocument()
+      expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
       view.unmount()
     }
   })

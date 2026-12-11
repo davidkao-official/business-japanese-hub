@@ -49,6 +49,7 @@ function renderShellRoutes(initialEntries: string[]) {
  */
 describe('application shell', () => {
   afterEach(() => {
+    vi.doUnmock('./app/LibraryLinkPage')
     vi.restoreAllMocks()
     vi.unstubAllEnvs()
     window.history.replaceState(null, '', '/')
@@ -136,6 +137,32 @@ describe('application shell', () => {
     render(<App />)
 
     expect(await screen.findByRole('heading', { name: 'マイライブラリ' })).toBeInTheDocument()
+  })
+
+  it('loads a direct Reader chapter outside the site chrome', async () => {
+    window.history.replaceState(null, '', '/books/meeting-japanese/read/meeting-purpose')
+
+    render(<App />)
+
+    expect(screen.getByRole('status')).toHaveTextContent('読み込み中…')
+    expect(await screen.findByRole('heading', { level: 1, name: '成果から逆算する会議設計' })).toBeInTheDocument()
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
+  })
+
+  it('keeps the site shell mounted when a route chunk fails to load', async () => {
+    vi.doMock('./app/LibraryLinkPage', () => {
+      throw new Error('Failed to fetch dynamically imported module')
+    })
+    window.history.replaceState(null, '', '/library-link')
+
+    render(<App />)
+    const header = screen.getByRole('banner')
+
+    const main = within(screen.getByRole('main'))
+    expect(await main.findByRole('alert')).toHaveTextContent('ページを読み込めませんでした。')
+    expect(main.getByRole('button', { name: 'ページを再読み込み' })).toBeInTheDocument()
+    expect(screen.getByRole('banner')).toBe(header)
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
 
   it('surfaces the slug param on the book route', () => {
