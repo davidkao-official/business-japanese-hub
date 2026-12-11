@@ -1285,3 +1285,222 @@ button {
     transform: none;
   }
 }
+
+/* =====================================================================
+ * Source & Gloss on Tachiko — Career Game Family Harmony & Mobile Fix
+ * ===================================================================== */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
+  font-feature-settings: 'kern' 1, 'liga' 1, 'palt' 0;
+}
+
+.career-game-shell {
+  --game-paper: var(--role-surface-content);
+  --game-paper-muted: var(--role-surface-inset);
+  --game-ink: var(--role-text-primary);
+  --game-ink-muted: var(--role-text-secondary);
+  --game-rule: var(--role-border-control);
+  --game-rule-soft: var(--role-border-subtle);
+  --game-stamp: var(--role-action-primary-background);
+}
+
+.career-game-header {
+  background: var(--chrome-head);
+  border-block-start: 0;
+  border-block-end: 1px solid var(--role-border-subtle);
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}
+
+.career-game-brand__product,
+.case-eyebrow,
+.case-progress__label,
+.career-game-status,
+.file-index,
+.section-label,
+.case-cover__registry,
+.case-directory__meta,
+.case-directory__open,
+.case-facts dd {
+  font-family: var(--font-sans);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.career-game-brand__product {
+  font-family: var(--font-en);
+  font-size: var(--size-ui);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.career-game-status,
+.product-switch a,
+.career-game-account-control__toggle,
+.career-game-account__sign-out {
+  white-space: nowrap;
+}
+
+.product-switch a,
+.career-game-account-control__toggle,
+.career-game-account__sign-out,
+.career-game-login,
+.career-game-login input,
+.career-game-login button {
+  font-family: var(--font-sans);
+  border-radius: var(--radius-control);
+}
+
+.product-switch a,
+.career-game-account-control__toggle,
+.career-game-account__sign-out {
+  font-size: var(--size-caption);
+  font-weight: var(--weight-medium);
+  border-color: var(--role-border-control);
+  background: var(--role-surface-content);
+  color: var(--role-text-primary);
+}
+
+.product-switch a:hover,
+.career-game-account-control__toggle:hover,
+.career-game-account__sign-out:hover {
+  background: var(--role-surface-inset);
+  border-color: var(--role-border-control);
+  color: var(--role-text-primary);
+}
+
+.case-cover h1,
+.case-sheet h1,
+.case-directory__title,
+.case-directory__header h2,
+.progress-status-panel h1 {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-bold);
+  font-feature-settings: 'kern' 1, 'liga' 1;
+  letter-spacing: -0.01em;
+  line-height: var(--leading-title);
+  text-wrap: balance;
+  word-break: auto-phrase;
+  line-break: strict;
+}
+
+.case-cover h1 {
+  font-size: var(--size-display);
+  line-height: var(--leading-display);
+}
+
+.case-cover__subtitle {
+  word-break: auto-phrase;
+  line-break: strict;
+  text-wrap: balance;
+}
+
+.case-sheet h1 {
+  font-size: var(--size-title-1);
+}
+
+.scene-sheet__narrative,
+.dialogue blockquote p {
+  font-family: var(--font-material);
+  font-size: var(--size-material);
+  line-height: var(--leading-material);
+  text-wrap: pretty;
+}
+
+.case-cover,
+.case-sheet,
+.case-directory__link,
+.progress-status-panel,
+.decision-choice,
+.meter-readout__item {
+  border-radius: var(--radius-control);
+  border-color: var(--role-border-subtle);
+  box-shadow: none;
+}
+
+.case-cover::after {
+  border-radius: calc(var(--radius-control) - 2px);
+}
+
+.case-sheet__header {
+  border-block-start: 0;
+  border-block-end-color: var(--role-border-subtle);
+}
+
+.case-cover__stamp {
+  border-radius: var(--radius-chip);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-bold);
+  border-width: 1px;
+  border-color: var(--role-accent-foreground);
+  color: var(--role-accent-foreground);
+  background: var(--role-accent-background);
+}
+
+.primary-action,
+.career-game-login button {
+  border: 1px solid var(--role-action-primary-background);
+  border-radius: var(--radius-control);
+  background: var(--role-action-primary-background);
+  color: var(--role-action-primary-foreground);
+  font-family: var(--font-sans);
+  font-size: var(--size-ui);
+  font-weight: var(--weight-bold);
+}
+
+.primary-action:hover,
+.career-game-login button:hover {
+  border-color: var(--role-action-primary-hover);
+  background: var(--role-action-primary-hover);
+  transform: none;
+}
+
+.decision-choice {
+  border: 1px solid var(--role-border-control);
+  min-block-size: var(--choice-min);
+}
+
+.decision-choice:hover {
+  border-color: var(--role-selection-active-border);
+  background: var(--role-selection-row-background);
+  transform: none;
+}
+
+.case-facts dd,
+.case-progress__number,
+.meter-readout output,
+.judgment-summary li strong {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 37.5rem) {
+  .career-game-header {
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-2);
+  }
+
+  .career-game-header__actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .career-game-account-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+
+  .career-game-status {
+    text-align: start;
+  }
+}

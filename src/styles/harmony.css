@@ -1,0 +1,763 @@
+/* =====================================================================
+ * Source & Gloss on Tachiko — Production Typography & Visual Harmony
+ * ---------------------------------------------------------------------
+ * Unifies the site's typography roles, Japanese typesetting details,
+ * geometry (7px controls / 4px chips), Tachiko porcelain header chrome,
+ * primary/secondary button hierarchy, and SPI Runner ChoiceRow surfaces
+ * per docs/design-system.md (v3.0.1) without breaking domain contracts.
+ *
+ * Rules:
+ * - Zero raw hex values (tokens only: --role-*, --state-*, --bjh-*).
+ * - UI & headings: always Gothic (--font-sans / :lang() stacks), weight 600.
+ * - Source material: Japanese Mincho (--font-material) on white sheets.
+ * - No uppercase monospace English eyebrows; minimum info size 13px.
+ * - Unified control radius 7px (--radius-control); chips 4px (--radius-chip).
+ * ===================================================================== */
+
+/* ---------------------------------------------------------------------
+ * 1. Modern Japanese Typography & Global Legibility Baseline
+ * --------------------------------------------------------------------- */
+html {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--size-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-ja);
+  letter-spacing: 0;
+  font-feature-settings: 'kern' 1, 'liga' 1, 'palt' 0;
+  color: var(--role-text-primary);
+  background-color: var(--role-surface-chrome);
+}
+
+p,
+li,
+dd {
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+/* Headings: always Gothic (--font-sans), semibold 600, tight Japanese kinsoku. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0;
+  line-height: var(--leading-title);
+  text-wrap: balance;
+  line-break: strict;
+  word-break: normal;
+  word-break: auto-phrase;
+  font-feature-settings: 'kern' 1, 'liga' 1;
+}
+
+/* Preserve Reader headings' independent color palette while using clean Gothic/Reader sizing. */
+.reader-shell h1,
+.reader-shell h2,
+.reader-shell h3,
+.reader-shell h4 {
+  color: var(--reader-text);
+}
+
+.reader-dialog__panel h2,
+.reader-dialog__title {
+  color: var(--role-text-primary);
+}
+
+/* Tabular numerals for counts, prices, dates, timers, and data tables. */
+.plus-price__amount,
+.reading-count,
+.web-test-hub__category > p,
+.web-test-hub__runner table,
+.web-test-hub__stopwatch-readings dd,
+.concept-journey__number,
+.concept-pillar__index,
+.book-toc-preview__order,
+time,
+output {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* ---------------------------------------------------------------------
+ * 2. Three-Role Typography Convergence
+ *    Role A: Interface & Headings -> Gothic (--font-sans), 600, Tachiko ladder
+ * --------------------------------------------------------------------- */
+.site-header__brand,
+.mobile-menu__brand,
+.page__title,
+.concept-home-hero__title,
+.about-page__contrast,
+.storefront-masthead .page__title,
+.page[aria-labelledby='home-title'] > .page__title,
+.about-page__title,
+.plus-hero .page__title,
+.reading-title,
+.reading-article__header h1,
+.reading-preview-meta h1,
+.spi-explainer__hero h1,
+.book-hero__title,
+.featured-book__title,
+.book-card__title,
+.continue-reading__title,
+.library-book__title,
+.reader-gate__title,
+.receipt__title,
+.product-mode-page__intro .page__title,
+.learning-modes__title,
+.learning-modes__link-label,
+.product-mode-page__capability h2,
+.product-mode-page__next h2,
+.about-page__section > h2,
+.about-page__section > h3,
+.about-page__founder-story > h3,
+.about-profile h3,
+.plus-availability h2,
+.plus-audience h2,
+.plus-value h2,
+.plus-membership h2,
+.plus-access h2,
+.plus-surfaces h3,
+.plus-price__amount,
+.reading-section-heading h2,
+.reading-books h2,
+.reading-plus-note h2,
+.reading-card h3,
+.reading-material h2,
+.reading-article__body h2,
+.reading-related h2,
+.spi-explainer__section h2,
+.spi-explainer__cta h2,
+.spi-explainer__sources h2,
+.web-test-hub__families > h2,
+.web-test-hub__family-title,
+.web-test-hub__category h3,
+.web-test-hub__runner-handoff h2,
+.web-test-hub__sample-notice h2,
+.my-learning-page__next h2,
+.my-learning-page__section h2,
+.my-learning-page__state h2,
+.learning-unit-flow h2,
+.learning-unit-page__note h2,
+.practice-activity-card h2,
+.storefront-catalog > .section-title,
+.book-section > .section-title,
+#profiles .section-title,
+.career-game-callout h2 {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0;
+}
+
+/* Display scale (public acquisition heroes: calm, balanced 28–40px). */
+.concept-home-hero__title,
+.about-page__title,
+.plus-hero .page__title,
+.reading-title,
+.spi-explainer__hero h1 {
+  font-size: var(--size-display);
+  line-height: var(--leading-display);
+  letter-spacing: -0.015em;
+  max-width: 24ch;
+}
+
+/* Page title scale (28px / 1.45). */
+.reading-article__header h1,
+.reading-preview-meta h1,
+.book-hero__title,
+.workplace-learn__detail-header h1,
+.product-mode-page__intro .page__title,
+.my-learning-page .page__title {
+  font-size: var(--size-title-1);
+  line-height: var(--leading-title);
+  max-width: 28ch;
+}
+
+/* Section title scale (20px / 1.45). */
+.about-page__section > h2,
+.plus-availability h2,
+.plus-audience h2,
+.plus-value h2,
+.plus-membership h2,
+.plus-access h2,
+.reading-section-heading h2,
+.reading-books h2,
+.reading-plus-note h2,
+.reading-material h2,
+.reading-article__body h2,
+.reading-related h2,
+.spi-explainer__section h2,
+.spi-explainer__cta h2,
+.spi-explainer__sources h2,
+.web-test-hub__families > h2,
+.web-test-hub__runner-handoff h2,
+.my-learning-page__next h2,
+.my-learning-page__section h2,
+.my-learning-page__state h2,
+.learning-modes__title,
+.workplace-learn__section-heading h2,
+.storefront-catalog > .section-title,
+.book-section > .section-title,
+#profiles .section-title,
+.career-game-callout h2 {
+  font-size: var(--size-title-2);
+  line-height: var(--leading-title);
+}
+
+/* Subsection / card title scale (18px / 1.5). */
+.about-page__section > h3,
+.about-profile h3,
+.plus-surfaces h3,
+.reading-card h3,
+.web-test-hub__family-title,
+.web-test-hub__category h3,
+.web-test-hub__sample-notice h2,
+.workplace-learn__item h3,
+.workplace-learn__body h2,
+.workplace-learn__related h2,
+.book-card__title,
+.featured-book__title {
+  font-size: var(--size-title-3);
+  line-height: 1.5;
+}
+
+/* Normalize weights (eliminate 650 / 700 drift across Japanese Gothic faces). */
+.workplace-learn__eyebrow,
+.workplace-learn__access,
+.workplace-learn__save-label,
+.reading-eyebrow,
+.reading-kicker,
+.concept-home-hero__badge {
+  font-weight: var(--weight-medium);
+}
+
+/* Lead & tagline readability: Gothic gloss tone, calm line-height. */
+.about-page__tagline,
+.spi-explainer__dek,
+.reading-lead,
+.book-hero__subtitle,
+.featured-book__subtitle {
+  font-family: var(--font-sans);
+  font-size: var(--size-title-3);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-ja);
+  color: var(--bjh-text-gloss);
+  max-width: var(--measure-ja);
+}
+
+/* Retire uppercase monospace English eyebrows; use calm 13px Japanese caption. */
+.plus-page__eyebrow,
+.plus-access__label,
+.plus-value__label,
+.plus-price__label,
+.reading-eyebrow,
+.reading-kicker,
+.about-page__eyebrow,
+.about-page__section-label,
+.spi-explainer__eyebrow,
+.spi-explainer__label,
+.learning-modes__label,
+.product-mode-page__eyebrow,
+.my-learning-page__section-label,
+.featured-book__kicker,
+.career-game-callout__kicker,
+.workplace-learn__eyebrow,
+.learning-unit-page__label,
+.practice-activity-card__label,
+.concept-home-visual__label,
+.concept-home-visual__paper-kicker,
+.concept-home-visual__paper-annotation,
+.book-metadata dt,
+.web-test-hub__category > p {
+  font-family: var(--font-sans);
+  font-size: var(--size-caption);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  text-transform: none;
+  color: var(--role-text-secondary);
+}
+
+/* ---------------------------------------------------------------------
+ * 3. Role B: Japanese Source Material Plane (Mincho on white sheet)
+ *    Role C: Japanese Gloss / Commentary (Gothic --bjh-text-gloss)
+ * --------------------------------------------------------------------- */
+.web-test-hub__prompt,
+.reading-material p,
+.workplace-learn__body blockquote,
+.editorial-example__expression {
+  font-family: var(--font-material);
+  font-size: var(--size-material);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-material);
+  letter-spacing: 0;
+  color: var(--role-text-primary);
+  max-width: var(--measure-material);
+}
+
+.workplace-learn__body blockquote {
+  padding: var(--space-5);
+  border: 1px solid var(--role-border-subtle);
+  border-inline-start: 3px solid var(--role-action-primary-background);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
+}
+
+.reading-material {
+  padding: var(--space-6);
+  border: 1px solid var(--role-border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
+}
+
+.workplace-learn__body p,
+.reading-article__body p,
+.web-test-hub__explanation-layer p,
+.about-page__section p,
+.spi-explainer__section p {
+  color: var(--bjh-text-gloss);
+  font-size: var(--size-body);
+  line-height: var(--leading-ja);
+  max-width: var(--measure-ja);
+}
+
+/* ---------------------------------------------------------------------
+ * 4. Shell: Tachiko Porcelain Header, Prism Mark, View-Tab Grammar
+ * --------------------------------------------------------------------- */
+.site-header {
+  background: var(--chrome-head);
+  border-bottom: 1px solid var(--role-border-subtle);
+  backdrop-filter: none;
+}
+
+.site-header__brand,
+.mobile-menu__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+  color: var(--role-text-primary);
+  text-decoration: none;
+}
+
+/* Tachiko family prism container mark (CSS-only, keeps accessible link name intact). */
+.site-header__brand::before,
+.mobile-menu__brand::before {
+  content: '「」';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.875rem;
+  block-size: 1.875rem;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--role-action-primary-background);
+  color: var(--role-action-primary-foreground);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.08em;
+  line-height: 1;
+}
+
+.site-nav__link {
+  color: var(--role-text-secondary);
+  font-size: var(--size-ui);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.site-nav__link:hover {
+  color: var(--role-text-primary);
+}
+
+.site-nav__link[aria-current='page'],
+.site-nav__link.is-active {
+  color: var(--role-accent-foreground);
+  font-weight: var(--weight-bold);
+  box-shadow: inset 0 -2px 0 var(--role-selection-active-border);
+}
+
+/* Plus link in header -> Tachiko 4px accent chip (retire 0px sharp box). */
+.site-header__tools .site-nav__link--membership {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--role-accent-background);
+  border-radius: var(--radius-chip);
+  background: var(--role-accent-background);
+  color: var(--role-accent-foreground);
+  font-size: var(--size-caption);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.site-header__tools .site-nav__link--membership:hover {
+  border-color: var(--role-selection-active-border);
+  background: var(--role-accent-background);
+  color: var(--role-accent-foreground);
+}
+
+/* Appearance segmented control -> Tachiko 7px control radius (retire 999px pill). */
+.appearance-control {
+  border: 1px solid var(--role-border-control);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
+  padding: 2px;
+}
+
+.appearance-control__option {
+  border-radius: calc(var(--radius-control) - 2px);
+  font-size: var(--size-caption);
+  color: var(--role-text-secondary);
+}
+
+.appearance-control__option--active .appearance-control__label {
+  background: var(--role-accent-background);
+  color: var(--role-accent-foreground);
+  font-weight: var(--weight-bold);
+}
+
+/* Header account action -> Tachiko secondary button (retire heavy solid black slab). */
+.site-header .account-control > .btn,
+.site-header .account-control:not(.account-control--signed-in) > .btn {
+  min-block-size: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--role-border-control);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
+  color: var(--role-text-primary);
+  font-size: var(--size-ui);
+  font-weight: var(--weight-medium);
+}
+
+.site-header .account-control > .btn:hover,
+.site-header .account-control:not(.account-control--signed-in) > .btn:hover {
+  background: var(--role-surface-inset);
+  border-color: var(--role-border-control);
+  color: var(--role-text-primary);
+}
+
+.site-menu-toggle {
+  border: 1px solid var(--role-border-control);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
+  color: var(--role-text-primary);
+}
+
+/* ---------------------------------------------------------------------
+ * 5. Unified Controls & Geometry: 7px Buttons/Inputs, 4px Chips
+ *    (Retires 999px pill buttons and 0px sharp-corner buttons)
+ * --------------------------------------------------------------------- */
+.btn,
+.featured-book .btn,
+.book-hero .btn,
+.storefront-offer .btn,
+.concept-home-hero__action,
+.reading-save__button,
+.reading-categories button,
+.workplace-learn__filters button,
+.web-test-hub__mode-list a {
+  border-radius: var(--radius-control);
+  min-block-size: var(--control-h);
+  font-family: var(--font-sans);
+  font-size: var(--size-ui);
+  line-height: 1.3;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.btn--primary,
+.featured-book .btn--primary,
+.book-hero .btn--primary,
+.storefront-offer .btn--primary,
+.concept-home-hero__action--primary,
+.reading-save__button:not(.reading-save__button--quiet) {
+  background: var(--role-action-primary-background);
+  border: 1px solid var(--role-action-primary-background);
+  color: var(--role-action-primary-foreground);
+  font-weight: var(--weight-bold);
+}
+
+.btn--primary:hover,
+.featured-book .btn--primary:hover,
+.book-hero .btn--primary:hover,
+.storefront-offer .btn--primary:hover,
+.concept-home-hero__action--primary:hover,
+.reading-save__button:not(.reading-save__button--quiet):hover {
+  background: var(--role-action-primary-hover);
+  border-color: var(--role-action-primary-hover);
+  color: var(--role-action-primary-foreground);
+}
+
+.btn--primary:active,
+.concept-home-hero__action--primary:active {
+  background: var(--role-action-primary-pressed);
+  border-color: var(--role-action-primary-pressed);
+  transform: none;
+}
+
+.btn.btn--primary:disabled,
+.reading-save__button:not(.reading-save__button--quiet):disabled {
+  background: var(--role-surface-inset);
+  border-color: var(--role-border-subtle);
+  color: var(--state-disabled-fg);
+}
+
+.btn--secondary,
+.btn--ghost,
+.featured-book .btn--secondary,
+.book-hero .btn--secondary,
+.storefront-offer .btn--secondary,
+.featured-book .btn--ghost,
+.book-hero .btn--ghost,
+.storefront-offer .btn--ghost,
+.concept-home-hero__action--secondary,
+.reading-save__button--quiet,
+.reading-categories button,
+.workplace-learn__filters button,
+.web-test-hub__mode-list a {
+  background: var(--role-surface-content);
+  border: 1px solid var(--role-border-control);
+  color: var(--role-text-primary);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.btn--secondary:hover,
+.btn--ghost:hover,
+.featured-book .btn--secondary:hover,
+.book-hero .btn--secondary:hover,
+.storefront-offer .btn--secondary:hover,
+.featured-book .btn--ghost:hover,
+.book-hero .btn--ghost:hover,
+.storefront-offer .btn--ghost:hover,
+.concept-home-hero__action--secondary:hover,
+.reading-save__button--quiet:hover,
+.reading-categories button:hover,
+.workplace-learn__filters button:hover,
+.web-test-hub__mode-list a:hover {
+  background: var(--role-surface-inset);
+  border-color: var(--role-border-control);
+  color: var(--role-text-primary);
+}
+
+/* Chips: 4px radius, >=13px readable text. */
+.concept-home-hero__badge,
+.workplace-learn__access,
+.reading-access {
+  border-radius: var(--radius-chip);
+  font-size: var(--size-caption);
+  padding: 0.25rem 0.625rem;
+}
+
+.concept-home-visual__paper {
+  border-radius: var(--radius-control);
+  box-shadow: none;
+  border: 1px solid var(--role-border-subtle);
+}
+
+.concept-home-visual__paper-title {
+  font-size: var(--size-title-2);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-title);
+  letter-spacing: 0;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+/* ---------------------------------------------------------------------
+ * 6. Surfaces, Cards & Inset Separation (design-system §4.1)
+ * --------------------------------------------------------------------- */
+.plus-price,
+.web-test-hub__family-link,
+.web-test-hub__category,
+.web-test-hub__runner-handoff,
+.web-test-hub__sample-notice,
+.web-test-hub__stopwatch,
+.practice-activity-card,
+.workplace-learn__save,
+.workplace-learn__sample-note,
+.workplace-learn__self-practice textarea,
+.reading-save {
+  border-radius: var(--radius-control);
+  border: 1px solid var(--role-border-subtle);
+}
+
+.web-test-hub__sample-notice {
+  border-inline-start: 3px solid var(--role-action-primary-background);
+  scroll-margin-top: calc(var(--site-header-h) + var(--space-5));
+}
+
+.plus-price {
+  border-color: var(--role-border-subtle);
+  background: var(--role-surface-content);
+}
+
+.plus-price__amount {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: var(--weight-bold);
+  color: var(--role-text-primary);
+}
+
+.reading-page,
+.reading-detail {
+  padding-block: var(--space-6) var(--space-8);
+}
+
+.reading-masthead {
+  padding-block-end: var(--space-6);
+}
+
+/* ---------------------------------------------------------------------
+ * 7. SPI Practice Runner -> Source & Gloss Sheet + ChoiceRow Grammar
+ * --------------------------------------------------------------------- */
+.web-test-hub__runner {
+  padding: var(--space-6);
+  border: 1px solid var(--role-border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
+  box-shadow: none;
+  scroll-margin-top: calc(var(--site-header-h) + var(--space-5));
+}
+
+.web-test-hub__prompt {
+  margin: 0;
+  padding: var(--space-4) 0;
+  border-block: 1px solid var(--role-border-subtle);
+  scroll-margin-top: calc(var(--site-header-h) + var(--space-6));
+}
+
+.web-test-hub__runner fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  gap: var(--space-2);
+}
+
+.web-test-hub__runner fieldset > legend {
+  padding: 0;
+  margin-bottom: var(--space-3);
+  color: var(--role-text-secondary);
+  font-size: var(--size-caption);
+  font-weight: var(--weight-medium);
+}
+
+.web-test-hub__runner fieldset > label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--choice-min);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--role-border-control);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
+  color: var(--role-text-primary);
+  font-size: var(--size-body);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.web-test-hub__runner fieldset > label > figure {
+  grid-column: 1 / -1;
+}
+
+.web-test-hub__runner fieldset > label:hover {
+  background: var(--role-surface-inset);
+  border-color: var(--role-selection-active-border);
+}
+
+.web-test-hub__runner fieldset > label:has(input:checked) {
+  border: 2px solid var(--role-selection-active-border);
+  padding: calc(var(--space-3) - 1px) calc(var(--space-4) - 1px);
+  background: var(--role-selection-row-background);
+  font-weight: var(--weight-medium);
+}
+
+.web-test-hub__runner fieldset > label:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--role-focus-ring);
+  outline-offset: var(--focus-gap);
+}
+
+.web-test-hub__runner fieldset > label > input[type='radio'],
+.web-test-hub__runner fieldset > label > input[type='checkbox'] {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  accent-color: var(--role-action-primary-background);
+}
+
+.web-test-hub__runner fieldset > label > input:focus-visible {
+  outline: none;
+}
+
+.web-test-hub__runner > button {
+  justify-self: start;
+  min-block-size: var(--control-h);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--role-action-primary-background);
+  border-radius: var(--radius-control);
+  background: var(--role-action-primary-background);
+  color: var(--role-action-primary-foreground);
+  font-size: var(--size-ui);
+  font-weight: var(--weight-bold);
+}
+
+.web-test-hub__runner > button:hover:not(:disabled) {
+  background: var(--role-action-primary-hover);
+  border-color: var(--role-action-primary-hover);
+}
+
+.web-test-hub__runner > button:disabled {
+  background: var(--role-surface-inset);
+  border-color: var(--role-border-subtle);
+  color: var(--state-disabled-fg);
+  opacity: 1;
+}
+
+.web-test-hub__runner figure {
+  border: 1px solid var(--role-border-subtle);
+  border-inline-start: 3px solid var(--role-action-primary-background);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-inset);
+}
+
+.web-test-hub__runner th {
+  background: var(--role-grid-header-background);
+  color: var(--role-grid-header-foreground);
+  font-weight: var(--weight-medium);
+  font-size: var(--size-ui);
+}
+
+.web-test-hub__runner td {
+  font-size: var(--size-ui);
+}
+
+@media (max-width: 37.5rem) {
+  .web-test-hub__runner {
+    padding: var(--space-4);
+  }
+
+  .web-test-hub__runner > button {
+    justify-self: stretch;
+  }
+
+  .reading-material {
+    padding: var(--space-4);
+  }
+}

@@ -31,8 +31,14 @@ export const DEFAULT_READER_SETTINGS: ReaderSettings = {
   font: 'serif',
 }
 
-/** OS-level color scheme, applied as the initial theme before the user chooses. */
+/** Respect explicit app theme first; otherwise fall back to OS color scheme. */
 export function initialReaderSettings(): ReaderSettings {
+  if (typeof document !== 'undefined') {
+    const appTheme = document.documentElement.getAttribute('data-theme')
+    if (appTheme === 'light' || appTheme === 'dark') {
+      return { ...DEFAULT_READER_SETTINGS, theme: appTheme }
+    }
+  }
   const prefersDark =
     typeof window !== 'undefined' &&
     !!window.matchMedia?.('(prefers-color-scheme: dark)')?.matches
