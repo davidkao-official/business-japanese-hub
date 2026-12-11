@@ -138,6 +138,16 @@ describe('application shell', () => {
     expect(await screen.findByRole('heading', { name: 'マイライブラリ' })).toBeInTheDocument()
   })
 
+  it('loads a direct Reader chapter outside the site chrome', async () => {
+    window.history.replaceState(null, '', '/books/meeting-japanese/read/meeting-purpose')
+
+    render(<App />)
+
+    expect(screen.getByRole('status')).toHaveTextContent('読み込み中…')
+    expect(await screen.findByRole('heading', { level: 1, name: '成果から逆算する会議設計' })).toBeInTheDocument()
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
+  })
+
   it('surfaces the slug param on the book route', () => {
     renderWithAppProviders(
       <Routes>

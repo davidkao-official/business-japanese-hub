@@ -1,18 +1,14 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import { useMemo } from 'react'
+import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, useMemo } from 'react'
 import {
   AuthProvider,
   createBrowserPlatformServices,
   type AuthClient,
 } from '@business-japanese-hub/platform-auth'
-import { BookPage } from './app/BookPage'
 import { AboutPage } from './app/AboutPage'
 import { SpiExplainerPage } from './app/SpiExplainerPage'
 import { HomePage } from './app/HomePage'
-import { LibraryPage } from './app/LibraryPage'
 import { ReadLandingPage } from './app/ReadLandingPage'
-import { ReadDetailPage } from './app/ReadDetailPage'
-import { LibraryLinkPage } from './app/LibraryLinkPage'
 import { NotFoundPage } from './app/NotFoundPage'
 import { ProductModePage } from './app/ProductModePage'
 import { MyLearningPage } from './app/MyLearningPage'
@@ -31,7 +27,7 @@ import { PurchaseResultPage } from './app/PurchaseResultPage'
 import { LegalIndexPage } from './app/legal/LegalIndexPage'
 import { LegalPage } from './app/legal/LegalPage'
 import { Layout } from './components/Layout'
-import { ReaderPage } from './reader/ReaderPage'
+import { useStrings } from './i18n/strings'
 import { AppearanceProvider } from './lib/appearance/AppearanceContext'
 import { SupabaseUserStateRepository } from './lib/persistence/supabase'
 import { UserStateProvider } from './lib/persistence/UserStateContext'
@@ -47,6 +43,17 @@ import {
 } from './lib/membership/access'
 import type { LibraryLearningEvidenceRepository } from './lib/learning/repository'
 import { SupabaseLibraryLearningEvidenceRepository } from './lib/learning/supabase'
+
+const BookPage = lazy(() => import('./app/BookPage').then(({ BookPage }) => ({ default: BookPage })))
+const LibraryLinkPage = lazy(() => import('./app/LibraryLinkPage').then(({ LibraryLinkPage }) => ({ default: LibraryLinkPage })))
+const LibraryPage = lazy(() => import('./app/LibraryPage').then(({ LibraryPage }) => ({ default: LibraryPage })))
+const ReadDetailPage = lazy(() => import('./app/ReadDetailPage').then(({ ReadDetailPage }) => ({ default: ReadDetailPage })))
+const ReaderPage = lazy(() => import('./reader/ReaderPage').then(({ ReaderPage }) => ({ default: ReaderPage })))
+
+function RouteLoading() {
+  const strings = useStrings()
+  return <p className="library-state" role="status">{strings.library.loading}</p>
+}
 
 /**
  * Platform bootstrap: one Supabase client (when the environment is configured)
@@ -120,7 +127,6 @@ export default function App() {
                       <Route path="learn/workplace/:slug" element={<WorkplaceLessonPage />} />
                       <Route path="learn/:slug" element={<LearnUnitPage />} />
                       <Route path="read" element={<ReadLandingPage />} />
-                      <Route path="read/:slug" element={<ReadDetailPage />} />
                       <Route path="practice" element={<ProductModePage mode="practice" />} />
                       <Route path="practice/web-test" element={<WebTestHubPage />} />
                       <Route path="practice/web-test/about-spi" element={<SpiExplainerPage />} />
@@ -131,9 +137,12 @@ export default function App() {
                       <Route path="practice/:slug" element={<PracticeActivityPage />} />
                       <Route path="my-learning" element={<MyLearningPage />} />
                       <Route path="experience" element={<ProductModePage mode="experience" />} />
-                      <Route path="library" element={<LibraryPage />} />
-                      <Route path="library-link" element={<LibraryLinkPage />} />
-                      <Route path="books/:slug" element={<BookPage />} />
+                      <Route element={<Suspense fallback={<RouteLoading />}><Outlet /></Suspense>}>
+                        <Route path="read/:slug" element={<ReadDetailPage />} />
+                        <Route path="library" element={<LibraryPage />} />
+                        <Route path="library-link" element={<LibraryLinkPage />} />
+                        <Route path="books/:slug" element={<BookPage />} />
+                      </Route>
                       <Route path="purchase/result" element={<PurchaseResultPage />} />
                       <Route path="legal" element={<LegalIndexPage />} />
                       <Route path="legal/:slug" element={<LegalPage />} />
@@ -141,8 +150,14 @@ export default function App() {
                     </Route>
                     {/* The reader is an immersive surface — it renders OUTSIDE the site
                         chrome (no Header/Footer) and owns the whole viewport. */}
-                    <Route path="books/:slug/read" element={<ReaderPage />} />
-                    <Route path="books/:slug/read/:chapterSlug" element={<ReaderPage />} />
+                    <Route element={
+                      <Suspense fallback={<main className="app-main"><RouteLoading /></main>}>
+                        <Outlet />
+                      </Suspense>
+                    }>
+                      <Route path="books/:slug/read" element={<ReaderPage />} />
+                      <Route path="books/:slug/read/:chapterSlug" element={<ReaderPage />} />
+                    </Route>
                   </Routes>
                 </BrowserRouter>
               </PurchaseProvider>
