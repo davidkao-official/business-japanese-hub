@@ -40,7 +40,8 @@ select throws_ok($$
   select public.confirm_plus_ecpay_customer_cancel(
     'BJHP0000000000000299', '90100149', repeat('b', 64), '2026-11-01T00:02:00Z'
   )
-$$, 'P0001', null, 'conflicting cancel evidence aborts the close so its order remains queued');
+$$, 'P0001', 'conflicting customer cancel evidence',
+  'conflicting cancel evidence aborts the close so its order remains queued');
 
 select * from finish();
 rollback;

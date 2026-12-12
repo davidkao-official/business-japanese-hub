@@ -19,14 +19,14 @@ begin
     return;
   end if;
 
+  secret_name := coalesce(secret_name, 'scheduled_job_secret');
   select decrypted_secret into job_secret
     from vault.decrypted_secrets
-    where name = coalesce(secret_name, 'scheduled_job_secret')
+    where name = secret_name
     limit 1;
 
   if job_secret is null then
-    raise notice 'scheduled_plus_period_reconcile_call: vault secret "%" is not set; skipping.', secret_name;
-    return;
+    raise exception 'scheduled_plus_period_reconcile_call: vault secret "%" is not set.', secret_name;
   end if;
 
   perform net.http_post(
