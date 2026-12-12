@@ -1,10 +1,21 @@
 begin;
 
-select plan(1);
+select plan(2);
 
 update public.scheduled_job_config
 set value = 'https://example.invalid/functions/v1/plus-period-reconcile'
 where key = 'plus_period_reconcile_function_url';
+
+update public.scheduled_job_config
+set value = 'missing_plus_cron_test_secret'
+where key = 'scheduled_job_secret_vault_name';
+
+select throws_ok(
+  'select public.scheduled_plus_period_reconcile_call()',
+  'P0001',
+  'scheduled_plus_period_reconcile_call: vault secret "missing_plus_cron_test_secret" is not set.',
+  'cron reports a missing Vault secret as an error when its URL is configured'
+);
 
 create role plus_cron_vault_test nologin;
 -- Postgres 17 does not give the role creator SET or INHERIT by default.
