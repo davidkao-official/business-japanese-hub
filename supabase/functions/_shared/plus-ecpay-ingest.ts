@@ -159,8 +159,8 @@ export async function ingestPlusPeriodAuthorization(
     });
     if (saved.error) return 'retry';
     if (current.data?.status === 'pending') {
-      const ended = await db.rpc('set_plus_ecpay_order_status', {
-        p_merchant_trade_no: order.merchant_trade_no, p_status: 'ended',
+      const ended = await db.rpc('end_plus_ecpay_order_if_status', {
+        p_merchant_trade_no: order.merchant_trade_no, p_expected_status: 'pending',
       });
       if (ended.error) return 'retry';
     }
