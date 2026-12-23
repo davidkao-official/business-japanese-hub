@@ -67,6 +67,7 @@ describe('PlusPage', () => {
     expect(free).toHaveAttribute('href', '/practice/web-test/spi')
     expect(free).toHaveClass('btn--primary')
     expect(screen.getByText('準備中・現在お支払いはできません')).toBeInTheDocument()
+    expect(screen.getByText(/この画面ではまだ Plus のお支払いを開始できません/)).toBeInTheDocument()
     for (const { question } of getStrings('ja').plus.questions) {
       expect(screen.getByText(question)).toBeInTheDocument()
     }
@@ -84,6 +85,10 @@ describe('PlusPage', () => {
     expect(screen.queryByText(/準備中・現在お支払いはできません|先行提供は準備中です/)).not.toBeInTheDocument()
     await screen.findByRole('button', { name: 'Plus に申し込む' })
     expect(document.querySelectorAll('.btn--primary')).toHaveLength(1)
+    // The membership panel states only the membership fact, never availability.
+    const membership = document.querySelector('[data-access-state="non-member"]') as HTMLElement
+    expect(membership).toHaveTextContent('このアカウントに有効な Plus 会員資格は確認できません。')
+    expect(document.querySelector('.plus-page')).not.toHaveTextContent('お支払いを開始できません')
   })
 
   it('shows a bounded signed-out preview of the current Plus learning surfaces', async () => {
