@@ -90,6 +90,14 @@
   cursor: not-allowed;
 }
 
+/* An unavailable control that must keep keyboard focus, such as a reorder step. */
+.btn.btn[aria-disabled='true'] {
+  border-color: var(--role-border-subtle);
+  background: var(--role-surface-inset);
+  color: var(--state-disabled-fg);
+  cursor: not-allowed;
+}
+
 /* ---------------------------------------------------------------
  * Field — label above a 44px control
  * --------------------------------------------------------------- */
@@ -311,6 +319,7 @@ textarea.field__control {
   }
 
   .btn.btn:disabled,
+  .btn.btn[aria-disabled='true'],
   .field__control:disabled,
   .choice-row:has(.choice-row__input:disabled) {
     border-color: GrayText;

@@ -64,4 +64,21 @@ describe('sticky header scroll padding (UAT 2026-10-25)', () => {
       expect(padded.map((rule) => rule.selectorText)).toEqual(['html:has(.app-shell)'])
     })
   })
+
+  it('swaps the site chrome for the focus bar while a Web Test question is open (S5)', () => {
+    withRules(['tokens.css', 'global.css', 'shell.css', 'product-ia.css'], (rules) => {
+      const root = ruleFor(rules, ':root:has(.web-test-focusbar)')
+      // The html scroll padding reads these tokens, so targets clear the focus bar instead of the header.
+      expect(root?.style.getPropertyValue('--header-h').trim()).toBe('56px')
+      expect(root?.style.getPropertyValue('--shell-bottom-bar').trim()).toBe('0px')
+      const chrome = rules.find((rule) => rule instanceof CSSStyleRule
+        && rule.selectorText.includes('.app-shell:has(.web-test-focusbar) > .site-header')) as CSSStyleRule
+      expect(chrome.selectorText).toContain('> .site-tabbar')
+      expect(chrome.selectorText).toContain('> .site-footer')
+      expect(chrome.style.display).toBe('none')
+      const bar = ruleFor(rules, '.web-test-focusbar')
+      expect(bar?.style.position).toBe('fixed')
+      expect(bar?.style.minHeight || bar?.style.getPropertyValue('min-block-size')).toBe('var(--header-h)')
+    })
+  })
 })

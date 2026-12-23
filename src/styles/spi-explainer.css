@@ -55,6 +55,10 @@
   font-size: var(--size-title-3) !important;
 }
 
+.spi-explainer__sample-cta {
+  margin-block-end: var(--space-5);
+}
+
 .spi-explainer__david {
   max-width: 51rem;
   margin-block: var(--space-6);

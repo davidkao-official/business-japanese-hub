@@ -374,7 +374,10 @@
 }
 
 .web-test-hub {
+  grid-template-columns: minmax(0, 1fr);
   max-width: var(--measure-reading);
+  /* Phrase-kept headings must not widen a 320px page at enlarged text sizes. */
+  overflow-wrap: anywhere;
   gap: var(--space-7);
 }
 
@@ -413,9 +416,57 @@
   gap: var(--space-3);
 }
 
-.web-test-hub__families > ul {
+/* Labels stay on one line until the text itself is wider than the page. */
+.web-test-hub .btn {
+  flex-shrink: 1;
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+.web-test-hub--picker {
+  max-width: none;
+}
+
+.web-test-hub__families > p,
+.web-test-hub__domain > p,
+.web-test-hub__unit p:not(.web-test-hub__unit-title) {
+  color: var(--role-text-secondary);
+  font-size: var(--size-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.web-test-hub__families > .web-test-hub__inventory-note {
+  max-width: var(--measure-ja);
+}
+
+.web-test-hub__domains {
   display: grid;
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--space-6) var(--space-7);
+  margin-block: var(--space-3);
+}
+
+.web-test-hub__domain {
+  min-inline-size: 0;
+}
+
+.web-test-hub__domain > ul {
+  margin-block-start: var(--space-3);
+  border-block-start: var(--stroke-thin) solid var(--role-border-subtle);
+}
+
+.web-test-hub__unit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-3);
+  border-block-end: var(--stroke-thin) solid var(--role-border-subtle);
+}
+
+.web-test-hub__unit-title {
+  font-weight: var(--weight-bold);
 }
 
 .web-test-hub__family-link,
@@ -575,6 +626,8 @@
 
 .web-test-hub__sample-auth summary {
   cursor: pointer;
+  color: var(--role-text-link);
+  text-decoration: underline;
   min-block-size: 2.75rem;
   display: flex;
   align-items: center;
@@ -622,14 +675,151 @@
   font-size: var(--size-caption);
 }
 
+/* ---------------------------------------------------------------
+ * Focus mode (docs/design-system.md §5.4). The shell tokens follow the
+ * focus bar, so the site's scroll padding clears it without a second rule.
+ * --------------------------------------------------------------- */
+:root:has(.web-test-focusbar) {
+  --header-h: 56px;
+  --shell-bottom-bar: 0px;
+}
+
+.app-shell:has(.web-test-focusbar) {
+  padding-block-start: var(--header-h);
+}
+
+.app-shell:has(.web-test-focusbar) > .site-header,
+.app-shell:has(.web-test-focusbar) > .site-tabbar,
+.app-shell:has(.web-test-focusbar) > .site-footer {
+  display: none;
+}
+
+.web-test-focusbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-header);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-block-size: var(--header-h);
+  background: var(--role-surface-chrome);
+}
+
+.web-test-focusbar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: var(--container-max-width);
+  margin-inline: auto;
+  padding-inline: var(--container-padding);
+  font-size: var(--size-ui);
+  line-height: 1.2;
+}
+
+/* The bar stays one line; paragraphs reset wrapping for themselves. */
+.web-test-focusbar__inner > * {
+  white-space: nowrap;
+}
+
+.web-test-focusbar__exit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: var(--tap-min);
+  min-block-size: var(--tap-min);
+  color: var(--role-text-primary);
+  text-decoration: none;
+}
+
+.web-test-focusbar__context {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--role-text-secondary);
+  text-overflow: ellipsis;
+}
+
+.web-test-focusbar__position {
+  flex: none;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.web-test-focusbar__progress {
+  block-size: 3px;
+  background: var(--role-border-subtle);
+}
+
+.web-test-focusbar__progress > span {
+  display: block;
+  block-size: 100%;
+  background: var(--role-action-primary-background);
+}
+
+.web-test-hub__actionbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding-block-start: var(--space-4);
+  border-block-start: var(--stroke-thin) solid var(--role-border-subtle);
+}
+
+.web-test-hub__save-status {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+  color: var(--role-text-secondary);
+  font-size: var(--size-ui);
+}
+
+@media (max-width: 63.99rem) {
+  html:has(.web-test-focusbar) {
+    scroll-padding-bottom: min(50dvh, 12rem);
+  }
+
+  /* The native input is a point inside its row; keep the whole row in view. */
+  .web-test-hub__runner .choice-row__input {
+    scroll-margin-block: calc(var(--choice-min) / 2 + var(--space-5));
+  }
+
+  .web-test-hub__actionbar {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    max-block-size: 50dvh;
+    margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
+    padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    background: var(--role-surface-chrome);
+  }
+
+  /* An open sign-in form needs the page, not half of the screen. */
+  .web-test-hub__actionbar:has(details[open]) {
+    position: static;
+    max-block-size: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .web-test-focusbar {
+    border-block-end: var(--stroke-thin) solid CanvasText;
+  }
+
+  .web-test-focusbar__progress > span {
+    background: Highlight;
+  }
+}
+
 /* Ordering rows hold the same height as the other answer rows. */
 .web-test-hub__runner fieldset > ol > li {
   min-block-size: var(--choice-min);
-}
-
-.web-test-hub__runner > .btn,
-.web-test-hub__runner > section > .btn {
-  justify-self: start;
 }
 
 .web-test-hub__explanation-layer {
@@ -655,6 +845,7 @@
 }
 
 .web-test-hub__notice-action > span {
+  flex: 1 1 8rem; /* stays beside the status glyph; the button wraps instead */
   min-width: 0;
 }
 
@@ -757,11 +948,13 @@
   line-height: var(--leading-relaxed);
 }
 
-@media (max-width: 47.99rem) {
+@media (max-width: 63.99rem) {
   .web-test-hub__runner {
     padding: var(--space-4);
   }
+}
 
+@media (max-width: 47.99rem) {
   .web-test-hub__runner ol {
     padding-inline-start: var(--space-5);
   }

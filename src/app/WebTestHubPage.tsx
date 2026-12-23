@@ -1,7 +1,7 @@
 import { useStrings, getActiveLocale } from '../i18n/strings'
 import type { LearningUiStrings } from '../i18n/learningUi'
 import { useEffect, useRef, useState } from 'react'
-import type { RefObject } from 'react'
+import type { ReactElement, ReactNode, RefObject } from 'react'
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import catalogDocument from '../practice-web-test/released-discovery-catalog.json'
 import {
@@ -87,6 +87,12 @@ function CatalogUnavailable() {
   return <NotFoundPage />
 }
 
+/** Plain focus centres a block taller than the screen, which hides its first lines. */
+function focusFromTop(element: HTMLElement): void {
+  element.focus({ preventScroll: true })
+  element.scrollIntoView({ block: 'start', behavior: 'instant' })
+}
+
 function reloadCurrentDocument(): void {
   globalThis.location.reload()
 }
@@ -111,15 +117,23 @@ function useWebTestDescription(): void {
   }, [descriptionText])
 }
 
+/** Learners see their review first; visitors see the units first. Keyed so a session change moves the entry without remounting it. */
+function withReviewEntry(signedIn: boolean, pickers: ReactElement[]) {
+  const review = <WebTestReviewEntry key="review" />
+  return signedIn ? [review, ...pickers] : [...pickers, review]
+}
+
 export function WebTestHubPage() {
   const ui = useStrings().learningUi
+  // Saved mistakes lead for a member; a visitor's first step is a unit.
+  const { user } = useAuth()
 
   useDocumentTitle(ui.webDocumentTitle)
   useWebTestDescription()
   if (!catalog) return <CatalogUnavailable />
 
   return (
-    <section className="page web-test-hub" lang={getActiveLocale()} aria-labelledby="web-test-hub-title">
+    <section className="page web-test-hub web-test-hub--picker" lang={getActiveLocale()} aria-labelledby="web-test-hub-title">
       <div className="web-test-hub__intro">
         <p className="product-mode-page__eyebrow" lang={getActiveLocale()}>{ui.webEyebrow}</p>
         <h1 className="page__title" id="web-test-hub-title">{ui.webTitle}</h1>
@@ -130,21 +144,9 @@ export function WebTestHubPage() {
         </p>
       </div>
 
-      <WebTestReviewEntry />
-      <section className="web-test-hub__families" aria-labelledby="web-test-family-title">
-        <h2 id="web-test-family-title">{ui.webChooseTest}</h2>
-        <ul>
-          {catalog.families.map((family) => (
-            <li key={family.testFamily}>
-              <Link className="web-test-hub__family-link" to={`/practice/web-test/${family.testFamily}`}>
-                <span className="web-test-hub__family-title">{labelForFamily(family.testFamily)}</span>
-                <span>{releasedCount(family)} {ui.webPublishedCountSuffix} · {ui.webSampleCount(discoveryFreeSampleCount(family))}</span>
-                <span>{ui.webChooseVerbal}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {withReviewEntry(Boolean(user), catalog.families.map((family) => (
+        <UnitPicker key={family.testFamily} family={family} title={ui.webChooseFamilyUnit(labelForFamily(family.testFamily))} />
+      )))}
 
       <p className="web-test-hub__disclaimer">
         {ui.webDisclaimer}</p>
@@ -152,8 +154,63 @@ export function WebTestHubPage() {
   )
 }
 
+/** Every released unit of a family, startable without opening its domain first (D11). */
+function UnitPicker({ family, title }: { family: PracticeDiscoveryFamily; title: string }) {
+  const ui = useStrings().learningUi
+  const idPrefix = `web-test-${family.testFamily}`
+
+  return (
+    <section className="web-test-hub__families" aria-labelledby={`${idPrefix}-units`}>
+      <h2 id={`${idPrefix}-units`}>{title}</h2>
+      <p>{ui.webInventory(releasedCount(family), discoveryFreeSampleCount(family))}</p>
+      <p className="web-test-hub__inventory-note">{ui.webInventoryNote}</p>
+      <div className="web-test-hub__domains">
+        {family.domains.map((domain) => (
+          <section key={domain.domain} className="web-test-hub__domain" aria-labelledby={`${idPrefix}-${domain.domain}`}>
+            <h3 id={`${idPrefix}-${domain.domain}`}>{domain.domain === 'verbal' ? ui.webVerbal : ui.webNonverbal}</h3>
+            <p>{ui.webInventory(releasedCount(domain), discoveryFreeSampleCount(family, domain))}</p>
+            <ul>
+              {domain.categories.map((category) => {
+                const unitId = `${idPrefix}-${domain.domain}-${category.category}`
+                return (
+                  <li className="web-test-hub__unit" key={category.category}>
+                    <div>
+                      <p className="web-test-hub__unit-title" id={unitId}>{labelForCategory(family.testFamily, domain.domain, category)}</p>
+                      <p>{ui.webInventory(category.releasedCount, freeSampleCount(family.testFamily, domain.domain, category.category))}</p>
+                    </div>
+                    <div className="web-test-hub__mode-list">
+                      {category.modes.map((mode) => (
+                        <Link
+                          key={mode}
+                          className="btn"
+                          id={`${unitId}-${mode}`}
+                          aria-labelledby={`${unitId}-${mode} ${unitId}`}
+                          to={runnerEntryHref(family.testFamily, domain.domain, category.category, mode)}
+                        >
+                          {mode === 'untimed-learning' ? ui.webUntimed : ui.webTimed}
+                        </Link>
+                      ))}
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <h3>{ui.webMixedSectionTitle}</h3>
+      <Link className="web-test-hub__family-link" to={`/practice/web-test/${family.testFamily}/mixed`}>
+        <span className="web-test-hub__family-title">{ui.webMixedTitle}</span>
+        <span>{ui.webMixedEntryBody(MIXED_SET_SIZE)}</span>
+        <span>{ui.webMixedEntryAction}</span>
+      </Link>
+    </section>
+  )
+}
+
 export function WebTestFamilyPage() {
   const ui = useStrings().learningUi
+  const { user } = useAuth()
 
   const { family: familyParam } = useParams()
   const family = catalog && findPracticeDiscoveryFamily(catalog, familyParam)
@@ -161,39 +218,16 @@ export function WebTestFamilyPage() {
   if (!catalog || !family) return <CatalogUnavailable />
 
   return (
-    <section className="page web-test-hub" lang={getActiveLocale()} aria-labelledby="web-test-family-page-title">
+    <section className="page web-test-hub web-test-hub--picker" lang={getActiveLocale()} aria-labelledby="web-test-family-page-title">
       <div className="web-test-hub__intro">
         <p className="product-mode-page__eyebrow" lang={getActiveLocale()}>{ui.practicePrefix} {labelForFamily(family.testFamily)}</p>
         <h1 className="page__title" id="web-test-family-page-title">{labelForFamily(family.testFamily)}</h1>
-        <p className="page__lead">{ui.webDomainLead}</p>
+        <p className="page__lead">{ui.webCategoryLead}</p>
+        <p className="web-test-hub__explainer-hint">
+          <Link to="/practice/web-test/about-spi">{ui.webExplainerLink}</Link>
+        </p>
       </div>
-      <WebTestReviewEntry />
-      <section className="web-test-hub__families" aria-labelledby="web-test-domain-title">
-        <h2 id="web-test-domain-title">{ui.webChooseDomain}</h2>
-        <ul>
-          {family.domains.map((domain) => (
-            <li key={domain.domain}>
-              <Link className="web-test-hub__family-link" to={`/practice/web-test/${family.testFamily}/${domain.domain}`}>
-                <span className="web-test-hub__family-title">{(domain.domain === 'verbal' ? ui.webVerbal : ui.webNonverbal)}</span>
-                <span>{releasedCount(domain)} {ui.webPublishedCountSuffix} · {ui.webSampleCount(discoveryFreeSampleCount(family, domain))}</span>
-                <span>{ui.webBrowseCategories}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section className="web-test-hub__families" aria-labelledby="web-test-mixed-title">
-        <h2 id="web-test-mixed-title">{ui.webMixedSectionTitle}</h2>
-        <ul>
-          <li>
-            <Link className="web-test-hub__family-link" to={`/practice/web-test/${family.testFamily}/mixed`}>
-              <span className="web-test-hub__family-title">{ui.webMixedTitle}</span>
-              <span>{ui.webMixedEntryBody(MIXED_SET_SIZE)}</span>
-              <span>{ui.webMixedEntryAction}</span>
-            </Link>
-          </li>
-        </ul>
-      </section>
+      {withReviewEntry(Boolean(user), [<UnitPicker key="units" family={family} title={ui.webChooseCategory} />])}
       <Link className="page__action btn btn--secondary" to="/practice/web-test">{ui.webBackToTests}</Link>
     </section>
   )
@@ -225,7 +259,7 @@ export function WebTestCategoryPage() {
           {domain.categories.map((category) => (
             <li className="web-test-hub__category" key={category.category}>
               <h3>{labelForCategory(family.testFamily, domain.domain, category)}</h3>
-              <p>{category.releasedCount} {ui.webPublishedCountSuffix}{freeSampleCount(family.testFamily, domain.domain, category.category) > 0 && <> · {ui.webSampleCount(freeSampleCount(family.testFamily, domain.domain, category.category))}</>}</p>
+              <p>{ui.webInventory(category.releasedCount, freeSampleCount(family.testFamily, domain.domain, category.category))}</p>
               <ul className="web-test-hub__mode-list">
                 {category.modes.map((mode) => (
                   <li key={mode}>
@@ -308,6 +342,7 @@ function WebTestRunnerEntry({ mixed = false }: { mixed?: boolean }) {
   const feedbackHeadingRef = useRef<HTMLHeadingElement>(null)
   const completionHeadingRef = useRef<HTMLHeadingElement>(null)
   const checkpointHeadingRef = useRef<HTMLHeadingElement>(null)
+  const saveStatusRef = useRef<HTMLDivElement>(null)
   const checkpointAdvanceFocusRef = useRef(false)
   const checkpointResponsesRef = useRef<PracticeAttemptInput['checkpointResponses']>([])
   const lastAttemptRef = useRef<PracticeAttemptInput | null>(null)
@@ -396,7 +431,8 @@ function WebTestRunnerEntry({ mixed = false }: { mixed?: boolean }) {
       let source: RunnerSource
       if (!userId) {
         // A retained save waits for the same owner to sign in again.
-        if (pendingRetry || sampleQuestions.length === 0) return
+        if (pendingRetry) { setState({ kind: 'signed-out', heldAnswer: true }); return }
+        if (sampleQuestions.length === 0) return
         payload = freeSpiSamplePayload
         source = sampleSource
       } else if (sampleReview || retryOnSample) {
@@ -501,10 +537,8 @@ function WebTestRunnerEntry({ mixed = false }: { mixed?: boolean }) {
     } else if (feedback && checkpointFeedback === null) feedbackHeadingRef.current?.focus()
     else if (checkpointIndex !== null) checkpointHeadingRef.current?.focus()
     else if (feedback) feedbackHeadingRef.current?.focus()
-    else if (question && index === 0 && runNumber === 0 && sampleNoticeRef.current) {
-      sampleNoticeRef.current.focus({ preventScroll: true })
-      sampleNoticeRef.current.scrollIntoView({ block: 'start', behavior: 'instant' })
-    } else if (question) questionHeadingRef.current?.focus()
+    else if (question && index === 0 && runNumber === 0 && sampleNoticeRef.current) focusFromTop(sampleNoticeRef.current)
+    else if (question && questionHeadingRef.current) focusFromTop(questionHeadingRef.current)
     else if (finish) completionHeadingRef.current?.focus()
   }, [feedback, checkpointFeedback, checkpointIndex, question, question?.id, finish, index, runNumber])
   useDocumentTitle(
@@ -521,7 +555,7 @@ function WebTestRunnerEntry({ mixed = false }: { mixed?: boolean }) {
   if (!catalog || !family || (!mixed && (!domain || !category)) || !validSearch || !validMode) return <CatalogUnavailable />
 
   const viewState = !authLoading && !user && !(state.kind === 'ready' && state.source.freeSample && state.selectionKey === selectionKey)
-    ? { kind: 'signed-out' as const }
+    ? state.kind === 'signed-out' ? state : { kind: 'signed-out' as const }
     : state.kind === 'ready' && state.selectionKey !== selectionKey
       ? { kind: 'loading' as const }
       : state
@@ -574,7 +608,11 @@ function WebTestRunnerEntry({ mixed = false }: { mixed?: boolean }) {
     updateAnswers((current) => current.map((answer, index) => index === answerIndex ? { ...answer, persistence: status } : answer))
   }
   const retryPersist = () => {
-    if (lastAttemptRef.current && lastAttemptAnswerIndexRef.current !== null && lastAttemptUserIdRef.current === userId && lastAttemptScopeKeyRef.current === selectionScopeKey) void persistAttempt(lastAttemptRef.current, lastAttemptAnswerIndexRef.current)
+    if (lastAttemptRef.current && lastAttemptAnswerIndexRef.current !== null && lastAttemptUserIdRef.current === userId && lastAttemptScopeKeyRef.current === selectionScopeKey) {
+      void persistAttempt(lastAttemptRef.current, lastAttemptAnswerIndexRef.current)
+      // The retry button unmounts while saving; its status takes the focus.
+      saveStatusRef.current?.focus()
+    }
   }
   const attemptId = () => globalThis.crypto.randomUUID()
   // A signed-in sample review never checked membership, so its destination may be the member bank.
@@ -589,10 +627,18 @@ function WebTestRunnerEntry({ mixed = false }: { mixed?: boolean }) {
     label: labelForCategory(family.testFamily, nextSample.domain, nextSample.category),
   } : undefined
   const categoryLabel = mixed ? ui.webMixedTitle : labelForCategory(family.testFamily, domain!.domain, category!)
+  const domainLabel = mixed ? undefined : domain!.domain === 'verbal' ? ui.webVerbal : ui.webNonverbal
+  const exitHref = mixed ? `/practice/web-test/${family.testFamily}` : `/practice/web-test/${family.testFamily}/${domain!.domain}`
   return (
       <section className="page web-test-hub" lang={getActiveLocale()} aria-labelledby="web-test-runner-entry-title">
+      {viewState.kind === 'ready' && !finish && <RunnerFocusBar
+        exitHref={exitHref}
+        context={[labelForFamily(family.testFamily), domainLabel, categoryLabel].filter(Boolean).join(' · ')}
+        position={index + 1}
+        total={viewState.questions.length}
+      />}
       <div className="web-test-hub__intro">
-        <p className="product-mode-page__eyebrow" lang={getActiveLocale()}>{ui.practicePrefix} {labelForFamily(family.testFamily)} · {mixed ? ui.webMixedTitle : (domain!.domain === 'verbal' ? ui.webVerbal : ui.webNonverbal)}</p>
+        <p className="product-mode-page__eyebrow" lang={getActiveLocale()}>{ui.practicePrefix} {labelForFamily(family.testFamily)} · {domainLabel ?? ui.webMixedTitle}</p>
         <h1 className="page__title" id="web-test-runner-entry-title">{categoryLabel}</h1>
         <p className="page__lead">{mixed ? ui.webMixedLead(MIXED_SET_SIZE) : `${mode === 'untimed-learning' ? ui.webUntimed : ui.webTimed} · ${category!.releasedCount} ${ui.webPublishedCountSuffix}`}</p>
       </div>
@@ -604,7 +650,7 @@ function WebTestRunnerEntry({ mixed = false }: { mixed?: boolean }) {
         handleRef={stopwatchHandleRef}
       />}
       {viewState.kind === 'ready' && viewState.source.freeSample && !finish && <FreeSampleNotice noticeRef={sampleNoticeRef} signedIn={Boolean(user)} count={viewState.questions.length} mixed={mixed} />}
-      <RunnerStateView signedIn={Boolean(user)} stopwatchAnswer={stopwatchAnswer} nextSampleLink={nextSampleLink} onRestart={() => setRunNumber((current) => current + 1)} questionHeadingRef={questionHeadingRef} feedbackHeadingRef={feedbackHeadingRef} completionHeadingRef={completionHeadingRef} checkpointHeadingRef={checkpointHeadingRef} categoryLabel={categoryLabel} categoryLabelFor={mixed ? (answerCategory) => labelForAnswerCategory(family.testFamily, answerCategory) : undefined} state={viewState} finish={finish} question={question} response={response} answers={answers} feedback={feedback} checkpointIndex={checkpointIndex} checkpointResponse={checkpointResponse} checkpointFeedback={checkpointFeedback} persistence={persistence} canRetryPersist={retryAvailable} lastCorrect={lastCorrect} lastExplanation={lastExplanation} setResponse={setResponse} setCheckpointResponse={setCheckpointResponse} onRetryPersist={retryPersist} onSubmit={() => {
+      <RunnerStateView saveStatusRef={saveStatusRef} isLastQuestion={viewState.kind === 'ready' && index + 1 >= viewState.questions.length} onSignedIn={() => { if (userId) setRunNumber((current) => current + 1) }} signedIn={Boolean(user)} stopwatchAnswer={stopwatchAnswer} nextSampleLink={nextSampleLink} onRestart={() => setRunNumber((current) => current + 1)} questionHeadingRef={questionHeadingRef} feedbackHeadingRef={feedbackHeadingRef} completionHeadingRef={completionHeadingRef} checkpointHeadingRef={checkpointHeadingRef} categoryLabel={categoryLabel} categoryLabelFor={mixed ? (answerCategory) => labelForAnswerCategory(family.testFamily, answerCategory) : undefined} state={viewState} finish={finish} question={question} response={response} answers={answers} feedback={feedback} checkpointIndex={checkpointIndex} checkpointResponse={checkpointResponse} checkpointFeedback={checkpointFeedback} persistence={persistence} canRetryPersist={retryAvailable} lastCorrect={lastCorrect} lastExplanation={lastExplanation} setResponse={setResponse} setCheckpointResponse={setCheckpointResponse} onRetryPersist={retryPersist} onSubmit={() => {
         if (!question || state.kind !== 'ready' || response === '') return
         const correct = scoreQuestion(question, response)
         const primaryElapsedMs = Date.now() - startedAt.current
@@ -688,18 +734,37 @@ function WebTestRunnerEntry({ mixed = false }: { mixed?: boolean }) {
         setLastExplanation(null)
         startedAt.current = Date.now()
       }} />
-      <Link className="page__action btn btn--secondary" to={mixed ? `/practice/web-test/${family.testFamily}` : `/practice/web-test/${family.testFamily}/${domain!.domain}`}>{mixed ? ui.webBackToDomains : ui.webBackToCategories}</Link>
+      <Link className="page__action btn btn--secondary" to={exitHref}>{mixed ? ui.webBackToDomains : ui.webBackToCategories}</Link>
     </section>
   )
 }
 
-type RunnerState = { kind: 'idle' | 'loading' | 'signed-out' | 'forbidden' | 'unavailable' | 'missing' | 'stale-review' } | { kind: 'ready'; payload: import('../content-delivery/privatePracticeQuestionBank').PracticeRuntimePayload; questions: RuntimeQuestion[]; selectionKey: string; source: RunnerSource }
+type RunnerState = { kind: 'signed-out'; heldAnswer?: boolean } | { kind: 'idle' | 'loading' | 'forbidden' | 'unavailable' | 'missing' | 'stale-review' } | { kind: 'ready'; payload: import('../content-delivery/privatePracticeQuestionBank').PracticeRuntimePayload; questions: RuntimeQuestion[]; selectionKey: string; source: RunnerSource }
 type RunnerSource = { contentId: string; revision: string; freeSample: boolean }
 
-function RunnerStateView({ signedIn, stopwatchAnswer, nextSampleLink, onRestart, questionHeadingRef, feedbackHeadingRef, completionHeadingRef, checkpointHeadingRef, categoryLabel, categoryLabelFor, state, finish, question, response, answers, feedback, checkpointIndex, checkpointResponse, checkpointFeedback, persistence, canRetryPersist, lastCorrect, lastExplanation, setResponse, setCheckpointResponse, onRetryPersist, onSubmit, onCheckpointSubmit, onCheckpointNext, onNext }: { signedIn: boolean; stopwatchAnswer: { questionId: string; elapsedMs: number } | null; nextSampleLink?: { free: boolean; href: string; label: string }; onRestart: () => void; questionHeadingRef: RefObject<HTMLHeadingElement | null>; feedbackHeadingRef: RefObject<HTMLHeadingElement | null>; completionHeadingRef: RefObject<HTMLHeadingElement | null>; checkpointHeadingRef: RefObject<HTMLHeadingElement | null>; categoryLabel: string; categoryLabelFor?: (category: string) => string; state: RunnerState; finish: boolean; question?: RuntimeQuestion; response: RunnerResponse; answers: RunnerAnswer[]; feedback: { question: RuntimeQuestion; correct: boolean } | null; checkpointIndex: number | null; checkpointResponse: RunnerResponse; checkpointFeedback: boolean | null; persistence: 'idle' | RunnerPersistence; canRetryPersist: boolean; lastCorrect: boolean | null; lastExplanation: string | null; setResponse: (value: RunnerResponse) => void; setCheckpointResponse: (value: RunnerResponse) => void; onRetryPersist: () => void; onSubmit: () => void; onCheckpointSubmit: () => void; onCheckpointNext: () => void; onNext: () => void }) {
+/** Replaces the site chrome while a question is open (docs/design-system.md §5.4). */
+function RunnerFocusBar({ exitHref, context, position, total }: { exitHref: string; context: string; position: number; total: number }) {
+  const ui = useStrings().learningUi
+  return (
+    <div className="web-test-focusbar">
+      <div className="web-test-focusbar__inner">
+        <Link className="web-test-focusbar__exit" to={exitHref} aria-label={ui.webExitPractice}>
+          <span aria-hidden="true">×</span>{ui.webExit}
+        </Link>
+        <p className="web-test-focusbar__context">{context}</p>
+        <p className="web-test-focusbar__position" id="web-test-position">{ui.webQuestionPosition(position, total)}</p>
+      </div>
+      <div className="web-test-focusbar__progress" role="progressbar" aria-label={ui.webProgressLabel} aria-valuemin={0} aria-valuemax={total} aria-valuenow={position}>
+        <span style={{ inlineSize: `${(position / total) * 100}%` }} />
+      </div>
+    </div>
+  )
+}
+
+function RunnerStateView({ saveStatusRef, isLastQuestion, onSignedIn, signedIn, stopwatchAnswer, nextSampleLink, onRestart, questionHeadingRef, feedbackHeadingRef, completionHeadingRef, checkpointHeadingRef, categoryLabel, categoryLabelFor, state, finish, question, response, answers, feedback, checkpointIndex, checkpointResponse, checkpointFeedback, persistence, canRetryPersist, lastCorrect, lastExplanation, setResponse, setCheckpointResponse, onRetryPersist, onSubmit, onCheckpointSubmit, onCheckpointNext, onNext }: { saveStatusRef: RefObject<HTMLDivElement | null>; isLastQuestion: boolean; onSignedIn: () => void; signedIn: boolean; stopwatchAnswer: { questionId: string; elapsedMs: number } | null; nextSampleLink?: { free: boolean; href: string; label: string }; onRestart: () => void; questionHeadingRef: RefObject<HTMLHeadingElement | null>; feedbackHeadingRef: RefObject<HTMLHeadingElement | null>; completionHeadingRef: RefObject<HTMLHeadingElement | null>; checkpointHeadingRef: RefObject<HTMLHeadingElement | null>; categoryLabel: string; categoryLabelFor?: (category: string) => string; state: RunnerState; finish: boolean; question?: RuntimeQuestion; response: RunnerResponse; answers: RunnerAnswer[]; feedback: { question: RuntimeQuestion; correct: boolean } | null; checkpointIndex: number | null; checkpointResponse: RunnerResponse; checkpointFeedback: boolean | null; persistence: 'idle' | RunnerPersistence; canRetryPersist: boolean; lastCorrect: boolean | null; lastExplanation: string | null; setResponse: (value: RunnerResponse) => void; setCheckpointResponse: (value: RunnerResponse) => void; onRetryPersist: () => void; onSubmit: () => void; onCheckpointSubmit: () => void; onCheckpointNext: () => void; onNext: () => void }) {
   const ui = useStrings().learningUi
 
-  if (state.kind === 'signed-out') return <section className="web-test-hub__runner-handoff"><h2>{ui.webSignInTitle}</h2><p>{ui.webSignInBody}</p></section>
+  if (state.kind === 'signed-out') return <section className="web-test-hub__runner-handoff"><h2>{ui.webSignInTitle}</h2><p>{state.heldAnswer ? ui.webSignInHeldAnswer : ui.webSignInBody}</p><AuthPanel onAuthenticated={onSignedIn} /></section>
   if (state.kind === 'forbidden') return <section className="web-test-hub__runner-handoff"><h2>{ui.webMembershipTitle}</h2><p>{ui.webMembershipBody}</p></section>
   if (state.kind === 'stale-review') return <section className="web-test-hub__runner-handoff"><h2>{ui.webStaleReviewTitle}</h2><p>{ui.webStaleReviewBody}</p></section>
   if (state.kind === 'missing' || state.kind === 'unavailable') return <section className="web-test-hub__runner-handoff"><h2>{ui.webUnavailableTitle}</h2><p>{ui.webUnavailableBody}</p></section>
@@ -710,7 +775,6 @@ function RunnerStateView({ signedIn, stopwatchAnswer, nextSampleLink, onRestart,
       return `${categoryLabelFor ? categoryLabelFor(category) : categoryLabel}：${categoryAnswers.filter((answer) => answer.correct).length}／${categoryAnswers.length}`
     })
     const correctCount = answers.filter((answer) => answer.correct).length
-    const accuracy = answers.length === 0 ? 0 : Math.round((correctCount / answers.length) * 100)
     const measured = answers.reduce((total, answer) => total + answer.checkpointMeasured, 0)
     const misses = answers.reduce((total, answer) => total + answer.checkpointMisses, 0)
     const invalidCount = answers.filter((answer) => answer.persistence === 'invalid-response-time').length
@@ -724,17 +788,17 @@ function RunnerStateView({ signedIn, stopwatchAnswer, nextSampleLink, onRestart,
     return (
       <section className="web-test-hub__runner-handoff">
         <h2 ref={completionHeadingRef} tabIndex={-1}>{ui.webFinished}</h2>
-        <p>{ui.webCompletionSummary(correctCount, answers.length, accuracy)} · {completionPersistence}</p>
+        <p>{ui.webCompletionSummary(correctCount, answers.length)} · {completionPersistence}</p>
         {categoryResults.map((result) => <p key={result}>{result}</p>)}
         <p>{ui.webElapsed(Math.round(answers.reduce((total, answer) => total + answer.elapsedMs, 0) / 1000))}</p>
-        <p>{measured > 0 ? ui.webCheckpointMisses(misses, measured) : ui.webCheckpointsInsufficient}</p>
+        <p>{measured > 0 ? ui.webCheckpointMisses(misses, measured) : ui.webNoCheckpoints}</p>
         <div className="cta-row">
           <button className="btn btn--secondary" type="button" onClick={onRestart}>{ui.webRestartUnit}</button>
           {nextSampleLink && <Link to={nextSampleLink.href}>{nextSampleLink.free
             ? ui.webNextFreeSample(nextSampleLink.label)
             : ui.webNextUnit(nextSampleLink.label)}</Link>}
         </div>
-        {!signedIn && <><p>{ui.webCompletionSignInBody}</p><SampleSignIn /></>}
+        {!signedIn && <><p>{ui.webCompletionSignInBody}</p><SignInDetails label={ui.webSampleSignInToSave} /></>}
         {signedIn && answers.some((answer) => answer.persistence === 'saved') &&
           <Link to="/my-learning">{ui.webCompletionReview}</Link>}
       </section>
@@ -744,12 +808,31 @@ function RunnerStateView({ signedIn, stopwatchAnswer, nextSampleLink, onRestart,
   const answer = question.answer
   // V1 uses the Japanese core explanation; native-language support stays dormant.
   const overlay = getActiveLocale() === 'ja' ? undefined : supportOverlay(state.payload, question)
-  const retryNotice = canRetryPersist && persistence === 'failed' ? <p role="alert" className="web-test-hub__notice-action notice notice--warning"><span>{ui.webSaveUncertain}</span><button className="btn btn--secondary" type="button" onClick={onRetryPersist}>{ui.webRetrySave}</button></p>
-    : canRetryPersist && persistence === 'signed-out' ? <p role="alert" className="web-test-hub__notice-action notice notice--error"><span>{ui.webSessionExpired}</span><button className="btn btn--secondary" type="button" onClick={onRetryPersist}>{ui.webRetrySave}</button></p>
-      : canRetryPersist && persistence === 'forbidden' ? <p role="alert" className="web-test-hub__notice-action notice notice--error"><span>{ui.webSaveMembershipUnavailable}</span><button className="btn btn--secondary" type="button" onClick={onRetryPersist}>{ui.webRetrySave}</button></p>
-        : null
-  if (feedback?.question.id === question.id) {
-    const checkpoints = state.kind === 'ready' ? resolveQuestionCheckpoints(state.payload, question) ?? [] : []
+  const checkpoints = resolveQuestionCheckpoints(state.payload, question) ?? []
+  const answered = feedback?.question.id === question.id
+  const retryButton = <button className="btn btn--secondary" type="button" onClick={onRetryPersist}>{ui.webRetrySave}</button>
+  const reloadButton = <button className="btn btn--secondary" type="button" onClick={reloadCurrentDocument}>{ui.webReloadQuestion}</button>
+  const saveStatus = persistence === 'pending' ? <p role="status">{ui.webSaving}</p>
+    : persistence === 'saved' ? <p role="status" className="notice notice--success">{ui.webSaved}</p>
+      : persistence === 'not-saved-sample' ? <p role="status">{ui.webSampleNotSaved}</p>
+        : persistence === 'failed' ? canRetryPersist && <p role="alert" className="web-test-hub__notice-action notice notice--warning"><span>{ui.webSaveUncertain}</span>{retryButton}</p>
+          : persistence === 'signed-out' ? canRetryPersist && <>
+            <p role="alert" className="web-test-hub__notice-action notice notice--error"><span>{ui.webSessionExpired}</span>{retryButton}</p>
+            <SignInDetails label={ui.webSignInAndSave} onAuthenticated={() => saveStatusRef.current?.focus()} />
+          </>
+            : persistence === 'forbidden' ? canRetryPersist && <p role="alert" className="web-test-hub__notice-action notice notice--error"><span>{ui.webSaveMembershipUnavailable}</span>{retryButton}</p>
+              : persistence === 'missing' ? <p role="alert" className="web-test-hub__notice-action notice notice--error"><span>{ui.webMissingQuestion}</span>{reloadButton}</p>
+                : persistence === 'stale' ? <p role="alert" className="web-test-hub__notice-action notice notice--error"><span>{ui.webUpdatedQuestion}</span>{reloadButton}</p>
+                  : persistence === 'invalid' ? <p role="alert" className="notice notice--error">{ui.webInvalidResponse}</p>
+                    : persistence === 'invalid-response-time' ? <p role="alert" className="notice notice--error">{ui.webInvalidTime}</p>
+                      : <p>{!signedIn ? ui.webSampleNotSaved : checkpoints.length > 0 ? ui.webSaveAfterCheckpoints : ui.webSaveAfterAnswer}</p>
+  /** The one next step, always beside the save status (§5.4, §7.3 D). */
+  const actionBar = (action: ReactNode) => <div className="web-test-hub__actionbar">
+    <div className="web-test-hub__save-status" ref={saveStatusRef} tabIndex={-1}>{saveStatus}</div>
+    {action}
+  </div>
+  const nextQuestionLabel = isLastQuestion ? ui.webSeeResults : ui.webNextQuestion
+  if (answered) {
     const checkpoint = checkpointIndex === null ? undefined : checkpoints[checkpointIndex]
     return <section className="web-test-hub__runner" aria-live="polite"><p role="status">{feedback.correct ? ui.answerCorrect : ui.answerIncorrect}</p><h2 ref={feedbackHeadingRef} tabIndex={-1}>{ui.webAnswerExplanation}</h2><h3 className="web-test-hub__prompt" lang="ja">{question.promptJa}</h3>{question.promptRepresentation && <RepresentationView representation={question.promptRepresentation} label={ui.webQuestionRepresentation} />}<p>{ui.webCorrectAnswerLabel}<span lang="ja">{answerLabel(answer)}</span></p>{stopwatchAnswer?.questionId === question.id && <p>{ui.webStopwatchAnswerTime(formatStopwatch(stopwatchAnswer.elapsedMs))}</p>}<div className="web-test-hub__explanation-layer">
       <h3 className="web-test-hub__explanation-label">{ui.webWhatIsAskedLabel}</h3>
@@ -762,12 +845,21 @@ function RunnerStateView({ signedIn, stopwatchAnswer, nextSampleLink, onRestart,
     <div className="web-test-hub__explanation-layer">
       <h3 className="web-test-hub__explanation-label">{ui.webExplanationLabel}</h3>
       <p lang="ja">{question.coreExplanation.concise}</p>
-    </div>{overlay?.concise && <p lang="zh-TW">{overlay.concise}</p>}{overlay?.whatIsAsked && <p lang="zh-TW">{overlay.whatIsAsked}</p>}{overlay?.representationExplanation && <p lang="zh-TW">{overlay.representationExplanation}</p>}{overlay?.commonMisread && <p lang="zh-TW">{overlay.commonMisread}</p>}{overlay?.keyTerms?.map((term) => <p key={term.termId} lang="zh-TW"><span lang="ja">{term.surface}</span>：{term.meaning}{term.note && `（${term.note}）`}</p>)}{persistence === 'pending' && <p role="status">{ui.webSaving}</p>}{persistence === 'saved' && <p role="status" className="notice notice--success">{ui.webSaved}</p>}{persistence === 'not-saved-sample' && <p role="status">{ui.webSampleNotSaved}</p>}{retryNotice}{persistence === 'missing' && <p role="alert" className="web-test-hub__notice-action notice notice--error"><span>{ui.webMissingQuestion}</span><button className="btn btn--secondary" type="button" onClick={reloadCurrentDocument}>{ui.webReloadQuestion}</button></p>}{persistence === 'stale' && <p role="alert" className="web-test-hub__notice-action notice notice--error"><span>{ui.webUpdatedQuestion}</span><button className="btn btn--secondary" type="button" onClick={reloadCurrentDocument}>{ui.webReloadQuestion}</button></p>}{persistence === 'invalid' && <p role="alert" className="notice notice--error">{ui.webInvalidResponse}</p>}{persistence === 'invalid-response-time' && <p role="alert" className="notice notice--error">{ui.webInvalidTime}</p>}{checkpoint && <section aria-labelledby="checkpoint-title"><h3 id="checkpoint-title" ref={checkpointHeadingRef} tabIndex={-1}>{ui.webCheckpointLabel}{checkpointIndex! + 1}</h3><p lang="ja">{checkpoint.promptJa}</p>{checkpointFeedback !== null ? <><p role="status">{checkpointFeedback ? ui.webCheckpointCorrect : ui.webCheckpointIncorrect}</p><button className="btn btn--primary" type="button" disabled={checkpointIndex! + 1 >= checkpoints.length && !SETTLED_PERSISTENCE.has(persistence)} onClick={onCheckpointNext}>{checkpointIndex! + 1 < checkpoints.length ? ui.webNextCheckpoint : ui.webNextQuestion}</button></> : <>{renderInput(checkpoint.answer, checkpointResponse, setCheckpointResponse, ui)}<button className="btn btn--primary" type="button" disabled={checkpointResponse === '' || (Array.isArray(checkpointResponse) && checkpointResponse.length === 0)} onClick={onCheckpointSubmit}>{ui.webSubmitCheckpoint}</button></>}</section>}{!checkpoint && <button className="btn btn--primary" type="button" disabled={!SETTLED_PERSISTENCE.has(persistence)} onClick={onNext}>{ui.webNextQuestion}</button>}</section>
+    </div>{overlay?.concise && <p lang="zh-TW">{overlay.concise}</p>}{overlay?.whatIsAsked && <p lang="zh-TW">{overlay.whatIsAsked}</p>}{overlay?.representationExplanation && <p lang="zh-TW">{overlay.representationExplanation}</p>}{overlay?.commonMisread && <p lang="zh-TW">{overlay.commonMisread}</p>}{overlay?.keyTerms?.map((term) => <p key={term.termId} lang="zh-TW"><span lang="ja">{term.surface}</span>：{term.meaning}{term.note && `（${term.note}）`}</p>)}
+    {checkpoint && <section aria-labelledby="checkpoint-title"><h3 id="checkpoint-title" ref={checkpointHeadingRef} tabIndex={-1}>{ui.webCheckpointLabel}{checkpointIndex! + 1}</h3><p lang="ja">{checkpoint.promptJa}</p>{checkpointFeedback !== null ? <p role="status">{checkpointFeedback ? ui.webCheckpointCorrect : ui.webCheckpointIncorrect}</p> : renderInput(checkpoint.answer, checkpointResponse, setCheckpointResponse, ui)}</section>}
+    {actionBar(!checkpoint
+      ? <button className="btn btn--primary" type="button" disabled={!SETTLED_PERSISTENCE.has(persistence)} onClick={onNext}>{nextQuestionLabel}</button>
+      : checkpointFeedback === null
+        ? <button className="btn btn--primary" type="button" disabled={checkpointResponse === '' || (Array.isArray(checkpointResponse) && checkpointResponse.length === 0)} onClick={onCheckpointSubmit}>{ui.webSubmitCheckpoint}</button>
+        : checkpointIndex! + 1 < checkpoints.length
+          ? <button className="btn btn--primary" type="button" onClick={onCheckpointNext}>{ui.webNextCheckpoint}</button>
+          : <button className="btn btn--primary" type="button" disabled={!SETTLED_PERSISTENCE.has(persistence)} onClick={onCheckpointNext}>{nextQuestionLabel}</button>)}
+    </section>
   }
-  return <section className="web-test-hub__runner" aria-live="polite">{persistence === 'pending' && <p role="status">{ui.webSaving}</p>}{persistence === 'saved' && <p role="status" className="notice notice--success">{ui.webSaved}</p>}{retryNotice}{lastCorrect !== null && <p role="status">{lastCorrect ? ui.answerCorrect : ui.answerIncorrect}{lastExplanation && <>：<span lang="ja">{lastExplanation}</span></>}</p>}<p>{ui.webQuestionPosition(answers.length + 1, state.questions.length)}</p><h2 className="web-test-hub__prompt" ref={questionHeadingRef} tabIndex={-1} lang="ja">{question.promptJa}</h2>
+  return <section className="web-test-hub__runner" aria-live="polite">{lastCorrect !== null && <p role="status">{lastCorrect ? ui.answerCorrect : ui.answerIncorrect}{lastExplanation && <>：<span lang="ja">{lastExplanation}</span></>}</p>}<h2 className="web-test-hub__prompt" ref={questionHeadingRef} tabIndex={-1} lang="ja" aria-describedby="web-test-position">{question.promptJa}</h2>
     {question.promptRepresentation && <RepresentationView representation={question.promptRepresentation} label={ui.webQuestionRepresentation} />}
     {renderInput(answer, response, setResponse, ui)}
-    <button className="btn btn--primary" type="button" disabled={response === '' || (Array.isArray(response) && response.length === 0)} onClick={onSubmit}>{ui.webSubmitAnswer}</button>
+    {actionBar(<button className="btn btn--primary" type="button" disabled={response === '' || (Array.isArray(response) && response.length === 0)} onClick={onSubmit}>{ui.webSubmitAnswer}</button>)}
   </section>
 }
 
@@ -782,6 +874,8 @@ function FreeSampleNotice({ noticeRef, signedIn, count, mixed = false }: { notic
       onFocus={({ currentTarget, target, relatedTarget }) => {
         if (target !== currentTarget && !currentTarget.contains(relatedTarget)) {
           currentTarget.scrollIntoView({ block: 'start', behavior: 'instant' })
+          // Enlarged text can make the notice taller than the screen.
+          target.scrollIntoView({ block: 'nearest', behavior: 'instant' })
         }
       }}
     >
@@ -789,14 +883,25 @@ function FreeSampleNotice({ noticeRef, signedIn, count, mixed = false }: { notic
       <p>{signedIn ? ui.webSampleSignedInBody(count, mixed) : ui.webSampleSignedOutBody(count, mixed)}</p>
       {signedIn
         ? <Link className="page__action btn btn--secondary" to="/my-learning">{ui.webSampleOpenMyLearning}</Link>
-        : <SampleSignIn />}
+        : <SignInDetails label={ui.webSampleSignInToSave} note={ui.webSampleSignInRestarts} />}
     </section>
   )
 }
 
-function SampleSignIn() {
-  const ui = useStrings().learningUi
-  return <details className="web-test-hub__sample-auth"><summary>{ui.webSampleSignInToSave}</summary><AuthPanel /></details>
+function SignInDetails({ label, note, onAuthenticated }: { label: string; note?: string; onAuthenticated?: () => void }) {
+  const detailsRef = useRef<HTMLDetailsElement>(null)
+  return <details
+    ref={detailsRef}
+    className="web-test-hub__sample-auth"
+    onToggle={({ currentTarget }) => { if (currentTarget.open) currentTarget.scrollIntoView({ block: 'nearest', behavior: 'instant' }) }}
+  >
+    <summary>{label}</summary>
+    {note && <p>{note}</p>}
+    <AuthPanel onAuthenticated={() => {
+      if (detailsRef.current) detailsRef.current.open = false
+      onAuthenticated?.()
+    }} />
+  </details>
 }
 
 function RepresentationView({ representation, label, labelledBy }: { representation: PracticeRepresentation; label: string; labelledBy?: string }) {
@@ -852,6 +957,7 @@ function answerLabel(answer: RuntimeQuestion['answer']): string {
     return expected.choiceIds.map((id) => input.choices.find((choice) => choice.id === id)?.textJa ?? id).join('、')
   }
   if (answer.input.kind === 'number' && answer.expectedAnswer.kind === 'number') return String(answer.expectedAnswer.value)
+  if (answer.expectedAnswer.kind === 'short-text') return answer.expectedAnswer.value
   return ''
 }
 
@@ -867,7 +973,7 @@ function renderInput(answer: RuntimeQuestion['answer'], response: RunnerResponse
   if (answer.input.kind === 'ordering') {
     const input = answer.input as Extract<RuntimeQuestion['answer'], { input: { kind: 'ordering' } }>['input']
     const ordered = Array.isArray(response) ? response : input.choices.map((choice) => choice.id)
-    return <fieldset><legend>{ui.webOrderAnswer}</legend><ol>{ordered.map((choiceId, position) => { const choice = input.choices.find((entry) => entry.id === choiceId)!; return <li key={choice.id}><span lang="ja">{choice.textJa}</span>{choice.representation && <RepresentationView representation={choice.representation} label={ui.webChoiceRepresentation(choice.textJa)} />}<button className="btn btn--secondary" type="button" aria-label={ui.webMoveUpLabel(choice.textJa)} disabled={position === 0} onClick={() => setResponse(ordered.map((id, i) => i === position - 1 ? ordered[position]! : i === position ? ordered[position - 1]! : id))}>{ui.webMoveUp}</button><button className="btn btn--secondary" type="button" aria-label={ui.webMoveDownLabel(choice.textJa)} disabled={position === ordered.length - 1} onClick={() => setResponse(ordered.map((id, i) => i === position ? ordered[position + 1]! : i === position + 1 ? ordered[position]! : id))}>{ui.webMoveDown}</button></li> })}</ol></fieldset>
+    return <fieldset><legend>{ui.webOrderAnswer}</legend><ol>{ordered.map((choiceId, position) => { const choice = input.choices.find((entry) => entry.id === choiceId)!; return <li key={choice.id}><span lang="ja">{choice.textJa}</span>{choice.representation && <RepresentationView representation={choice.representation} label={ui.webChoiceRepresentation(choice.textJa)} />}<button className="btn btn--secondary" type="button" aria-label={ui.webMoveUpLabel(choice.textJa)} aria-disabled={position === 0} onClick={() => position > 0 && setResponse(ordered.map((id, i) => i === position - 1 ? ordered[position]! : i === position ? ordered[position - 1]! : id))}>{ui.webMoveUp}</button><button className="btn btn--secondary" type="button" aria-label={ui.webMoveDownLabel(choice.textJa)} aria-disabled={position === ordered.length - 1} onClick={() => position < ordered.length - 1 && setResponse(ordered.map((id, i) => i === position ? ordered[position + 1]! : i === position + 1 ? ordered[position]! : id))}>{ui.webMoveDown}</button></li> })}</ol></fieldset>
   }
   if (answer.input.kind === 'single-choice' || answer.input.kind === 'multi-select') return <fieldset><legend>{ui.webChooseAnswer}</legend>{answer.input.choices.map((choice, index) => <ChoiceRow key={choice.id} type={answer.input.kind === 'multi-select' ? 'checkbox' : 'radio'} index={index} name="practice-answer" value={choice.id} checked={Array.isArray(response) ? response.includes(choice.id) : response === choice.id} onChange={() => setResponse(answer.input.kind === 'multi-select' ? (Array.isArray(response) ? response.includes(choice.id) ? response.filter((id) => id !== choice.id) : [...response, choice.id] : [choice.id]) : choice.id)}><span lang="ja">{choice.textJa}</span>{choice.representation && <RepresentationView representation={choice.representation} label={ui.webChoiceRepresentation(choice.textJa)} />}</ChoiceRow>)}</fieldset>
   return null
