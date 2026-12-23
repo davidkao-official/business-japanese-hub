@@ -33,6 +33,8 @@ export interface AppStrings {
     allCategories: string
     categories: Record<'business-news' | 'company-ir' | 'industry-report' | 'government-report' | 'business-document', string>
     emptyCategory: string
+    emptyCatalog: string
+    noteLabel: (note: number) => string
     plusUnavailableTitle: string
     plusUnavailableBody: string
     related: string
@@ -506,7 +508,8 @@ const ja: AppStrings = {
     lead: '日本語の資料を起点に、語彙・論点・仕事の背景を読み解きます。',
     categoryLabel: '資料の種類', allCategories: 'すべて',
     categories: { 'business-news': 'ビジネスニュース', 'company-ir': '企業・IR', 'industry-report': '業界レポート', 'government-report': '政府資料', 'business-document': 'ビジネス文書' },
-    emptyCategory: 'この分類の記事はまだ公開されていません。',
+    emptyCategory: 'この分類の記事はまだ公開されていません。', emptyCatalog: '公開中の記事はまだありません。',
+    noteLabel: (note: number) => `注${note}`,
     plusUnavailableTitle: 'Plus の記事', plusUnavailableBody: 'Plus の記事は現在公開されていません。公開後、会員状態をサーバーで確認して配信します。',
     related: '次に学ぶ', source: '出典', sourceDate: '出典資料の日付', publishedOn: '記事公開日', japaneseMaterial: '日本語資料',
     explanation: '読み解き', vocabulary: '語彙', logic: '論点の流れ', businessContext: 'ビジネスの背景',
@@ -976,7 +979,8 @@ const en: AppStrings = {
     lead: 'Start with Japanese source material, then examine its vocabulary, argument, and workplace context.',
     categoryLabel: 'Material type', allCategories: 'All',
     categories: { 'business-news': 'Business news', 'company-ir': 'Company and IR', 'industry-report': 'Industry reports', 'government-report': 'Government material', 'business-document': 'Business documents' },
-    emptyCategory: 'There are no published articles in this category yet.',
+    emptyCategory: 'There are no published articles in this category yet.', emptyCatalog: 'No articles are published yet.',
+    noteLabel: (note: number) => `note ${note}`,
     plusUnavailableTitle: 'Plus Reading', plusUnavailableBody: 'No Plus articles are currently published. Released content will be delivered only after the server confirms membership.',
     related: 'Continue learning', source: 'Source', sourceDate: 'Source date', publishedOn: 'Article publication date', japaneseMaterial: 'Japanese material',
     explanation: 'How to read it', vocabulary: 'Vocabulary', logic: 'Argument structure', businessContext: 'Business context',
@@ -1446,7 +1450,8 @@ const zhTW: AppStrings = {
     lead: '從日文原文出發，理解詞彙、論點安排與職場背景。',
     categoryLabel: '資料分類', allCategories: '全部',
     categories: { 'business-news': '商業新聞', 'company-ir': '企業與 IR', 'industry-report': '產業報告', 'government-report': '政府資料', 'business-document': '商務文件' },
-    emptyCategory: '這個分類目前沒有已公開的文章。',
+    emptyCategory: '這個分類目前沒有已公開的文章。', emptyCatalog: '目前沒有已公開的文章。',
+    noteLabel: (note: number) => `注${note}`,
     plusUnavailableTitle: 'Plus Reading 文章', plusUnavailableBody: '目前沒有已公開的 Plus 文章。內容發布後，會由伺服器確認會員狀態再提供。',
     related: '接續學習', source: '來源', sourceDate: '來源資料日期', publishedOn: '文章發布日期', japaneseMaterial: '日文原文',
     explanation: '讀解說明', vocabulary: '詞彙', logic: '論點脈絡', businessContext: '商務背景',
@@ -1944,7 +1949,7 @@ const zhCN: AppStrings = {
     title: '在语境中阅读日本商业资料', lead: '从日文原文出发，理解词汇、论点安排与职场背景。',
     categoryLabel: '资料分类', allCategories: '全部',
     categories: { 'business-news': '商业新闻', 'company-ir': '企业与 IR', 'industry-report': '行业报告', 'government-report': '政府资料', 'business-document': '商务文件' },
-    emptyCategory: '这个分类目前没有已发布的文章。',
+    emptyCategory: '这个分类目前没有已发布的文章。', emptyCatalog: '目前没有已发布的文章。',
     plusUnavailableTitle: 'Plus Reading 文章', plusUnavailableBody: '目前没有已发布的 Plus 文章。内容发布后，服务器确认会员状态后才会提供。',
     related: '继续学习', source: '来源', sourceDate: '来源资料日期', publishedOn: '文章发布日期', japaneseMaterial: '日文原文',
     explanation: '阅读说明', vocabulary: '词汇', logic: '论点脉络', businessContext: '商务背景',

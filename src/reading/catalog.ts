@@ -1,4 +1,4 @@
-import { READING_CATEGORIES, type ReadingCatalogEntry, type ReadingCategory } from './types.ts'
+import { READING_CATEGORIES, type ReadingCatalogEntry } from './types.ts'
 import { sampleReadingItem } from './fixtures/sample-reading.ts'
 import { toReadingCatalogEntry } from './validate.ts'
 
@@ -9,12 +9,6 @@ export const readingCatalog: readonly ReadingCatalogEntry[] = Object.freeze([
 
 export function getReadingCatalogEntryBySlug(slug: string): ReadingCatalogEntry | undefined {
   return readingCatalog.find((entry) => entry.slug === slug)
-}
-
-export function listReadingCatalogEntries(category?: ReadingCategory): readonly ReadingCatalogEntry[] {
-  return category
-    ? readingCatalog.filter((entry) => entry.category === category)
-    : readingCatalog
 }
 
 export { READING_CATEGORIES }

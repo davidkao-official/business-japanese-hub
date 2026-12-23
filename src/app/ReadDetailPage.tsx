@@ -5,6 +5,8 @@ import { PlusAccessBoundary } from '../components/PlusAccessBoundary'
 import { useStrings } from '../i18n/strings'
 import { useMembershipAccess } from '../lib/membership/MembershipAccessContext'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
+import { ReaderDialog } from '../reader/ReaderDialog'
+import { annotateSource, noteMark } from '../reading/annotate'
 import { fetchReadingPayload } from '../reading/client'
 import { fetchReadingSave, removeReadingSave, saveReadingItem } from '../reading/savesClient'
 import type { ReadingSave, ReadingSaveError, ReadingSaveMutationResult, ReadingSaveResult } from '../reading/savesClient'
@@ -164,6 +166,14 @@ function ReadingMetadata({ entry }: { entry: ReadingCatalogEntry }) {
 
 function ReadingArticle({ item, saveControl }: { item: ReadingRuntimeItem; saveControl?: ReactNode }) {
   const strings = useStrings()
+  const source = useMemo(
+    () => annotateSource(splitParagraphs(item.japaneseMaterial.text), item.vocabulary.map((word) => word.term)),
+    [item],
+  )
+  const [openNote, setOpenNote] = useState<number | null>(null)
+  const closeNote = useCallback(() => setOpenNote(null), [])
+  const openWord = openNote === null ? undefined : item.vocabulary[source.notes.indexOf(openNote)]
+  const noteName = (term: string, note: number) => `${term}（${strings.reading.noteLabel(note)}）`
   return (
     <article className="reading-article">
       <header className="reading-article__header">
@@ -201,52 +211,79 @@ function ReadingArticle({ item, saveControl }: { item: ReadingRuntimeItem; saveC
 
       {saveControl}
 
-      <section className="reading-material" aria-labelledby="reading-material-title">
-        <h2 id="reading-material-title">{strings.reading.japaneseMaterial}</h2>
-        <ReadingParagraphs text={item.japaneseMaterial.text} lang="ja" />
-      </section>
+      <div className="reading-article__columns">
+        <section className="reading-material" aria-labelledby="reading-material-title">
+          <h2 id="reading-material-title">{strings.reading.japaneseMaterial}</h2>
+          {source.paragraphs.map((segments, index) => (
+            <p key={index} lang="ja">
+              {segments.map(({ text, note }, position) => note === undefined ? text : (
+                <button
+                  key={position}
+                  type="button"
+                  className="note-trigger"
+                  aria-haspopup="dialog"
+                  aria-label={noteName(text, note)}
+                  onClick={() => setOpenNote(note)}
+                >
+                  <span className="marker">{text}</span><span className="note-mark" aria-hidden="true">{noteMark(note)}</span>
+                </button>
+              ))}
+            </p>
+          ))}
+        </section>
 
-      <div className="reading-article__body">
-        <section aria-labelledby="reading-explanation-title">
-          <h2 id="reading-explanation-title">{strings.reading.explanation}</h2>
-          <ReadingParagraphs text={item.explanationJa} lang="ja" />
-        </section>
-        {item.vocabulary.length > 0 && <section aria-labelledby="reading-vocabulary-title">
-          <h2 id="reading-vocabulary-title">{strings.reading.vocabulary}</h2>
-          <dl className="reading-vocabulary">
-            {item.vocabulary.map((word) => (
-              <div key={`${word.term}-${word.meaningJa}`}>
-                <dt lang="ja">{word.term}{word.reading ? <span lang="ja">（{word.reading}）</span> : null}</dt>
-                <dd lang="ja">{word.meaningJa}{word.noteJa ? <p>{word.noteJa}</p> : null}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>}
-        {item.logicAnalysis.length > 0 && <section aria-labelledby="reading-logic-title">
-          <h2 id="reading-logic-title">{strings.reading.logic}</h2>
-          <ol className="reading-logic">
-            {item.logicAnalysis.map((point) => (
-              <li key={`${point.label}-${point.explanationJa}`}>
-                <h3 lang="ja">{point.label}</h3>
-                {point.japaneseText && <blockquote lang="ja">{point.japaneseText}</blockquote>}
-                <p lang="ja">{point.explanationJa}</p>
-              </li>
-            ))}
-          </ol>
-        </section>}
-        <section className="reading-context" aria-labelledby="reading-context-title">
-          <h2 id="reading-context-title">{strings.reading.businessContext}</h2>
-          <ReadingParagraphs text={item.businessContextJa} lang="ja" />
-        </section>
-        {item.davidCommentaryJa && (
-          <section className="reading-commentary" aria-labelledby="reading-commentary-title">
-            <h2 id="reading-commentary-title">{strings.reading.davidCommentary}</h2>
-            <ReadingParagraphs text={item.davidCommentaryJa} lang="ja" />
+        <div className="reading-article__body">
+          <section aria-labelledby="reading-explanation-title">
+            <h2 id="reading-explanation-title">{strings.reading.explanation}</h2>
+            <ReadingParagraphs text={item.explanationJa} lang="ja" />
           </section>
-        )}
+          {item.vocabulary.length > 0 && <section aria-labelledby="reading-vocabulary-title">
+            <h2 id="reading-vocabulary-title">{strings.reading.vocabulary}</h2>
+            <dl className="reading-vocabulary">
+              {item.vocabulary.map((word, index) => (
+                <div key={`${word.term}-${word.meaningJa}`}>
+                  <dt lang="ja"><ReadingNoteMark note={source.notes[index]} /><span>{word.term}</span>{word.reading ? <span lang="ja">（{word.reading}）</span> : null}</dt>
+                  <dd lang="ja">{word.meaningJa}{word.noteJa ? <p>{word.noteJa}</p> : null}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>}
+          {item.logicAnalysis.length > 0 && <section aria-labelledby="reading-logic-title">
+            <h2 id="reading-logic-title">{strings.reading.logic}</h2>
+            <ol className="reading-logic">
+              {item.logicAnalysis.map((point) => (
+                <li key={`${point.label}-${point.explanationJa}`}>
+                  <h3 lang="ja">{point.label}</h3>
+                  {point.japaneseText && <blockquote lang="ja">{point.japaneseText}</blockquote>}
+                  <p lang="ja">{point.explanationJa}</p>
+                </li>
+              ))}
+            </ol>
+          </section>}
+          <section className="reading-context" aria-labelledby="reading-context-title">
+            <h2 id="reading-context-title">{strings.reading.businessContext}</h2>
+            <ReadingParagraphs text={item.businessContextJa} lang="ja" />
+          </section>
+          {item.davidCommentaryJa && (
+            <section className="reading-commentary" aria-labelledby="reading-commentary-title">
+              <h2 id="reading-commentary-title">{strings.reading.davidCommentary}</h2>
+              <ReadingParagraphs text={item.davidCommentaryJa} lang="ja" />
+            </section>
+          )}
+        </div>
       </div>
 
       <RelatedReading links={item.relatedLinks} />
+
+      {openWord && openNote !== null && (
+        <ReaderDialog open onClose={closeNote} label={noteName(openWord.term, openNote)} placement="vocab">
+          <div className="reading-note" lang="ja">
+            {openWord.reading && <p className="reading-note__reading">{openWord.reading}</p>}
+            <p>{openWord.meaningJa}</p>
+            {openWord.noteJa && <p>{openWord.noteJa}</p>}
+          </div>
+        </ReaderDialog>
+      )}
     </article>
   )
 }
@@ -346,8 +383,18 @@ function ReadingSaveControl({
   )
 }
 
-function ReadingParagraphs({ text, lang }: { text: string; lang: 'ja' }) {
+/** Links a listed word to its number in the source; words without a match have none. */
+function ReadingNoteMark({ note }: { note: number | undefined }) {
+  const strings = useStrings()
+  return note === undefined ? null : <span className="note-mark" role="img" aria-label={strings.reading.noteLabel(note)}>{noteMark(note)}</span>
+}
+
+function splitParagraphs(text: string): string[] {
   return text.replace(/\r\n/g, '\n').split(/\n[ \t]*\n+/).filter((paragraph) => paragraph.trim().length > 0)
+}
+
+function ReadingParagraphs({ text, lang }: { text: string; lang: 'ja' }) {
+  return splitParagraphs(text)
     .map((paragraph, index) => <p key={index} lang={lang}>{paragraph}</p>)
 }
 
