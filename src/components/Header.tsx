@@ -149,7 +149,7 @@ export function Header() {
     <>
       <header className="site-header">
         <div className="site-header__inner" aria-hidden={menuOpen} inert={menuOpen}>
-          <Brand ref={brandRef} className="site-header__brand" />
+          <Brand ref={brandRef} className="site-header__brand" current={location.pathname === '/'} />
           <div ref={toolsRef} className="site-header__tools">
             <Navigation />
             <NavLink

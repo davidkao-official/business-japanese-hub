@@ -178,7 +178,11 @@
   color: var(--state-disabled-fg);
 }
 
-/* The panel hangs off a sticky header, so it scrolls inside the viewport. */
+/* The panel hangs just below the sticky header and scrolls inside the viewport. */
+.site-header .account-control__panel {
+  inset-block-start: calc(100% + ((var(--header-h) - var(--control-h-sm)) / 2) + var(--space-1));
+}
+
 .site-header .account-control__panel > .auth-panel {
   max-block-size: calc(100dvh - var(--site-header-h) - var(--shell-bottom-bar) - var(--space-4));
   overflow-y: auto;
@@ -413,6 +417,7 @@
 .site-footer__details {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2) var(--space-5);
   padding-block-start: var(--space-4);

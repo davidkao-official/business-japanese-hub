@@ -36,7 +36,7 @@ describe('footer', () => {
   })
 
   it('reaches every mode, Plus and About without claiming a current mode', () => {
-    renderWithAppProviders(<Footer />, { initialEntries: ['/read'] })
+    renderWithAppProviders(<Footer />, { initialEntries: ['/'] })
     const links = within(screen.getByRole('navigation', { name: 'フッターナビゲーション' })).getAllByRole('link')
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['学ぶ', '/learn'],

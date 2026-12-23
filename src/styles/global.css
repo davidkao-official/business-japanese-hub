@@ -217,12 +217,21 @@ html:has(.app-shell) {
 }
 
 .appearance-control {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.125rem;
-  padding: 0.125rem;
+  padding-inline: 0.1875rem;
+}
+
+/* The frame is 36px tall; the options keep their full 44px targets. */
+.appearance-control::before {
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc((var(--tap-min) - var(--control-h-sm)) / 2);
   border: var(--stroke-thin) solid var(--role-border-control);
   border-radius: var(--radius-control);
+  content: '';
 }
 
 .appearance-control__option {
