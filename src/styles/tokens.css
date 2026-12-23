@@ -305,7 +305,8 @@
    * Layout
    * --------------------------------------------------------------- */
   --container-max-width: 72rem; /* 1152px */
-  --container-padding: 1.25rem; /* 20px, mobile-first */
+  /* 20px, mobile-first; enlarged text must not widen it at 320px. */
+  --container-padding: min(1.25rem, 6.25vw);
   --measure-reading: 60ch; /* comfortable line measure for long-form prose */
   --receipt-label-min: 7rem;
   --z-header: 100;
@@ -423,6 +424,8 @@
 @media (max-width: 63.99rem) {
   :root {
     --header-h: 56px;
+    /* Room for a tab label on two lines once text is enlarged; 64px at 16px. */
+    --bottom-bar-h: max(64px, calc(var(--size-caption) * 2.4 + 32px));
     --shell-bottom-bar: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom, 0px));
   }
 }

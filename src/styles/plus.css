@@ -346,6 +346,11 @@
   .plus-access {
     padding: var(--space-4);
   }
+
+  /* 16px at normal text; gives way as text grows so the price stays whole. */
+  .plus-price {
+    padding-inline: clamp(8px, calc(28px - 0.75rem), var(--space-4));
+  }
 }
 
 @media (max-width: 25rem) {

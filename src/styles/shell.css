@@ -226,8 +226,10 @@
   color: var(--role-text-secondary);
   font-size: var(--size-caption);
   line-height: 1.2;
+  text-align: center;
   text-decoration: none;
-  white-space: nowrap;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 /* Tabs meet edge to edge, so the ring is drawn inside each one. */
@@ -331,10 +333,17 @@
 
 .shell-menu__body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   overflow-y: auto;
   overscroll-behavior: contain;
+  overflow-wrap: anywhere;
   padding: var(--space-4) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+}
+
+.shell-menu__body .appearance-control {
+  flex-wrap: wrap;
+  max-inline-size: 100%;
 }
 
 .shell-menu__rows a {
@@ -392,6 +401,11 @@
 .site-footer__top {
   display: grid;
   gap: var(--space-5);
+}
+
+.site-footer__brand {
+  max-inline-size: 100%;
+  white-space: normal;
 }
 
 .site-footer__nav-list {

@@ -260,6 +260,10 @@
   list-style: disc;
 }
 
+.about-profile li {
+  overflow-wrap: anywhere;
+}
+
 .about-profile__languages {
   margin-top: var(--space-5);
   color: var(--color-text-muted);

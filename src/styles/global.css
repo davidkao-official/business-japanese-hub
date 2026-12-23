@@ -62,6 +62,8 @@ h6 {
   line-break: strict;
   word-break: normal;
   word-break: auto-phrase;
+  /* A phrase wider than the line may still break (320px reflow, §10). */
+  overflow-wrap: anywhere;
 }
 
 h1 {
@@ -72,10 +74,12 @@ h2 {
   font-size: var(--size-title-2);
 }
 
+/* An inline block keeps its phrase on one line while the line can hold it, and
+ * breaks inside only when enlarged text makes the phrase wider than the line. */
 .phrase {
   display: inline-block;
+  max-width: 100%;
   line-height: inherit;
-  white-space: nowrap;
 }
 
 p {

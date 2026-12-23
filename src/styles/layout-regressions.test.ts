@@ -121,8 +121,43 @@ describe('bounded layout and typography regressions', () => {
       expect(heading.get('word-break')).toBe('auto-phrase')
       expect(heading.get('text-wrap')).toBe('balance')
       expect(declarations(rules, '.home-hero__title').has('word-break')).toBe(false)
-      expect(declarations(rules, '.phrase').get('white-space')).toBe('nowrap')
     })
+  })
+
+  // Real widths are measured in a browser; these pin the rules that let
+  // enlarged text reflow at 320px (docs/design-system.md §10).
+  it('keeps headline phrases whole but lets one wider than the line break', () => {
+    withRules(['global.css'], (rules) => {
+      const phrase = declarations(rules, '.phrase')
+      expect(phrase.get('display')).toBe('inline-block')
+      expect(phrase.get('max-width')).toBe('100%')
+      expect(phrase.has('white-space')).toBe(false)
+      expect(declarations(rules, 'h1').get('overflow-wrap')).toBe('anywhere')
+    })
+  })
+
+  it('lets button labels wrap on phones only', () => {
+    withRules(['components.css'], (rules) => {
+      expect(declarations(rules, '.btn', 320).get('white-space')).toBe('normal')
+      expect(declarations(rules, '.btn', 320).get('max-inline-size')).toBe('100%')
+      expect(declarations(rules, '.btn', 768).get('white-space')).toBe('nowrap')
+      expect(declarations(rules, '.btn', 1440).get('white-space')).toBe('nowrap')
+    })
+  })
+
+  it('wraps tab, menu and footer text instead of clipping or hiding it', () => {
+    withRules(shellStyles, (rules) => {
+      const tab = declarations(rules, '.site-tabbar__item')
+      expect(tab.has('white-space')).toBe(false)
+      expect(tab.has('overflow')).toBe(false)
+      expect(tab.get('overflow-wrap')).toBe('anywhere')
+      expect(tab.get('min-block-size')).toBe('var(--tap-min)')
+      expect(declarations(rules, '.site-footer__brand').get('white-space')).toBe('normal')
+      expect(declarations(rules, '.shell-menu__body').get('grid-template-columns')).toMatch(/^minmax\(0(?:px)?, 1fr\)$/)
+      expect(declarations(rules, '.shell-menu__body .appearance-control').get('flex-wrap')).toBe('wrap')
+    })
+    // The reserved space grows with the two-line labels it has to clear.
+    expect(readStyle('tokens.css')).toContain('--bottom-bar-h: max(64px, calc(var(--size-caption) * 2.4 + 32px))')
   })
 })
 
