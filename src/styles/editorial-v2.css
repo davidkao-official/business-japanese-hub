@@ -235,38 +235,21 @@
 }
 
 #profiles {
+  display: grid;
+  gap: var(--space-4);
   margin-top: var(--space-9);
   padding-top: var(--space-7);
   border-top: var(--stroke-thin) solid var(--color-text);
 }
 
-#profiles > .page {
-  padding-block: var(--space-5);
-  border-bottom: var(--stroke-thin) solid var(--color-border);
-}
-
-#profiles ul,
-#profiles .public-profile__languages {
-  color: var(--color-text-muted);
-}
-
-#profiles .public-profile__languages strong {
-  font-weight: var(--font-weight-medium);
-}
-
-#profiles ul {
-  padding-inline-start: var(--space-5);
-  list-style: disc;
-}
-
-#profiles li + li {
-  margin-top: var(--space-2);
+#profiles > h2 {
+  grid-column: 1 / -1;
 }
 
 @media (min-width: 64rem) {
   #profiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-8);
+    column-gap: var(--space-8);
   }
 }
 

@@ -1,10 +1,7 @@
 import { useStrings, getActiveLocale } from '../i18n/strings'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
-import {
-  COFOUNDER_PROFILE,
-  FOUNDER_PROFILE,
-  type PublicProfile,
-} from './storefrontProfiles'
+import { PublicProfileCard } from './PublicProfileCard'
+import { COFOUNDER_PROFILE, FOUNDER_PROFILE } from './storefrontProfiles'
 
 /**
  * Public About page for the platform. The narrative is intentionally kept
@@ -144,38 +141,11 @@ export function AboutPage() {
             <p>{ui.aboutFounderLearningPathGoal}</p>
           </div>
           <div className="about-page__profiles">
-            <ProfileBlock profile={FOUNDER_PROFILE} />
-            <ProfileBlock profile={COFOUNDER_PROFILE} />
+            <PublicProfileCard profile={FOUNDER_PROFILE} />
+            <PublicProfileCard profile={COFOUNDER_PROFILE} />
           </div>
         </section>
       </div>
-    </article>
-  )
-}
-
-function ProfileBlock({ profile }: { profile: PublicProfile }) {
-  const ui = useStrings().learningUi
-
-  return (
-    <article className="about-profile" lang={profile.language}>
-      <h3>{profile.heading}</h3>
-      <ul>
-        {profile.credentials.map((credential) => (
-          <li key={credential}>{credential}</li>
-        ))}
-      </ul>
-      {profile.languages && (
-        <p className="about-profile__languages">
-          <strong lang={getActiveLocale()}>{ui.aboutLanguagesLabel}</strong>
-          <br />
-          {profile.languages.map((language, index) => (
-            <span key={language.label} lang={language.language}>
-              {index > 0 && <span aria-hidden="true">｜</span>}
-              {language.label}
-            </span>
-          ))}
-        </p>
-      )}
     </article>
   )
 }

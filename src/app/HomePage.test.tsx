@@ -11,6 +11,7 @@ import { getStrings, setLocalePreference } from '../i18n/strings'
 import { renderWithAppProviders } from '../test/appProviders'
 import { HomePage } from './HomePage'
 import * as homeEditorial from './homeEditorial'
+import { COFOUNDER_PROFILE, FOUNDER_PROFILE } from './storefrontProfiles'
 import { listCatalogEntries } from '../reader/catalog'
 
 beforeEach(() => {
@@ -250,19 +251,21 @@ describe('learning-service home', () => {
     }
   })
 
-  it('keeps the approved public founder and co-founder profiles available below the service entry points', () => {
+  it('shows the founder and co-founder profiles in Japanese with their languages in order', () => {
     renderWithAppProviders(<HomePage />)
 
-    const founderHeading = screen.getByRole('heading', { name: '創辦人｜David Kao' })
-    expect(founderHeading.closest('article')).toHaveAttribute('lang', 'zh-TW')
-    expect(screen.getByText('高中時期通過 JLPT N1')).toBeInTheDocument()
-    expect(screen.getByText('四大日本法人 Business Consultant 經歷')).toBeInTheDocument()
-
-    const cofounderHeading = screen.getByRole('heading', {
-      name: '共同創辦人｜塔奇巧克力（TachikoChoko）',
-    })
-    expect(cofounderHeading.closest('article')).toHaveAttribute('lang', 'zh-TW')
-    expect(screen.getByText('現居東京，並於東京的語言學校學習日文')).toBeInTheDocument()
+    for (const profile of [FOUNDER_PROFILE, COFOUNDER_PROFILE]) {
+      const card = screen.getByRole('heading', { name: profile.text.ja.heading }).closest('article')!
+      expect(card).toHaveAttribute('lang', 'ja')
+      const credentials = within(card).getAllByRole('listitem').map((item) => item.textContent)
+      expect(credentials).toEqual(profile.text.ja.credentials)
+      expect(card).not.toHaveTextContent(profile.text['zh-TW'].credentials[0]!)
+    }
+    const profiles = within(screen.getByRole('region', { name: '運営者について' }))
+    const names = FOUNDER_PROFILE.languages!.map(({ label }) => profiles.getByText(label))
+    expect(names.map((name) => [name.textContent, name.lang])).toEqual([
+      ['繁體中文', 'zh-TW'], ['日本語', 'ja'], ['English', 'en'],
+    ])
   })
 
   it('uses locale-owned mode copy while language-scoping canonical mode names', () => {

@@ -3,11 +3,8 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { listCatalogEntries } from '../reader/catalog'
 import { useLocale, useStrings, type Locale } from '../i18n/strings'
 import { BookCover } from '../components/BookCover'
-import {
-  COFOUNDER_PROFILE,
-  FOUNDER_PROFILE,
-  type PublicProfile,
-} from './storefrontProfiles'
+import { PublicProfileCard } from './PublicProfileCard'
+import { COFOUNDER_PROFILE, FOUNDER_PROFILE } from './storefrontProfiles'
 import {
   listEditorialFeatures,
   listEditorialSelections,
@@ -395,39 +392,12 @@ function EditorialMedia({ media, language }: { media: EditorialMedia; language: 
 }
 
 function PublicProfiles() {
-  return (
-    <div className="page" id="profiles">
-      <PublicProfileBlock id="founder-profile" profile={FOUNDER_PROFILE} />
-      <PublicProfileBlock id="cofounder-profile" profile={COFOUNDER_PROFILE} />
-    </div>
-  )
-}
-
-function PublicProfileBlock({ id, profile }: { id: string; profile: PublicProfile }) {
   const strings = useStrings()
-  const locale = useLocale()
   return (
-    <article className="page" aria-labelledby={id} lang={profile.language}>
-      <h2 className="section-title" id={id}>
-        {profile.heading}
-      </h2>
-      <ul className="page">
-        {profile.credentials.map((credential) => (
-          <li key={credential}>{credential}</li>
-        ))}
-      </ul>
-      {profile.languages && (
-        <p className="public-profile__languages">
-          <strong lang={locale}>{strings.learningUi.aboutLanguagesLabel}</strong>
-          <br />
-          {profile.languages.map((language, index) => (
-            <span key={language.label}>
-              {index > 0 && <span aria-hidden="true">｜</span>}
-              <span lang={language.language}>{language.label}</span>
-            </span>
-          ))}
-        </p>
-      )}
-    </article>
+    <section id="profiles" aria-labelledby="profiles-title">
+      <h2 id="profiles-title">{strings.learningUi.aboutFoundersEyebrow}</h2>
+      <PublicProfileCard profile={FOUNDER_PROFILE} />
+      <PublicProfileCard profile={COFOUNDER_PROFILE} />
+    </section>
   )
 }
