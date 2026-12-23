@@ -29,6 +29,7 @@ import { freeSpiSamplePayload } from '../practice-web-test/freeSpiSamplePayload'
 import { discoveryFreeSampleCount, freeSampleCount, nextFreeSampleUnit, nextPracticeUnit } from '../practice-web-test/freeSampleUnits'
 import { MIXED_PRACTICE_MODE, MIXED_SET_SIZE, selectMixedQuestions } from '../practice-web-test/mixedSet'
 import { AuthPanel } from '../components/AuthPanel'
+import { ChoiceRow } from '../components/ui/ChoiceRow'
 import { formatStopwatch, readStopwatchEnabled, WebTestStopwatch, writeStopwatchEnabled, type WebTestStopwatchHandle } from '../components/WebTestStopwatch'
 import { WebTestReviewEntry } from './WebTestReviewEntry'
 
@@ -193,7 +194,7 @@ export function WebTestFamilyPage() {
           </li>
         </ul>
       </section>
-      <Link className="page__action" to="/practice/web-test">{ui.webBackToTests}</Link>
+      <Link className="page__action btn btn--secondary" to="/practice/web-test">{ui.webBackToTests}</Link>
     </section>
   )
 }
@@ -228,7 +229,7 @@ export function WebTestCategoryPage() {
               <ul className="web-test-hub__mode-list">
                 {category.modes.map((mode) => (
                   <li key={mode}>
-                    <Link to={runnerEntryHref(family.testFamily, domain.domain, category.category, mode)}>
+                    <Link className="btn" to={runnerEntryHref(family.testFamily, domain.domain, category.category, mode)}>
                       {(mode === 'untimed-learning' ? ui.webUntimed : ui.webTimed)}
                     </Link>
                   </li>
@@ -238,7 +239,7 @@ export function WebTestCategoryPage() {
           ))}
         </ul>
       </section>
-      <Link className="page__action" to={`/practice/web-test/${family.testFamily}`}>{ui.webBackToDomains}</Link>
+      <Link className="page__action btn btn--secondary" to={`/practice/web-test/${family.testFamily}`}>{ui.webBackToDomains}</Link>
     </section>
   )
 }
@@ -683,7 +684,7 @@ function WebTestRunnerEntry({ mixed = false }: { mixed?: boolean }) {
         setLastExplanation(null)
         startedAt.current = Date.now()
       }} />
-      <Link className="page__action" to={mixed ? `/practice/web-test/${family.testFamily}` : `/practice/web-test/${family.testFamily}/${domain!.domain}`}>{mixed ? ui.webBackToDomains : ui.webBackToCategories}</Link>
+      <Link className="page__action btn btn--secondary" to={mixed ? `/practice/web-test/${family.testFamily}` : `/practice/web-test/${family.testFamily}/${domain!.domain}`}>{mixed ? ui.webBackToDomains : ui.webBackToCategories}</Link>
     </section>
   )
 }
@@ -739,9 +740,9 @@ function RunnerStateView({ signedIn, stopwatchAnswer, nextSampleLink, onRestart,
   const answer = question.answer
   // V1 uses the Japanese core explanation; native-language support stays dormant.
   const overlay = getActiveLocale() === 'ja' ? undefined : supportOverlay(state.payload, question)
-  const retryNotice = canRetryPersist && persistence === 'failed' ? <p role="alert" className="web-test-hub__notice-action"><span>{ui.webSaveUncertain}</span><button type="button" onClick={onRetryPersist}>{ui.webRetrySave}</button></p>
-    : canRetryPersist && persistence === 'signed-out' ? <p role="alert" className="web-test-hub__notice-action"><span>{ui.webSessionExpired}</span><button type="button" onClick={onRetryPersist}>{ui.webRetrySave}</button></p>
-      : canRetryPersist && persistence === 'forbidden' ? <p role="alert" className="web-test-hub__notice-action"><span>{ui.webSaveMembershipUnavailable}</span><button type="button" onClick={onRetryPersist}>{ui.webRetrySave}</button></p>
+  const retryNotice = canRetryPersist && persistence === 'failed' ? <p role="alert" className="web-test-hub__notice-action notice notice--warning"><span>{ui.webSaveUncertain}</span><button className="btn btn--secondary" type="button" onClick={onRetryPersist}>{ui.webRetrySave}</button></p>
+    : canRetryPersist && persistence === 'signed-out' ? <p role="alert" className="web-test-hub__notice-action notice notice--error"><span>{ui.webSessionExpired}</span><button className="btn btn--secondary" type="button" onClick={onRetryPersist}>{ui.webRetrySave}</button></p>
+      : canRetryPersist && persistence === 'forbidden' ? <p role="alert" className="web-test-hub__notice-action notice notice--error"><span>{ui.webSaveMembershipUnavailable}</span><button className="btn btn--secondary" type="button" onClick={onRetryPersist}>{ui.webRetrySave}</button></p>
         : null
   if (feedback?.question.id === question.id) {
     const checkpoints = state.kind === 'ready' ? resolveQuestionCheckpoints(state.payload, question) ?? [] : []
@@ -757,12 +758,12 @@ function RunnerStateView({ signedIn, stopwatchAnswer, nextSampleLink, onRestart,
     <div className="web-test-hub__explanation-layer">
       <h3 className="web-test-hub__explanation-label">{ui.webExplanationLabel}</h3>
       <p lang="ja">{question.coreExplanation.concise}</p>
-    </div>{overlay?.concise && <p lang="zh-TW">{overlay.concise}</p>}{overlay?.whatIsAsked && <p lang="zh-TW">{overlay.whatIsAsked}</p>}{overlay?.representationExplanation && <p lang="zh-TW">{overlay.representationExplanation}</p>}{overlay?.commonMisread && <p lang="zh-TW">{overlay.commonMisread}</p>}{overlay?.keyTerms?.map((term) => <p key={term.termId} lang="zh-TW"><span lang="ja">{term.surface}</span>：{term.meaning}{term.note && `（${term.note}）`}</p>)}{persistence === 'pending' && <p role="status">{ui.webSaving}</p>}{persistence === 'saved' && <p role="status">{ui.webSaved}</p>}{persistence === 'not-saved-sample' && <p role="status">{ui.webSampleNotSaved}</p>}{retryNotice}{persistence === 'missing' && <p role="alert" className="web-test-hub__notice-action"><span>{ui.webMissingQuestion}</span><button type="button" onClick={reloadCurrentDocument}>{ui.webReloadQuestion}</button></p>}{persistence === 'stale' && <p role="alert" className="web-test-hub__notice-action"><span>{ui.webUpdatedQuestion}</span><button type="button" onClick={reloadCurrentDocument}>{ui.webReloadQuestion}</button></p>}{persistence === 'invalid' && <p role="alert">{ui.webInvalidResponse}</p>}{persistence === 'invalid-response-time' && <p role="alert">{ui.webInvalidTime}</p>}{checkpoint && <section aria-labelledby="checkpoint-title"><h3 id="checkpoint-title" ref={checkpointHeadingRef} tabIndex={-1}>{ui.webCheckpointLabel}{checkpointIndex! + 1}</h3><p lang="ja">{checkpoint.promptJa}</p>{checkpointFeedback !== null ? <><p role="status">{checkpointFeedback ? ui.webCheckpointCorrect : ui.webCheckpointIncorrect}</p><button type="button" disabled={checkpointIndex! + 1 >= checkpoints.length && !SETTLED_PERSISTENCE.has(persistence)} onClick={onCheckpointNext}>{checkpointIndex! + 1 < checkpoints.length ? ui.webNextCheckpoint : ui.webNextQuestion}</button></> : <>{renderInput(checkpoint.answer, checkpointResponse, setCheckpointResponse, ui)}<button type="button" disabled={checkpointResponse === '' || (Array.isArray(checkpointResponse) && checkpointResponse.length === 0)} onClick={onCheckpointSubmit}>{ui.webSubmitCheckpoint}</button></>}</section>}{!checkpoint && <button type="button" disabled={!SETTLED_PERSISTENCE.has(persistence)} onClick={onNext}>{ui.webNextQuestion}</button>}</section>
+    </div>{overlay?.concise && <p lang="zh-TW">{overlay.concise}</p>}{overlay?.whatIsAsked && <p lang="zh-TW">{overlay.whatIsAsked}</p>}{overlay?.representationExplanation && <p lang="zh-TW">{overlay.representationExplanation}</p>}{overlay?.commonMisread && <p lang="zh-TW">{overlay.commonMisread}</p>}{overlay?.keyTerms?.map((term) => <p key={term.termId} lang="zh-TW"><span lang="ja">{term.surface}</span>：{term.meaning}{term.note && `（${term.note}）`}</p>)}{persistence === 'pending' && <p role="status">{ui.webSaving}</p>}{persistence === 'saved' && <p role="status" className="notice notice--success">{ui.webSaved}</p>}{persistence === 'not-saved-sample' && <p role="status">{ui.webSampleNotSaved}</p>}{retryNotice}{persistence === 'missing' && <p role="alert" className="web-test-hub__notice-action notice notice--error"><span>{ui.webMissingQuestion}</span><button className="btn btn--secondary" type="button" onClick={reloadCurrentDocument}>{ui.webReloadQuestion}</button></p>}{persistence === 'stale' && <p role="alert" className="web-test-hub__notice-action notice notice--error"><span>{ui.webUpdatedQuestion}</span><button className="btn btn--secondary" type="button" onClick={reloadCurrentDocument}>{ui.webReloadQuestion}</button></p>}{persistence === 'invalid' && <p role="alert" className="notice notice--error">{ui.webInvalidResponse}</p>}{persistence === 'invalid-response-time' && <p role="alert" className="notice notice--error">{ui.webInvalidTime}</p>}{checkpoint && <section aria-labelledby="checkpoint-title"><h3 id="checkpoint-title" ref={checkpointHeadingRef} tabIndex={-1}>{ui.webCheckpointLabel}{checkpointIndex! + 1}</h3><p lang="ja">{checkpoint.promptJa}</p>{checkpointFeedback !== null ? <><p role="status">{checkpointFeedback ? ui.webCheckpointCorrect : ui.webCheckpointIncorrect}</p><button className="btn btn--primary" type="button" disabled={checkpointIndex! + 1 >= checkpoints.length && !SETTLED_PERSISTENCE.has(persistence)} onClick={onCheckpointNext}>{checkpointIndex! + 1 < checkpoints.length ? ui.webNextCheckpoint : ui.webNextQuestion}</button></> : <>{renderInput(checkpoint.answer, checkpointResponse, setCheckpointResponse, ui)}<button className="btn btn--primary" type="button" disabled={checkpointResponse === '' || (Array.isArray(checkpointResponse) && checkpointResponse.length === 0)} onClick={onCheckpointSubmit}>{ui.webSubmitCheckpoint}</button></>}</section>}{!checkpoint && <button className="btn btn--primary" type="button" disabled={!SETTLED_PERSISTENCE.has(persistence)} onClick={onNext}>{ui.webNextQuestion}</button>}</section>
   }
-  return <section className="web-test-hub__runner" aria-live="polite">{persistence === 'pending' && <p role="status">{ui.webSaving}</p>}{persistence === 'saved' && <p role="status">{ui.webSaved}</p>}{retryNotice}{lastCorrect !== null && <p role="status">{lastCorrect ? ui.answerCorrect : ui.answerIncorrect}{lastExplanation && <>：<span lang="ja">{lastExplanation}</span></>}</p>}<p>{ui.webQuestionPosition(answers.length + 1, state.questions.length)}</p><h2 className="web-test-hub__prompt" ref={questionHeadingRef} tabIndex={-1} lang="ja">{question.promptJa}</h2>
+  return <section className="web-test-hub__runner" aria-live="polite">{persistence === 'pending' && <p role="status">{ui.webSaving}</p>}{persistence === 'saved' && <p role="status" className="notice notice--success">{ui.webSaved}</p>}{retryNotice}{lastCorrect !== null && <p role="status">{lastCorrect ? ui.answerCorrect : ui.answerIncorrect}{lastExplanation && <>：<span lang="ja">{lastExplanation}</span></>}</p>}<p>{ui.webQuestionPosition(answers.length + 1, state.questions.length)}</p><h2 className="web-test-hub__prompt" ref={questionHeadingRef} tabIndex={-1} lang="ja">{question.promptJa}</h2>
     {question.promptRepresentation && <RepresentationView representation={question.promptRepresentation} label={ui.webQuestionRepresentation} />}
     {renderInput(answer, response, setResponse, ui)}
-    <button type="button" disabled={response === '' || (Array.isArray(response) && response.length === 0)} onClick={onSubmit}>{ui.webSubmitAnswer}</button>
+    <button className="btn btn--primary" type="button" disabled={response === '' || (Array.isArray(response) && response.length === 0)} onClick={onSubmit}>{ui.webSubmitAnswer}</button>
   </section>
 }
 
@@ -773,7 +774,7 @@ function FreeSampleNotice({ signedIn, count, mixed = false }: { signedIn: boolea
       <h2 id="web-test-sample-title">{ui.webSampleTitle}</h2>
       <p>{signedIn ? ui.webSampleSignedInBody(count, mixed) : ui.webSampleSignedOutBody(count, mixed)}</p>
       {signedIn
-        ? <Link className="page__action" to="/my-learning">{ui.webSampleOpenMyLearning}</Link>
+        ? <Link className="page__action btn btn--secondary" to="/my-learning">{ui.webSampleOpenMyLearning}</Link>
         : <SampleSignIn />}
     </section>
   )
@@ -847,14 +848,14 @@ function initialResponse(answer: PracticeAnswer): RunnerResponse {
 }
 
 function renderInput(answer: RuntimeQuestion['answer'], response: RunnerResponse, setResponse: (value: RunnerResponse) => void, ui: LearningUiStrings) {
-  if (answer.input.kind === 'short-text') return <label>{ui.webTextAnswer}<input type="text" value={typeof response === 'string' ? response : ''} onChange={(event) => setResponse(event.currentTarget.value)} /></label>
-  if (answer.input.kind === 'number') return <label>{ui.webNumberAnswer}<input type="number" value={typeof response === 'number' ? response : ''} onChange={(event) => setResponse(event.currentTarget.value === '' ? '' : Number(event.currentTarget.value))} /></label>
+  if (answer.input.kind === 'short-text') return <label className="field">{ui.webTextAnswer}<input className="field__control" type="text" value={typeof response === 'string' ? response : ''} onChange={(event) => setResponse(event.currentTarget.value)} /></label>
+  if (answer.input.kind === 'number') return <label className="field">{ui.webNumberAnswer}<input className="field__control" type="number" value={typeof response === 'number' ? response : ''} onChange={(event) => setResponse(event.currentTarget.value === '' ? '' : Number(event.currentTarget.value))} /></label>
   if (answer.input.kind === 'ordering') {
     const input = answer.input as Extract<RuntimeQuestion['answer'], { input: { kind: 'ordering' } }>['input']
     const ordered = Array.isArray(response) ? response : input.choices.map((choice) => choice.id)
-    return <fieldset><legend>{ui.webOrderAnswer}</legend><ol>{ordered.map((choiceId, position) => { const choice = input.choices.find((entry) => entry.id === choiceId)!; return <li key={choice.id}><span lang="ja">{choice.textJa}</span>{choice.representation && <RepresentationView representation={choice.representation} label={ui.webChoiceRepresentation(choice.textJa)} />}<button type="button" aria-label={ui.webMoveUpLabel(choice.textJa)} disabled={position === 0} onClick={() => setResponse(ordered.map((id, i) => i === position - 1 ? ordered[position]! : i === position ? ordered[position - 1]! : id))}>{ui.webMoveUp}</button><button type="button" aria-label={ui.webMoveDownLabel(choice.textJa)} disabled={position === ordered.length - 1} onClick={() => setResponse(ordered.map((id, i) => i === position ? ordered[position + 1]! : i === position + 1 ? ordered[position]! : id))}>{ui.webMoveDown}</button></li> })}</ol></fieldset>
+    return <fieldset><legend>{ui.webOrderAnswer}</legend><ol>{ordered.map((choiceId, position) => { const choice = input.choices.find((entry) => entry.id === choiceId)!; return <li key={choice.id}><span lang="ja">{choice.textJa}</span>{choice.representation && <RepresentationView representation={choice.representation} label={ui.webChoiceRepresentation(choice.textJa)} />}<button className="btn btn--secondary" type="button" aria-label={ui.webMoveUpLabel(choice.textJa)} disabled={position === 0} onClick={() => setResponse(ordered.map((id, i) => i === position - 1 ? ordered[position]! : i === position ? ordered[position - 1]! : id))}>{ui.webMoveUp}</button><button className="btn btn--secondary" type="button" aria-label={ui.webMoveDownLabel(choice.textJa)} disabled={position === ordered.length - 1} onClick={() => setResponse(ordered.map((id, i) => i === position ? ordered[position + 1]! : i === position + 1 ? ordered[position]! : id))}>{ui.webMoveDown}</button></li> })}</ol></fieldset>
   }
-  if (answer.input.kind === 'single-choice' || answer.input.kind === 'multi-select') return <fieldset><legend>{ui.webChooseAnswer}</legend>{answer.input.choices.map((choice) => <label key={choice.id}><input type={answer.input.kind === 'multi-select' ? 'checkbox' : 'radio'} name="practice-answer" value={choice.id} checked={Array.isArray(response) ? response.includes(choice.id) : response === choice.id} onChange={() => setResponse(answer.input.kind === 'multi-select' ? (Array.isArray(response) ? response.includes(choice.id) ? response.filter((id) => id !== choice.id) : [...response, choice.id] : [choice.id]) : choice.id)} /> <span lang="ja">{choice.textJa}</span>{choice.representation && <RepresentationView representation={choice.representation} label={ui.webChoiceRepresentation(choice.textJa)} />}</label>)}</fieldset>
+  if (answer.input.kind === 'single-choice' || answer.input.kind === 'multi-select') return <fieldset><legend>{ui.webChooseAnswer}</legend>{answer.input.choices.map((choice, index) => <ChoiceRow key={choice.id} type={answer.input.kind === 'multi-select' ? 'checkbox' : 'radio'} index={index} name="practice-answer" value={choice.id} checked={Array.isArray(response) ? response.includes(choice.id) : response === choice.id} onChange={() => setResponse(answer.input.kind === 'multi-select' ? (Array.isArray(response) ? response.includes(choice.id) ? response.filter((id) => id !== choice.id) : [...response, choice.id] : [choice.id]) : choice.id)}><span lang="ja">{choice.textJa}</span>{choice.representation && <RepresentationView representation={choice.representation} label={ui.webChoiceRepresentation(choice.textJa)} />}</ChoiceRow>)}</fieldset>
   return null
 }
 

@@ -20,53 +20,37 @@
   margin-block: var(--space-4) var(--space-6);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md, 0.5rem);
-  background: var(--color-surface-subtle, var(--color-surface));
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
 }
 
 .reading-save p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
 .reading-save__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.reading-save__button {
-  min-height: var(--control-min-h);
-  padding: 0.5rem 0.85rem;
-  border: 1px solid var(--color-accent);
-  border-radius: 999px;
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  font: inherit;
-  cursor: pointer;
-}
-.reading-save__button--quiet { background: transparent; color: var(--color-text); }
-.reading-save__button:disabled { cursor: wait; opacity: 0.65; }
-.reading-save__button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 
 .reading-eyebrow,
 .reading-kicker {
   margin: 0 0 var(--space-3);
   color: var(--role-accent-foreground);
-  font-family: var(--font-sans, sans-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: var(--weight-bold);
 }
 
 .reading-title {
-  max-width: 15ch;
+  max-width: 28ch;
   margin: 0;
-  font-family: var(--font-serif, serif);
-  font-size: clamp(2.3rem, 6vw, 4.9rem);
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 1.18;
+  font-family: var(--font-sans);
+  font-size: var(--size-title-1);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-title);
 }
 
 .reading-lead {
   max-width: 42rem;
   margin: var(--space-5) 0 0;
   color: var(--color-text-muted);
-  font-size: clamp(var(--text-md), 1.5vw, var(--text-lg));
-  line-height: 1.9;
+  font-size: var(--size-body);
+  line-height: var(--leading-ja);
 }
 
 .reading-discovery {
@@ -84,9 +68,6 @@
 .reading-books h2,
 .reading-plus-note h2 {
   margin: 0;
-  font-family: var(--font-serif, serif);
-  font-size: clamp(var(--text-xl), 3.2vw, var(--text-2xl));
-  font-weight: 500;
 }
 
 .reading-section-heading .reading-kicker,
@@ -105,28 +86,6 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-block: var(--space-5) var(--space-6);
-}
-
-.reading-categories button {
-  min-height: 2.75rem;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.reading-categories button[aria-pressed="true"] {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  color: var(--color-text);
-}
-
-.reading-categories button:hover,
-.reading-categories button:focus-visible {
-  border-color: var(--color-accent);
 }
 
 .reading-list,
@@ -160,33 +119,22 @@
   align-items: center;
   min-height: 1.5rem;
   padding-inline: 0.5rem;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 999px;
-  color: var(--color-text);
-  font-family: var(--font-sans, sans-serif);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  border: 1px solid var(--role-border-control);
+  border-radius: var(--radius-chip);
+  color: var(--role-text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--size-caption);
+  font-weight: var(--weight-bold);
 }
 
 .reading-access--plus {
-  border-color: var(--color-accent);
+  border-color: transparent;
   color: var(--role-accent-foreground);
-}
-
-.reading-eyebrow:lang(ja),
-.reading-kicker:lang(ja),
-.reading-access:lang(ja) {
-  letter-spacing: var(--tracking-normal);
-  text-transform: none;
+  background: var(--role-accent-background);
 }
 
 .reading-card h3 {
   margin: 0;
-  font-family: var(--font-serif, serif);
-  font-size: clamp(var(--text-lg), 2.2vw, var(--text-xl));
-  font-weight: 500;
-  line-height: 1.45;
 }
 
 .reading-card h3 a,
@@ -287,20 +235,19 @@
 
 .reading-article__header h1,
 .reading-preview-meta h1 {
-  max-width: 22ch;
+  max-width: 28ch;
   margin: var(--space-4) 0 0;
-  font-family: var(--font-serif, serif);
-  font-size: clamp(2rem, 5vw, 3.8rem);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.25;
+  font-family: var(--font-sans);
+  font-size: var(--size-title-1);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-title);
 }
 
 .reading-article__summary {
   max-width: 45rem;
   margin: var(--space-4) 0 0;
   color: var(--color-text-muted);
-  font-size: var(--text-lg);
+  font-size: var(--size-body);
   line-height: 1.8;
 }
 
@@ -330,24 +277,20 @@
 .reading-material {
   margin-block: var(--space-7);
   padding: clamp(var(--space-5), 5vw, var(--space-7));
-  border-inline-start: 3px solid var(--color-accent);
-  background: var(--color-surface-muted);
+  background: var(--role-surface-content);
+  border: 1px solid var(--role-border-subtle);
+  border-radius: var(--radius-control);
 }
 
 .reading-material h2,
 .reading-article__body h2,
 .reading-related h2 {
   margin: 0 0 var(--space-4);
-  font-family: var(--font-serif, serif);
-  font-size: var(--text-xl);
-  font-weight: 500;
 }
 
 .reading-material p {
   margin: 0;
-  font-family: var(--font-serif, serif);
-  font-size: clamp(var(--text-lg), 2.4vw, 1.45rem);
-  line-height: 2.05;
+  max-width: var(--measure-material);
 }
 
 .reading-material p + p,
@@ -372,12 +315,16 @@
 
 .reading-article__body p {
   margin: 0;
+  white-space: pre-line;
 }
 
 .reading-material p,
-.reading-article__body p,
 .reading-logic blockquote {
   white-space: pre-line;
+  color: var(--role-text-primary);
+  font-family: var(--font-material);
+  font-size: var(--size-material);
+  line-height: var(--leading-material);
 }
 
 .reading-vocabulary {
@@ -392,7 +339,7 @@
 }
 
 .reading-vocabulary dt {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .reading-vocabulary dd {
@@ -414,7 +361,6 @@
 
 .reading-logic h3 {
   margin: 0 0 var(--space-2);
-  font-size: var(--text-md);
 }
 
 .reading-logic blockquote {

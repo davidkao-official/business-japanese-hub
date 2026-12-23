@@ -335,12 +335,12 @@ function ReadingSaveControl({
   return (
     <aside className="reading-save" aria-label={strings.reading.saveLabel}>
       <p role="status">{stateText()}</p>
-      {eligibleMember && state.kind === 'error' && <button type="button" className="reading-save__button" onClick={() => { void refresh().catch(() => setState({ kind: 'error', error: { kind: 'unavailable' } })) }}>{strings.reading.saveRetry}</button>}
-      {membershipKind === 'unavailable' && <button type="button" className="reading-save__button" onClick={retry}>{strings.reading.saveRetry}</button>}
-      {active && state.kind === 'empty' && canSave && <button type="button" className="reading-save__button" disabled={busy} onClick={() => void act(false)}>{busy ? strings.reading.saveWorking : strings.reading.saveAction}</button>}
+      {eligibleMember && state.kind === 'error' && <button type="button" className="btn btn--primary" onClick={() => { void refresh().catch(() => setState({ kind: 'error', error: { kind: 'unavailable' } })) }}>{strings.reading.saveRetry}</button>}
+      {membershipKind === 'unavailable' && <button type="button" className="btn btn--primary" onClick={retry}>{strings.reading.saveRetry}</button>}
+      {active && state.kind === 'empty' && canSave && <button type="button" className="btn btn--primary" disabled={busy} onClick={() => void act(false)}>{busy ? strings.reading.saveWorking : strings.reading.saveAction}</button>}
       {active && state.kind === 'saved' && <div className="reading-save__actions">
-        {stale && canSave && <button type="button" className="reading-save__button" disabled={busy} onClick={() => void act(false)}>{strings.reading.saveCurrentVersion}</button>}
-        <button type="button" className="reading-save__button reading-save__button--quiet" disabled={busy} onClick={() => void act(true)}>{busy ? strings.reading.saveWorking : strings.reading.removeSave}</button>
+        {stale && canSave && <button type="button" className="btn btn--primary" disabled={busy} onClick={() => void act(false)}>{strings.reading.saveCurrentVersion}</button>}
+        <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => void act(true)}>{busy ? strings.reading.saveWorking : strings.reading.removeSave}</button>
       </div>}
     </aside>
   )

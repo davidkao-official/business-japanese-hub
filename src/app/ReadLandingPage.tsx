@@ -38,11 +38,12 @@ export function ReadLandingPage() {
         </div>
 
         <nav className="reading-categories" aria-label={copy.categoryLabel}>
-          <button type="button" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>
+          <button className="btn" type="button" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>
             {copy.allCategories}
           </button>
           {READING_CATEGORIES.map((candidate) => (
             <button
+              className="btn"
               type="button"
               key={candidate}
               aria-pressed={category === candidate}

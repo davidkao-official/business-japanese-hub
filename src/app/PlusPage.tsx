@@ -210,7 +210,7 @@ function PlusCheckoutPanel() {
     <div className="plus-checkout">
       <h3>{checkout.openTitle}</h3>
       <p>{checkout.openBody}</p>
-      <label className="plus-checkout__consent">
+      <label className="plus-checkout__consent check-row">
         <input
           type="checkbox"
           checked={agreed}

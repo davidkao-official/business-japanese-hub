@@ -20,6 +20,18 @@
 .reading-related a,
 .reading-books__links a,
 .reading-source dd > a,
+.reader-gate__back,
+.reader-paid-boundary__back,
+.reader-notfound__link,
+.my-learning-reading-saves__item a,
+.my-learning-workplace-saves__item a,
+.web-test-hub__runner-handoff > a,
+.web-test-hub__runner-handoff > .cta-row > a,
+.spi-explainer__sources li > a,
+.storefront-sample__link,
+.storefront-selection__link,
+.storefront-selection__content h3 a,
+.practice-activity-card summary,
 .appearance-control__option {
   display: inline-flex;
   align-items: center;

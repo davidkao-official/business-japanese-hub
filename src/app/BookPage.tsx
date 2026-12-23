@@ -41,7 +41,7 @@ export function BookPage() {
             <code>{slug}</code>
           </p>
         )}
-        <Link className="page__action" to="/library">
+        <Link className="page__action btn btn--secondary" to="/library">
           {strings.nav.library}
         </Link>
       </section>

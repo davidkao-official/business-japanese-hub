@@ -25,20 +25,9 @@
 .learning-modes__label,
 .product-mode-page__eyebrow {
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  line-height: var(--leading-tight);
-  text-transform: uppercase;
-}
-
-.learning-modes__title,
-.product-mode-page__capability h2,
-.product-mode-page__next h2 {
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
 }
 
@@ -70,10 +59,10 @@
 }
 
 .learning-modes__link-label {
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
+  font-family: var(--font-sans);
+  font-size: var(--size-title-3);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-title);
   white-space: nowrap;
 }
 
@@ -91,11 +80,6 @@
 .product-mode-page__intro {
   display: grid;
   gap: var(--space-3);
-}
-
-.product-mode-page__intro .page__title {
-  font-family: var(--font-serif);
-  font-weight: var(--font-weight-medium);
 }
 
 .product-mode-page__capability {
@@ -163,15 +147,6 @@
   border-block: var(--stroke-medium) solid var(--color-accent);
 }
 
-.my-learning-page__next h2,
-.my-learning-page__section h2,
-.my-learning-page__state h2 {
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-}
-
 .my-learning-page__next p,
 .my-learning-page__section > div p:last-child,
 .my-learning-page__section > p,
@@ -190,12 +165,10 @@
 
 .my-learning-page__section-label {
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-wide);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
-  text-transform: uppercase;
 }
 
 .my-learning-page__review-list,
@@ -226,18 +199,6 @@
   font-size: var(--text-sm);
 }
 
-.my-learning-page__review-list a {
-  min-block-size: var(--control-min-h);
-  padding: var(--space-2) var(--space-3);
-  border: var(--stroke-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  text-decoration: none;
-}
-
-.my-learning-page__review-list a:hover {
-  background: var(--color-surface-muted);
-}
-
 .my-learning-page__recent-list li {
   grid-template-columns: minmax(0, 1fr) auto auto;
 }
@@ -259,10 +220,11 @@
 
 .my-learning-reading-saves__item a {
   color: var(--color-text);
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-md);
   text-decoration-thickness: var(--stroke-thin);
   text-underline-offset: 0.2em;
+  font-weight: var(--weight-medium);
 }
 
 .my-learning-reading-saves__item span,
@@ -290,7 +252,6 @@
     align-items: start;
   }
 
-  .my-learning-page__review-list a,
   .my-learning-page .btn {
     justify-self: stretch;
     text-align: center;
@@ -321,20 +282,18 @@
 }
 
 .learning-module-link > span:first-child {
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-sans);
+  font-size: var(--size-title-3);
+  font-weight: var(--weight-bold);
 }
 
 .learning-module-link > span:nth-child(2),
 .learning-unit-page__label,
 .practice-activity-card__label {
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-weight: var(--weight-bold);
 }
 
 .learning-module-link > span:last-child {
@@ -365,9 +324,8 @@
   padding-block: var(--space-4);
   border-block: var(--stroke-thin) solid var(--color-border);
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
-  letter-spacing: var(--tracking-wide);
 }
 
 .learning-unit-flow {
@@ -385,21 +343,13 @@
 
 .learning-unit-flow__number {
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
 }
 
 .learning-unit-flow li div {
   display: grid;
   gap: var(--space-2);
-}
-
-.learning-unit-flow h2,
-.learning-unit-page__note h2,
-.practice-activity-card h2 {
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-medium);
 }
 
 .learning-unit-flow p,
@@ -439,12 +389,6 @@
   color: var(--role-text-primary);
 }
 
-.web-test-hub__review h2 {
-  font-size: var(--size-title-2);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-}
-
 .web-test-hub__review p {
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
@@ -467,15 +411,6 @@
 .web-test-hub__runner-handoff {
   display: grid;
   gap: var(--space-3);
-}
-
-.web-test-hub__families > h2,
-.web-test-hub__category h3,
-.web-test-hub__runner-handoff h2 {
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
 }
 
 .web-test-hub__families > ul {
@@ -503,9 +438,9 @@
 }
 
 .web-test-hub__family-title {
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-sans);
+  font-size: var(--size-title-3);
+  font-weight: var(--weight-bold);
 }
 
 .web-test-hub__family-link span:not(.web-test-hub__family-title),
@@ -516,7 +451,7 @@
 }
 
 .web-test-hub__category > p {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
 }
 
@@ -524,13 +459,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-}
-
-.web-test-hub__mode-list a {
-  display: inline-flex;
-  padding: var(--space-2) var(--space-3);
-  border: var(--stroke-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
 }
 
 .web-test-hub__disclaimer {
@@ -572,8 +500,10 @@
   gap: var(--space-3);
 }
 
-.practice-activity-card__choices label {
-  overflow-wrap: anywhere;
+.practice-activity-card__choices {
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
 }
 
 @media (min-width: 48rem) {
@@ -639,13 +569,6 @@
   background: var(--color-surface-muted);
 }
 
-.web-test-hub__sample-notice h2 {
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-}
-
 .web-test-hub__sample-notice p {
   color: var(--color-text-muted);
 }
@@ -664,10 +587,12 @@
 
 /* Prompts can carry multi-line conditions or a reading passage. */
 .web-test-hub__prompt {
-  font-size: var(--text-md);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-ja);
+  font-size: var(--size-material);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-material);
   white-space: pre-line;
+  font-family: var(--font-material);
+  max-width: var(--measure-material);
 }
 
 .web-test-hub__runner {
@@ -678,16 +603,33 @@
   padding: var(--space-5);
   border: var(--stroke-thin) solid var(--color-border);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-control);
 }
 
 .web-test-hub__runner fieldset {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-inline-size: 0;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: var(--stroke-thin) solid var(--color-border);
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+}
+
+.web-test-hub__runner fieldset > legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  color: var(--role-text-secondary);
+  font-size: var(--size-caption);
+}
+
+/* Ordering rows hold the same height as the other answer rows. */
+.web-test-hub__runner fieldset > ol > li {
+  min-block-size: var(--choice-min);
+}
+
+.web-test-hub__runner > .btn,
+.web-test-hub__runner > section > .btn {
+  justify-self: start;
 }
 
 .web-test-hub__explanation-layer {
@@ -726,27 +668,6 @@
 
 .web-test-hub__runner li {
   padding-inline-start: var(--space-2);
-}
-
-.web-test-hub__runner button {
-  min-block-size: 2.75rem;
-  padding: var(--space-2) var(--space-4);
-  border: var(--stroke-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-  color: var(--color-text);
-}
-
-.web-test-hub__runner button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.web-test-hub__runner button:focus-visible,
-.web-test-hub__runner input:focus-visible,
-.web-test-hub__runner [tabindex='-1']:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-offset);
 }
 
 .web-test-hub__runner figure {

@@ -29,6 +29,7 @@ const standaloneTargets = [
   '.reading-related a',
   '.reading-books__links a',
   '.reading-source dd > a',
+  '.storefront-selection__content h3 a',
 ]
 
 function readStyle(file: string) {

@@ -1,0 +1,331 @@
+/* =====================================================================
+ * Shared controls (docs/design-system.md §6, §10)
+ * ---------------------------------------------------------------------
+ * One recipe per control; surface stylesheets only place them. Every
+ * state sets its own foreground and background, so a state never inherits
+ * half of another variant's pair.
+ * ===================================================================== */
+
+/* ---------------------------------------------------------------
+ * Button — secondary by default; primary, quiet (`--ghost`), toggle
+ * --------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--tap-min);
+  min-block-size: var(--control-h);
+  padding: var(--space-1) var(--space-4);
+  border: var(--stroke-thin) solid var(--role-border-control);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
+  color: var(--role-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--size-ui);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-ui);
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.btn:hover {
+  background: var(--role-surface-inset);
+  text-decoration: none;
+}
+
+.btn:active {
+  background: var(--recipe-secondary-pressed);
+  color: var(--role-text-primary);
+}
+
+.btn--primary {
+  border-color: var(--role-action-primary-background);
+  background: var(--role-action-primary-background);
+  color: var(--role-action-primary-foreground);
+  font-weight: var(--weight-bold);
+}
+
+.btn--primary:hover {
+  border-color: var(--role-action-primary-hover);
+  background: var(--role-action-primary-hover);
+  color: var(--role-action-primary-foreground);
+}
+
+.btn--primary:active {
+  border-color: var(--role-action-primary-pressed);
+  background: var(--role-action-primary-pressed);
+  color: var(--role-action-primary-foreground);
+}
+
+.btn--ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Filters and other pressed toggles share the family's accent pair. */
+.btn[aria-pressed='true'] {
+  border-color: var(--role-selection-active-border);
+  background: var(--role-accent-background);
+  color: var(--role-accent-foreground);
+  font-weight: var(--weight-bold);
+}
+
+/* Busy status shown in a button's place; it is not an available action. */
+.btn--pending {
+  border-color: var(--role-border-subtle);
+  background: var(--role-surface-inset);
+  color: var(--role-text-secondary);
+}
+
+/* The doubled class outranks each variant's hover and pressed state. */
+.btn.btn:disabled {
+  border-color: var(--role-border-subtle);
+  background: var(--role-surface-inset);
+  color: var(--state-disabled-fg);
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------
+ * Field — label above a 44px control
+ * --------------------------------------------------------------- */
+.field {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  font-size: var(--size-ui);
+  font-weight: var(--weight-medium);
+}
+
+.field__control {
+  inline-size: 100%;
+  min-block-size: var(--control-h);
+  padding: var(--space-2) var(--space-3);
+  border: var(--stroke-thin) solid var(--role-border-control);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
+  color: var(--role-text-primary);
+  font-size: var(--size-body);
+  font-weight: var(--weight-regular);
+}
+
+textarea.field__control {
+  line-height: var(--leading-ja);
+  resize: vertical;
+}
+
+.field__control:hover {
+  border-color: var(--role-text-secondary);
+}
+
+.field__control[aria-invalid='true'] {
+  border-color: var(--state-error-fg);
+}
+
+.field__control:disabled {
+  border-color: var(--role-border-subtle);
+  background: var(--role-surface-inset);
+  color: var(--state-disabled-fg);
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------
+ * CheckRow — a native checkbox whose whole label is the target
+ * --------------------------------------------------------------- */
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  min-block-size: var(--tap-min);
+  padding-block: var(--space-2);
+  cursor: pointer;
+}
+
+.check-row > input {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0.25rem 0 0;
+  accent-color: var(--role-action-primary-background);
+}
+
+/* ---------------------------------------------------------------
+ * ChoiceRow — select mode. The native input keeps the keyboard and the
+ * accessible state; the row and its key draw them.
+ * --------------------------------------------------------------- */
+.choice-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  min-block-size: var(--choice-min);
+  padding: var(--space-2) var(--space-4);
+  border: var(--stroke-thin) solid var(--role-border-control);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
+  color: var(--role-text-primary);
+  font-size: var(--size-body);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.choice-row__input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.choice-row__key {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: var(--stroke-thin) solid var(--role-border-control);
+  border-radius: 50%;
+  color: var(--role-text-secondary);
+  font-size: var(--size-caption);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+}
+
+/* The letter is a visual key only, so it stays out of the option's text. */
+.choice-row__key::before {
+  content: attr(data-key);
+}
+
+.choice-row__input[type='checkbox'] + .choice-row__key {
+  border-radius: var(--radius-chip);
+}
+
+.choice-row__content {
+  min-inline-size: 0;
+}
+
+.choice-row:hover {
+  border-color: var(--role-text-secondary);
+}
+
+/* The extra border pixel comes out of the padding, so text does not shift. */
+.choice-row:has(.choice-row__input:checked) {
+  padding: calc(var(--space-2) - 1px) calc(var(--space-4) - 1px);
+  border-width: var(--stroke-medium);
+  border-color: var(--role-selection-active-border);
+  background: var(--role-selection-row-background);
+}
+
+.choice-row__input:checked + .choice-row__key {
+  border-color: var(--role-action-primary-background);
+  background: var(--role-action-primary-background);
+  color: var(--role-action-primary-foreground);
+}
+
+.choice-row:has(.choice-row__input:focus-visible) {
+  outline: var(--focus-width) solid var(--role-focus-ring);
+  outline-offset: var(--focus-gap);
+}
+
+.choice-row__input:focus-visible {
+  outline: none;
+}
+
+.choice-row:has(.choice-row__input:disabled) {
+  border-color: var(--role-border-subtle);
+  background: var(--role-surface-inset);
+  color: var(--state-disabled-fg);
+  cursor: not-allowed;
+}
+
+.choice-row__input:disabled + .choice-row__key {
+  border-color: var(--role-border-subtle);
+  background: transparent;
+  color: var(--state-disabled-fg);
+}
+
+/* ---------------------------------------------------------------
+ * Notice — result of a system operation, never of an answer (D33).
+ * BJH uses warning only for an unknown outcome, hence `?`.
+ * --------------------------------------------------------------- */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--stroke-thin) solid currentColor;
+  border-radius: var(--radius-control);
+  font-size: var(--size-ui);
+  line-height: 1.6;
+}
+
+.notice::before {
+  flex: none;
+  font-weight: var(--weight-bold);
+}
+
+.notice--success {
+  background: var(--state-success-bg);
+  color: var(--state-success-fg);
+}
+
+.notice--success::before {
+  content: '✓';
+  content: '✓' / '';
+}
+
+.notice--warning {
+  background: var(--state-warning-bg);
+  color: var(--state-warning-fg);
+}
+
+.notice--warning::before {
+  content: '?';
+  content: '?' / '';
+}
+
+.notice--error {
+  background: var(--state-error-bg);
+  color: var(--state-error-fg);
+}
+
+.notice--error::before {
+  content: '!';
+  content: '!' / '';
+}
+
+/* ---------------------------------------------------------------
+ * Forced colors — system colours, real borders (§10)
+ * --------------------------------------------------------------- */
+@media (forced-colors: active) {
+  .btn--ghost {
+    border-color: ButtonBorder;
+  }
+
+  .btn.btn:disabled,
+  .field__control:disabled,
+  .choice-row:has(.choice-row__input:disabled) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .btn[aria-pressed='true'],
+  .choice-row:has(.choice-row__input:checked) {
+    border: var(--stroke-medium) solid Highlight;
+  }
+
+  .choice-row__input:checked + .choice-row__key {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

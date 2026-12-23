@@ -3,8 +3,9 @@
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { build } from 'vite'
+import { initialReaderSettings } from './readerSettings'
 
 const readerCss = readFileSync(join(process.cwd(), 'src/styles/reader.css'), 'utf8')
 const tokensCss = readFileSync(join(process.cwd(), 'src/styles/tokens.css'), 'utf8')
@@ -69,6 +70,24 @@ describe('Reader/app theme cascade (B1)', () => {
     expect(appCascade).toContain('.reader-shell')
     expect(appCascade).toContain('.reader-topbar')
     expect(appCascade).toContain(':root[data-reader-theme=\'dark\']')
+  })
+
+  it('starts on the effective app theme instead of the system scheme', () => {
+    const root = document.documentElement
+    const previousTheme = root.getAttribute('data-theme')
+    const systemScheme = (dark: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: dark }))
+    try {
+      root.setAttribute('data-theme', 'light')
+      systemScheme(true)
+      expect(initialReaderSettings().theme).toBe('light')
+      root.setAttribute('data-theme', 'dark')
+      systemScheme(false)
+      expect(initialReaderSettings().theme).toBe('dark')
+    } finally {
+      vi.unstubAllGlobals()
+      if (previousTheme === null) root.removeAttribute('data-theme')
+      else root.setAttribute('data-theme', previousTheme)
+    }
   })
 
   for (const appTheme of ['system', 'light', 'dark']) {
@@ -232,11 +251,11 @@ describe('Reader design contract', () => {
     document.body.append(fixture)
     try {
       const cases = [
-        ['.book-hero__title', '.book-hero__title em', 'var(--font-serif)', 'var(--font-en)'],
-        ['.about-page__title', '.about-page__title em', 'var(--font-serif)', 'var(--font-en)'],
+        ['.book-hero__title', '.book-hero__title em', 'var(--font-sans)', 'var(--font-en)'],
+        ['.about-page__title', '.about-page__title em', 'var(--font-sans)', 'var(--font-en)'],
         ['.concept-c-home', '.concept-c-home em', 'var(--font-sans)', 'var(--font-zh-hant)'],
-        ['.plus-audience h2', '.plus-audience em', 'var(--font-serif)', 'var(--font-ko)'],
-        ['.learning-modes__title', '.learning-modes__title em', 'var(--font-serif)', 'var(--font-zh-hans)'],
+        ['.plus-audience h2', '.plus-audience em', 'var(--font-sans)', 'var(--font-ko)'],
+        ['.learning-modes__title', '.learning-modes__title em', 'var(--font-sans)', 'var(--font-zh-hans)'],
         ['.reader-main', '.reader-main em', 'var(--font-reader-serif)', 'var(--font-en)'],
       ] as const
       for (const [roleSelector, boundarySelector, roleFont, languageFont] of cases) {
@@ -267,6 +286,20 @@ describe('Reader design contract', () => {
     expect(tokensCss).toContain('--reader-measure: 34em')
     expect(tokensCss).toContain('--reader-measure-max: 40rem')
     expect(tokensCss).toContain('--reader-gutter-mobile: 1.125rem')
+  })
+
+  it('keeps every chapter label readable at 13px whatever the Reader text size', () => {
+    const editorial = readFileSync(join(process.cwd(), 'src/styles/editorial-v2.css'), 'utf8')
+    // One owner: a later stylesheet must not shrink the label again.
+    expect(editorial).not.toContain('.reader-chapter-header__label')
+    const size = (selector: string) => readerCss
+      .match(new RegExp(`(?:^|\\n)\\${selector}\\s*\\{[^}]*?font-size:\\s*([^;]+);`))?.[1]
+    expect(size('.reader-chapter-header__label')).toBe('max(var(--size-caption), 0.8em)')
+    for (const selector of ['.reader-topbar__chapter', '.reader-toc__order', '.reader-marginalia__chapter']) {
+      expect(size(selector), selector).toBe('var(--size-caption)')
+    }
+    // Any other relative size below 0.85em falls under 13px at the small setting.
+    expect(readerCss).not.toMatch(/font-size:\s*0\.(?:[1-7]\d?|8[0-4]?)em/)
   })
 
   it('keeps Reader palettes out of reader.css and editorial-v2.css', () => {

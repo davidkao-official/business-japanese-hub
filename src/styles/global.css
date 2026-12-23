@@ -34,7 +34,7 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-base);
   font-weight: var(--font-weight-regular);
-  line-height: var(--leading-body);
+  line-height: var(--leading-ja);
   letter-spacing: var(--tracking-normal);
   font-feature-settings: var(--font-feature-defaults);
   color: var(--color-text);
@@ -44,13 +44,8 @@ body {
   text-rendering: optimizelegibility;
 }
 
-/* Japanese typography baseline — ensure comfortable reading rhythm for
- * mixed Japanese text regardless of the authoring locale. */
-:lang(ja) {
-  line-height: var(--leading-body);
-  letter-spacing: var(--tracking-normal);
-}
-
+/* One heading ladder for every page (§4.3): 28 / 20 / 18px Gothic. The larger
+ * `--size-display` role belongs to the home and Plus heroes only. */
 h1,
 h2,
 h3,
@@ -58,13 +53,23 @@ h4,
 h5,
 h6 {
   color: var(--color-text);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
-  font-weight: var(--font-weight-bold);
+  font-family: var(--font-sans);
+  font-size: var(--size-title-3);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-normal);
   text-wrap: balance;
   line-break: strict;
   word-break: normal;
   word-break: auto-phrase;
+}
+
+h1 {
+  font-size: var(--size-title-1);
+}
+
+h2 {
+  font-size: var(--size-title-2);
 }
 
 .phrase {
@@ -289,7 +294,7 @@ html:has(.app-shell) {
 }
 
 .page__title {
-  font-size: var(--text-2xl);
+  font-size: var(--size-title-1);
 }
 
 .page__lead {
@@ -304,16 +309,4 @@ html:has(.app-shell) {
 
 .page__action {
   justify-self: start;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  text-decoration: none;
-  font-weight: var(--font-weight-medium);
-  transition: background-color var(--duration-fast) var(--ease-out);
-}
-
-.page__action:hover {
-  background: var(--color-accent-hover);
-  text-decoration: none;
 }
