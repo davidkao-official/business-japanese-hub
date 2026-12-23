@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { PlusPrice } from '../components/PlusPrice'
 import { useLocale, useStrings } from '../i18n/strings'
+import { useFunnelStep } from '../lib/analytics/funnel'
 import { usePlusCheckoutRevision } from '../lib/membership/usePlusCheckoutRevision'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { sampleWorkplaceLearnItem } from '../workplace-learn/sample'
@@ -24,6 +25,7 @@ const SAMPLE_STEP_CORRECT = [true, false, true]
 export function HomePage() {
   const strings = useStrings()
   useDocumentTitle(strings.home.title)
+  useFunnelStep('home_viewed')
 
   return (
     <section className="page home" aria-labelledby="home-title">

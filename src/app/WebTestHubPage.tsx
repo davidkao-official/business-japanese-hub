@@ -16,6 +16,7 @@ import {
   type PracticeDiscoveryFamily,
   type PracticeDiscoveryMode,
 } from '../practice-web-test/discoveryCatalog'
+import { trackFunnelStep, useFunnelStep } from '../lib/analytics/funnel'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { NotFoundPage } from './NotFoundPage'
 import { useAuth } from '@business-japanese-hub/platform-auth'
@@ -129,6 +130,7 @@ export function WebTestHubPage() {
   const { user } = useAuth()
 
   useDocumentTitle(ui.webDocumentTitle)
+  useFunnelStep('spi_viewed')
   useWebTestDescription()
   if (!catalog) return <CatalogUnavailable />
 
@@ -215,6 +217,7 @@ export function WebTestFamilyPage() {
   const { family: familyParam } = useParams()
   const family = catalog && findPracticeDiscoveryFamily(catalog, familyParam)
   useDocumentTitle(family ? titleFor(labelForFamily(family.testFamily), ui.webTitle) : ui.pageNotFound)
+  useFunnelStep('spi_viewed', Boolean(family))
   if (!catalog || !family) return <CatalogUnavailable />
 
   return (
@@ -532,6 +535,7 @@ function WebTestRunnerEntry({ mixed = false }: { mixed?: boolean }) {
   }, [authLoading, userId, getAccessToken, selectionKey, selectionScopeKey, family, domain, category, mode, mixed, reviewQuestionId, reviewVersion, validMode, validReview, validSearch, runNumber])
   const question = state.kind === 'ready' ? state.questions[index] : undefined
   const finish = index >= (state.kind === 'ready' ? state.questions.length : 0)
+  useFunnelStep('spi_sample_completed', finish && answers.length > 0 && state.kind === 'ready' && state.source.freeSample)
   useEffect(() => {
     if (checkpointAdvanceFocusRef.current && checkpointIndex !== null) {
       checkpointAdvanceFocusRef.current = false
@@ -654,6 +658,7 @@ function WebTestRunnerEntry({ mixed = false }: { mixed?: boolean }) {
       {viewState.kind === 'ready' && viewState.source.freeSample && !finish && <FreeSampleNotice noticeRef={sampleNoticeRef} signedIn={Boolean(user)} count={viewState.questions.length} mixed={mixed} />}
       <RunnerStateView saveStatusRef={saveStatusRef} isLastQuestion={viewState.kind === 'ready' && index + 1 >= viewState.questions.length} onSignedIn={() => { if (userId) setRunNumber((current) => current + 1) }} signedIn={Boolean(user)} stopwatchAnswer={stopwatchAnswer} nextSampleLink={nextSampleLink} onRestart={() => setRunNumber((current) => current + 1)} questionHeadingRef={questionHeadingRef} feedbackHeadingRef={feedbackHeadingRef} completionHeadingRef={completionHeadingRef} checkpointHeadingRef={checkpointHeadingRef} categoryLabel={categoryLabel} categoryLabelFor={mixed ? (answerCategory) => labelForAnswerCategory(family.testFamily, answerCategory) : undefined} state={viewState} finish={finish} question={question} response={response} answers={answers} feedback={feedback} checkpointIndex={checkpointIndex} checkpointResponse={checkpointResponse} checkpointFeedback={checkpointFeedback} persistence={persistence} canRetryPersist={retryAvailable} lastCorrect={lastCorrect} lastExplanation={lastExplanation} setResponse={setResponse} setCheckpointResponse={setCheckpointResponse} onRetryPersist={retryPersist} onSubmit={() => {
         if (!question || state.kind !== 'ready' || response === '') return
+        if (state.source.freeSample) trackFunnelStep('spi_sample_started')
         const correct = scoreQuestion(question, response)
         const primaryElapsedMs = Date.now() - startedAt.current
         primaryElapsedMsRef.current = primaryElapsedMs
