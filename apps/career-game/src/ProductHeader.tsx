@@ -25,8 +25,7 @@ export function ProductHeader({
             onClick={onLibraryClick}
             onAuxClick={onLibraryClick}
           >
-            <span lang="en">Library</span>
-            <span className="product-switch__context">読む・調べる</span>
+            学習サイトのホームへ
           </a>
         </nav>
         {account}

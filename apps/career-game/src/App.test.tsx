@@ -19,6 +19,7 @@ import type {
 } from './career-game-progress'
 import { rookieSurvivalScenario } from './content/rookie-survival'
 import { careerGameScenarios } from './content/scenario-registry'
+import { upwardDisagreementScenario } from './content/upward-disagreement'
 import { loadGameSession, saveGameSession } from './game-session'
 import { libraryLinkHref } from './library-links'
 
@@ -697,6 +698,34 @@ describe('Career Game playable slice', () => {
     expect(screen.getByText('FILE 02 / 05')).toBeInTheDocument()
   })
 
+  it('shows strong, mixed and risky outcomes with their own label and one neutral presentation', async () => {
+    const expected = [
+      ['目的への賛意を示し、根拠と代案を短く相談する', '効果的な判断'],
+      ['その場ではうなずき、後で詳細なデータをメールする', '状況次第の判断'],
+      ['「その日程は無理です」と結論だけを伝える', 'リスクのある判断'],
+    ] as const
+    const presentations = new Set<string>()
+
+    for (const [choice, label] of expected) {
+      window.localStorage.clear()
+      const view = renderGame(null, undefined, undefined, false, upwardDisagreementScenario)
+      await startCase()
+      const user = userEvent.setup()
+      const choiceButton = screen.getByRole('button', { name: choice })
+      choiceButton.focus()
+      await user.keyboard('{Enter}')
+
+      const verdict = screen.getByText(label)
+      const sheet = verdict.closest('article')!
+      expect(screen.getByRole('heading', { name: '判断の結果' })).toHaveFocus()
+      expect(sheet).not.toHaveTextContent(/正解|不正解|[〇×]/)
+      presentations.add(`${sheet.className}|${verdict.parentElement!.className}|${verdict.className}`)
+      view.unmount()
+    }
+
+    expect([...presentations]).toHaveLength(1)
+  })
+
   it('commits a rapid repeated choice only once', async () => {
     const { analytics, track } = createAnalytics()
     renderGame(null, undefined, analytics)
@@ -776,7 +805,7 @@ describe('Career Game playable slice', () => {
     const { analytics, track } = createAnalytics()
     renderGame(null, undefined, analytics)
 
-    const productSwitch = await screen.findByRole('link', { name: /Library/ })
+    const productSwitch = await screen.findByRole('link', { name: '学習サイトのホームへ' })
     expect(productSwitch).toHaveAttribute('href', 'https://business-japanese-hub.pages.dev/')
     clickWithoutNavigation(productSwitch)
     clickWithoutNavigation(productSwitch)
@@ -825,7 +854,7 @@ describe('Career Game playable slice', () => {
     const { analytics, track } = createAnalytics()
     renderGame(null, undefined, analytics)
 
-    const productSwitch = await screen.findByRole('link', { name: /Library/ })
+    const productSwitch = await screen.findByRole('link', { name: '学習サイトのホームへ' })
     auxiliaryClickWithoutNavigation(productSwitch)
     auxiliaryClickWithoutNavigation(productSwitch)
 
@@ -862,7 +891,7 @@ describe('Career Game playable slice', () => {
     const clock = vi.spyOn(Date, 'now').mockReturnValue(1_000)
 
     try {
-      const productSwitch = await screen.findByRole('link', { name: /Library/ })
+      const productSwitch = await screen.findByRole('link', { name: '学習サイトのホームへ' })
       clickWithoutNavigation(productSwitch, { metaKey: true })
       clickWithoutNavigation(productSwitch, { metaKey: true })
 

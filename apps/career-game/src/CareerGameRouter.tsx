@@ -52,7 +52,7 @@ export function CareerGameRouter({
                 <span aria-hidden="true">→</span>
               </a>
               <a className="unavailable-library-link" href={libraryHomeHref(libraryOriginValue)}>
-                Libraryへ移動
+                学習サイトのホームへ
               </a>
             </div>
           </section>

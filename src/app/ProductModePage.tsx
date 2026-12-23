@@ -174,9 +174,11 @@ function ExperienceModeLink({ onNavigate }: { onNavigate: (event: MouseEvent<HTM
     <section className="product-mode-page__capability" aria-labelledby="experience-capability-title">
       <h2 id="experience-capability-title">{strings.learningModes.experience.capabilityTitle}</h2>
       <p>{strings.learningModes.experience.capabilityLead}</p>
+      <p id="experience-site-hint">{strings.nav.experienceSiteHint}</p>
       <a
         className="btn btn--primary"
         href={careerGameHomeHref(import.meta.env.VITE_CAREER_GAME_ORIGIN)}
+        aria-describedby="experience-site-hint"
         onClick={onNavigate}
         onAuxClick={onNavigate}
       >

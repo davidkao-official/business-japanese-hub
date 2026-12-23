@@ -1135,7 +1135,7 @@ export default function App({
 
     return (
       <article
-        className={`case-sheet feedback-sheet feedback-sheet--${pendingOutcome.category}`}
+        className="case-sheet feedback-sheet"
         aria-labelledby="feedback-title"
         aria-live="polite"
       >
