@@ -121,9 +121,10 @@ describe('PlusPage', () => {
   })
 
   it('lets an active member cancel after an explicit confirmation', async () => {
+    const accessUntil = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
     cancelPlusMembershipMock.mockResolvedValue({
       kind: 'canceled',
-      accessUntil: '2026-12-01T00:00:00.000Z',
+      accessUntil,
     })
     renderWithAppProviders(<PlusPage />, {
       session: { id: 'u-1', email: 'reader@example.com' },
