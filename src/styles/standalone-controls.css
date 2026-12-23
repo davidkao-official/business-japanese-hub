@@ -37,6 +37,14 @@
   min-block-size: var(--control-min-h);
 }
 
+/* A flex link drops the space before its arrow. */
+.workplace-learn__browse-links a,
+.workplace-learn__section-heading > a,
+.workplace-learn__read-link,
+.reading-card__action {
+  column-gap: 0.35em;
+}
+
 .reader-topbar__back {
   flex-shrink: 0;
   justify-content: center;

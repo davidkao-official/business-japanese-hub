@@ -257,9 +257,11 @@ export function WebTestCategoryPage() {
         <h2 id="web-test-category-title">{ui.webChooseCategory}</h2>
         <ul>
           {domain.categories.map((category) => (
-            <li className="web-test-hub__category" key={category.category}>
-              <h3>{labelForCategory(family.testFamily, domain.domain, category)}</h3>
-              <p>{ui.webInventory(category.releasedCount, freeSampleCount(family.testFamily, domain.domain, category.category))}</p>
+            <li className="web-test-hub__unit" key={category.category}>
+              <div>
+                <h3 className="web-test-hub__unit-title">{labelForCategory(family.testFamily, domain.domain, category)}</h3>
+                <p>{ui.webInventory(category.releasedCount, freeSampleCount(family.testFamily, domain.domain, category.category))}</p>
+              </div>
               <ul className="web-test-hub__mode-list">
                 {category.modes.map((mode) => (
                   <li key={mode}>

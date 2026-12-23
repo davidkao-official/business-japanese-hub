@@ -63,7 +63,7 @@ const foregrounds = [
   { file: 'about', selector: '.about-page__list > li::before', role: 'role-accent-foreground', background: 'role-surface-app' },
   { file: 'spi', selector: '.spi-explainer__david .spi-explainer__label', role: 'role-accent-foreground', background: 'role-surface-inset' },
   { file: 'product', selector: '.web-test-hub__explainer-hint a', role: 'role-text-link', background: 'role-surface-app' },
-  { file: 'reading', selector: '.reading-eyebrow,\n.reading-kicker', role: 'role-accent-foreground', background: 'role-surface-app' },
+  { file: 'reading', selector: '.reading-eyebrow,\n.reading-kicker', role: 'role-text-secondary', background: 'role-surface-app' },
   { file: 'reading', selector: '.reading-access--plus', role: 'role-accent-foreground', background: 'role-surface-app' },
   { file: 'reading', selector: '.reading-card h3 a:hover,\n.reading-card__action:hover,\n.reading-books__links a:hover,\n.reading-related a:hover,\n.reading-back:hover', role: 'role-text-link', background: 'role-surface-app' },
   { file: 'reader', selector: '.reader-notfound__link', role: 'role-text-link', background: 'role-surface-app' },
@@ -87,7 +87,7 @@ describe('S2 compatibility accent text contrast', () => {
     }
   })
 
-  it('binds all 18 accent, link and mark foregrounds to semantic text roles and meets 4.5:1', () => {
+  it('binds all 18 accent, link, mark and caption foregrounds to semantic text roles and meets 4.5:1', () => {
     expect(foregrounds).toHaveLength(18)
     for (const declaration of foregrounds) {
       const block = declarationBlock(styles.get(declaration.file)!, declaration.selector)

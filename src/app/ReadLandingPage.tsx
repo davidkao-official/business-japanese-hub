@@ -61,7 +61,7 @@ export function ReadLandingPage({ catalogEntries = readingCatalog }: { catalogEn
                   <p lang="ja">{entry.summary}</p>
                   <p className="reading-card__source">{copy.source}: <span lang="ja">{entry.source.label}</span></p>
                   <Link className="reading-card__action" to={`/read/${entry.slug}`}>
-                    {copy.openArticle}<span aria-hidden="true"> ↗</span>
+                    {copy.openArticle}<span aria-hidden="true"> →</span>
                   </Link>
                 </article>
               </li>
@@ -72,7 +72,6 @@ export function ReadLandingPage({ catalogEntries = readingCatalog }: { catalogEn
 
       {!hasPublishedPlusReading && <section className="reading-plus-note" aria-labelledby="reading-plus-title">
         <div>
-          <p className="reading-kicker">{copy.plus}</p>
           <h2 id="reading-plus-title">{copy.plusUnavailableTitle}</h2>
           <p>{copy.plusUnavailableBody}</p>
         </div>

@@ -540,7 +540,7 @@ const ja: AppStrings = {
     saveAction: '学習記録に保存', removeSave: '保存を解除', saveWorking: '処理中…', saveRetry: '再試行',
   },
   app: {
-    name: 'ビジネス日本語ハブ',
+    name: 'Business Japanese Hub',
     tagline: 'ビジネス日本語を学ぶためのプラットフォーム',
   },
   nav: {
@@ -583,7 +583,7 @@ const ja: AppStrings = {
     playCase: 'ケースをプレイ',
   },
   home: {
-    title: 'ビジネス日本語ハブ',
+    title: 'Business Japanese Hub｜ビジネス日本語ハブ',
     lead: '日本求職から日本職場での成長まで、仕事で使える日本語能力を学び続けるためのサービスです。',
     hero: {
       badge: '日本語能力試験 N1 に合格し、日本で働く・働きたい方へ',
@@ -876,7 +876,7 @@ const ja: AppStrings = {
     backHome: 'ホームに戻る',
   },
   footer: {
-    note: '© ビジネス日本語ハブ',
+    note: '© Business Japanese Hub',
   },
   legal: {
     title: '法律情報',

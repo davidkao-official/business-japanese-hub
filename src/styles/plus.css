@@ -178,6 +178,7 @@
   gap: var(--space-3);
   padding: var(--space-5);
   border: var(--stroke-thin) solid var(--color-border);
+  border-radius: var(--radius-control);
   background: var(--color-surface);
 }
 
@@ -224,6 +225,7 @@
   gap: var(--space-4);
   padding: var(--space-5);
   border: var(--stroke-thin) solid var(--color-border);
+  border-radius: var(--radius-control);
   background: var(--color-surface);
 }
 

@@ -78,8 +78,8 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-  min-height: calc(var(--space-8) + var(--space-2));
-  padding: var(--space-4) var(--container-padding);
+  min-height: var(--site-header-h);
+  padding: var(--space-1) var(--container-padding);
   border-block-end: var(--stroke-thin) solid var(--game-rule-soft);
   background: var(--chrome-head);
 }
@@ -95,8 +95,13 @@ button {
 }
 
 .career-game-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.career-game-brand__name {
   display: grid;
-  gap: var(--space-1);
 }
 
 .career-game-brand__product,
@@ -365,6 +370,10 @@ button {
   display: grid;
   gap: var(--space-4);
   margin-block-end: var(--space-5);
+}
+
+.case-cover + .case-directory {
+  margin-block-start: var(--space-7);
 }
 
 .case-directory--compact {
@@ -1085,8 +1094,9 @@ button {
   color: var(--game-ink-muted);
 }
 
-/* Below 600px: brand and return link share a row; the account control gets its own. */
-@media (max-width: 37.49rem) {
+/* Until the one-row header fits: brand and return link share a row; the account
+ * control gets its own. */
+@media (max-width: 47.99rem) {
   .career-game-header {
     padding-block: var(--space-3);
   }
@@ -1108,9 +1118,41 @@ button {
   }
 }
 
+/* Below 360px the product name outranks the glyph, and labels at enlarged text
+ * sizes wrap inside their button instead of widening the page. */
+@media (max-width: 22.49rem) {
+  .career-game-brand .brand__glyph {
+    display: none;
+  }
+
+  .career-game-header .product-switch a,
+  .career-game-header .career-game-account-control__toggle {
+    white-space: normal;
+  }
+}
+
 @media (min-width: 48rem) {
   .career-game-header {
-    padding-inline: max(var(--container-padding), calc((100vw - var(--container-max-width)) / 2));
+    /* The brand and the case share one left edge. */
+    padding-inline: max(
+      var(--container-padding),
+      calc((100% - var(--container-max-width)) / 2 + var(--container-padding))
+    );
+  }
+
+  /* One header row: guest status, return link, account. */
+  .career-game-header__actions {
+    position: relative;
+    z-index: var(--z-header);
+    gap: var(--space-3);
+  }
+
+  .career-game-account-control {
+    display: contents;
+  }
+
+  .career-game-status {
+    order: -1;
   }
 
   .career-game-brand__platform {
@@ -1134,7 +1176,8 @@ button {
     flex-direction: column;
     padding: var(--space-5) var(--space-3);
     border-block-end: 0;
-    border-inline-end: var(--stroke-thin) solid var(--game-rule);
+    /* Block-start is the right edge in vertical-rl. */
+    border-block-start: var(--stroke-thin) solid var(--game-rule-soft);
     writing-mode: vertical-rl;
   }
 

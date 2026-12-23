@@ -15,7 +15,7 @@
 }
 
 .workplace-learn__intro .page__title { max-width: 22ch; }
-.workplace-learn__intro .page__lead { max-width: 62ch; }
+.workplace-learn__intro .page__lead { max-width: 62ch; margin-top: var(--space-3); }
 
 .workplace-learn__browse-links,
 .workplace-learn__section-heading,

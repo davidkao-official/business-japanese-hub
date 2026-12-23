@@ -49,7 +49,7 @@ describe('Issue #108 — canonical learning-service IA', () => {
     renderAt('/plus')
 
     expect(screen.queryByRole('heading', { name: 'ページが見つかりません' })).not.toBeInTheDocument()
-    expect(document.title).toContain('ビジネス日本語ハブ Plus')
+    expect(document.title).toContain('Business Japanese Hub Plus')
     expect(screen.getByRole('heading', {
       level: 1,
       name: '教材が増えるだけではない。あなたが何をしてきたかを覚えている。',

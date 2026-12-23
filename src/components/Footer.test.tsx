@@ -31,7 +31,7 @@ describe('footer', () => {
     expect(document.querySelector('.site-footer__seller')).toHaveTextContent(/^販売者：登録名確認中$/)
 
     // existing footer note is preserved
-    expect(screen.getByText('© ビジネス日本語ハブ')).toBeInTheDocument()
+    expect(screen.getByText('© Business Japanese Hub')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Business Japanese Hub ホーム' })).toHaveAttribute('href', '/')
   })
 

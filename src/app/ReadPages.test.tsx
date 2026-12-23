@@ -77,8 +77,9 @@ describe('Business Reading surfaces', () => {
     const freeBadge = document.querySelector('.reading-access--free') as HTMLElement
     expect(freeBadge).toHaveTextContent('無料')
     expect(freeBadge).not.toHaveTextContent(/^(FREE|Free)$/)
-    const plusLabel = document.querySelector('.reading-plus-note .reading-kicker') as HTMLElement
-    expect(plusLabel).toHaveTextContent('Plus')
+    // The access chip is the note's only Plus label beside its heading.
+    expect(document.querySelector('.reading-plus-note .reading-access--plus')).toHaveTextContent('Plus')
+    expect(document.querySelector('.reading-plus-note .reading-kicker')).toBeNull()
     expect(screen.queryByText(/^(FREE|Free|PLUS|BOOK)$/)).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Plus の記事' })).toBeInTheDocument()
     expect(screen.getByText('Plus の記事は現在公開されていません。公開後、会員状態をサーバーで確認して配信します。')).toBeInTheDocument()

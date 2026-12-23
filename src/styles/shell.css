@@ -19,28 +19,6 @@
   white-space: nowrap;
 }
 
-.brand__glyph {
-  flex: 0 0 auto;
-  inline-size: 30px;
-  block-size: 30px;
-  border-radius: 9px;
-  background: var(--brand-prism);
-  forced-color-adjust: none;
-}
-
-.brand__glyph svg {
-  inline-size: 100%;
-  block-size: 100%;
-}
-
-.brand__marker {
-  fill: var(--brand-marker);
-}
-
-.brand__bracket {
-  fill: var(--brand-bracket);
-}
-
 .brand__word {
   overflow: hidden;
   font-size: 1rem;
@@ -408,10 +386,15 @@
   white-space: normal;
 }
 
+/* Columns, so short labels with a 44px target still line up. */
 .site-footer__nav-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), max-content));
+  gap: var(--space-1) var(--space-5);
+}
+
+.site-footer__nav-list > li:last-child {
+  grid-column: 1 / -1;
 }
 
 .site-footer__nav-list a,

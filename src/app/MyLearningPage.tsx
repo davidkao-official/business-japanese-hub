@@ -122,7 +122,7 @@ function MyLearningShell({ children }: { children: ReactNode }) {
 function SignedOutState() {
   const ui = useStrings().learningUi
 
-  return <section className="my-learning-page__state" aria-labelledby="my-learning-sign-in-title"><h2 id="my-learning-sign-in-title">{ui.mySignInTitle}</h2><p>{ui.mySignInBody}</p><AuthPanel /><Link className="page__action btn btn--primary" to="/practice/web-test">{ui.webOpenPractice}</Link></section>
+  return <section className="my-learning-page__state" aria-labelledby="my-learning-sign-in-title"><h2 id="my-learning-sign-in-title">{ui.mySignInTitle}</h2><p>{ui.mySignInBody}</p><AuthPanel /><Link className="page__action btn btn--secondary" to="/practice/web-test">{ui.webOpenPractice}</Link></section>
 }
 
 function NonMemberState() {

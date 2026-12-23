@@ -56,9 +56,6 @@ export function ProductModePage({ mode, analytics = browserValidationAnalytics }
   return (
     <section className="page product-mode-page" aria-labelledby={`${content.id}-title`}>
       <div className="product-mode-page__intro">
-        <p className="product-mode-page__eyebrow">
-          {modeStrings.title}
-        </p>
         <h1 className="page__title" id={`${content.id}-title`}>
           {modeStrings.title}
         </h1>

@@ -120,8 +120,7 @@ describe('product mode gateways', () => {
       screen.getByRole('navigation', { name: strings.learningModes.navigationLabel }),
     ).toBeInTheDocument()
 
-    const eyebrow = document.querySelector('.product-mode-page__eyebrow')
-    expect(eyebrow).not.toHaveAttribute('lang', 'en')
-    expect(eyebrow).toHaveTextContent(strings.learningModes.modes.read.title)
+    // The title is not repeated as a caption above itself.
+    expect(document.querySelector('.product-mode-page__eyebrow')).toBeNull()
   })
 })

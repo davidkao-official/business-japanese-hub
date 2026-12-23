@@ -13,9 +13,9 @@
 }
 
 .about-page__hero {
-  max-width: 58rem;
+  max-width: 52rem;
   padding-block-end: var(--editorial-section-padding);
-  border-bottom: var(--stroke-thin) solid var(--color-text);
+  border-bottom: var(--stroke-thin) solid var(--color-border);
 }
 
 .about-page__eyebrow,
@@ -65,7 +65,7 @@
   grid-template-columns: minmax(0, auto) auto minmax(0, 1fr);
   align-items: baseline;
   gap: var(--space-3);
-  max-width: 50rem;
+  max-width: 52rem;
   margin-top: var(--space-8);
   padding-block: var(--space-4);
   border-block: var(--stroke-thin) solid var(--color-border);
@@ -99,7 +99,7 @@
 .about-page__sections {
   display: grid;
   gap: 0;
-  max-width: 58rem;
+  max-width: 52rem;
 }
 
 .about-page__section {
@@ -204,7 +204,6 @@
 }
 
 .about-page__section--founders {
-  max-width: 58rem;
   border-bottom: 0;
 }
 
@@ -237,7 +236,7 @@
   gap: var(--space-6);
   margin-top: var(--space-8);
   padding-top: var(--space-6);
-  border-top: var(--stroke-thin) solid var(--color-text);
+  border-top: var(--stroke-thin) solid var(--color-border);
 }
 
 .about-profile {
@@ -276,10 +275,6 @@
 }
 
 @media (min-width: 64rem) {
-  .about-page__sections {
-    padding-inline-start: min(10vw, 9rem);
-  }
-
   .about-page__profiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-8);
