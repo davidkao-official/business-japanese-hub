@@ -241,9 +241,9 @@ describe('Reader design contract', () => {
     const fixture = document.createElement('div')
     fixture.innerHTML = `<h1 class="book-hero__title">本 <em lang="en">Book</em></h1>
       <h1 class="about-page__title">About <em lang="en">Story</em></h1>
-      <main class="concept-c-home"><h1>Home <em lang="zh-TW">首頁</em></h1></main>
+      <section class="home"><h1 class="home-hero__title">Home <em lang="zh-TW">首頁</em></h1></section>
       <section class="plus-audience"><h2>Plus <em lang="ko">유료</em></h2></section>
-      <h2 class="learning-modes__title">Learn <em lang="zh-CN">学习</em></h2>
+      <section class="home-section"><h2>Learn <em lang="zh-CN">学习</em></h2></section>
       <section class="reader-shell" data-reader-font="serif"><header class="reader-chapter-header">
         <span class="reader-chapter-header__label">第1章</span></header><article class="reader-main">
         <p>本文 <em lang="en">English</em></p></article><aside class="reader-marginalia">
@@ -253,9 +253,9 @@ describe('Reader design contract', () => {
       const cases = [
         ['.book-hero__title', '.book-hero__title em', 'var(--font-sans)', 'var(--font-en)'],
         ['.about-page__title', '.about-page__title em', 'var(--font-sans)', 'var(--font-en)'],
-        ['.concept-c-home', '.concept-c-home em', 'var(--font-sans)', 'var(--font-zh-hant)'],
+        ['.home-hero__title', '.home-hero__title em', 'var(--font-sans)', 'var(--font-zh-hant)'],
         ['.plus-audience h2', '.plus-audience em', 'var(--font-sans)', 'var(--font-ko)'],
-        ['.learning-modes__title', '.learning-modes__title em', 'var(--font-sans)', 'var(--font-zh-hans)'],
+        ['.home-section h2', '.home-section h2 em', 'var(--font-sans)', 'var(--font-zh-hans)'],
         ['.reader-main', '.reader-main em', 'var(--font-reader-serif)', 'var(--font-en)'],
       ] as const
       for (const [roleSelector, boundarySelector, roleFont, languageFont] of cases) {

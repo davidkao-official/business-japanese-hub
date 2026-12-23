@@ -19,9 +19,14 @@
 
 .plus-hero {
   display: grid;
+  gap: var(--space-6);
+}
+
+.plus-hero__copy {
+  display: grid;
+  align-content: start;
   gap: var(--space-4);
-  padding-block-end: var(--space-7);
-  border-bottom: var(--stroke-thin) solid var(--color-border);
+  min-width: 0;
 }
 
 .plus-hero .page__title {
@@ -31,12 +36,16 @@
 
 .plus-price {
   display: grid;
+  align-content: start;
   gap: var(--space-2);
-  max-width: var(--measure-reading);
-  margin-top: var(--space-3);
   padding: var(--space-5);
-  border: var(--stroke-thin) solid var(--color-border-strong);
+  border: var(--stroke-thin) solid var(--role-border-subtle);
+  border-radius: var(--radius-control);
   background: var(--color-surface);
+}
+
+.plus-price__status {
+  font-weight: var(--weight-bold);
 }
 
 .plus-price__amount {
@@ -82,11 +91,8 @@
   border-block: var(--stroke-thin) solid var(--color-border);
 }
 
-.plus-availability > div,
 .plus-audience > div,
-.plus-value > h2,
-.plus-membership__intro,
-.plus-value__learning-system {
+.plus-membership__intro {
   display: grid;
   gap: var(--space-3);
 }
@@ -133,9 +139,33 @@
   color: var(--color-text-muted);
 }
 
-.plus-value {
+.plus-value,
+.plus-questions {
   display: grid;
   gap: var(--space-5);
+}
+
+.plus-questions ul {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.plus-questions li {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding-block-start: var(--space-4);
+  border-top: var(--stroke-thin) solid var(--color-border);
+}
+
+.plus-questions p {
+  max-width: var(--measure-reading);
+  color: var(--color-text-muted);
+  line-height: var(--leading-relaxed);
+}
+
+.plus-questions li > p {
+  font-size: var(--size-ui);
 }
 
 .plus-value__grid {
@@ -263,11 +293,27 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+@media (min-width: 64rem) {
+  .plus-hero {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
 @media (min-width: 48rem) {
+  .plus-questions ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+
   .plus-availability,
   .plus-audience {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     gap: var(--space-6);
+  }
+
+  .plus-availability > .plus-checkout {
+    grid-column: 2;
   }
 
   .plus-value__grid {

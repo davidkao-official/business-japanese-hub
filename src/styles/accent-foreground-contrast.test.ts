@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 const readStyle = (path: string) => readFileSync(join(process.cwd(), path), 'utf8')
 const tokensCss = readStyle('src/styles/tokens.css')
 const styles = new Map([
-  ['home', readStyle('src/styles/home-concept-c.css')],
-  ['editorial', readStyle('src/styles/editorial-v2.css')],
+  ['home', readStyle('src/styles/home.css')],
+  ['components', readStyle('src/styles/components.css')],
   ['about', readStyle('src/styles/about.css')],
   ['spi', readStyle('src/styles/spi-explainer.css')],
   ['product', readStyle('src/styles/product-ia.css')],
@@ -36,42 +36,11 @@ function roleValue(role: string, theme: 'light' | 'dark') {
   return value
 }
 
-function tokenDeclaration(name: string, theme: 'light' | 'dark') {
-  const root = tokensCss.match(/:root\s*\{([^}]*)\}/)?.[1] ?? ''
-  const dark = theme === 'dark'
-    ? tokensCss.match(/:root\[data-theme='dark'\]\s*\{([^}]*)\}/)?.[1] ?? ''
-    : ''
-  let value: string | undefined
-  for (const declaration of [root, dark]) {
-    const match = declaration.match(new RegExp(`--${name}:\\s*([^;]+);`))
-    if (match) value = match[1].trim()
-  }
-  if (!value) throw new Error(`Could not resolve --${name} for ${theme}`)
-  return value
-}
-
-function resolveValue(value: string, theme: 'light' | 'dark') {
-  let resolved = value.trim()
-  for (let depth = 0; depth < 8; depth += 1) {
-    const variable = resolved.match(/^var\(--([\w-]+)\)$/)
-    if (!variable) break
-    resolved = tokenDeclaration(variable[1], theme)
-  }
-  if (!/^#[\da-f]{6}$/i.test(resolved)) throw new Error(`Could not resolve CSS color ${value} for ${theme}`)
-  return resolved
-}
-
 function declarationValue(css: string, selector: string, property: string) {
   const block = declarationBlock(css, selector)
   const value = block?.match(new RegExp(`(?:^|\\n)\\s*${property}:\\s*([^;]+);`))?.[1].trim()
   if (!value) throw new Error(`Could not find ${property} in ${selector}`)
   return value
-}
-
-function replaceDeclaration(css: string, selector: string, property: string, value: string) {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const rule = new RegExp(`(${escaped}\\s*\\{[^}]*?(?:^|\\n)\\s*${property}:\\s*)[^;]+`, 's')
-  return css.replace(rule, `$1${value}`)
 }
 
 function luminance(hex: string) {
@@ -86,11 +55,10 @@ function contrast(foreground: string, background: string) {
 }
 
 const foregrounds = [
-  { file: 'home', selector: '.concept-home-hero__accent', role: 'role-accent-foreground', background: 'role-surface-app' },
-  { file: 'home', selector: '.concept-home-hero__action--secondary:hover', role: 'role-text-link', background: 'role-surface-content' },
-  { file: 'home', selector: '.concept-journey__number', role: 'role-accent-foreground', background: 'role-surface-content' },
-  { file: 'home', selector: '.concept-pillar__index', role: 'role-accent-foreground', background: 'role-surface-content' },
-  { file: 'editorial', selector: '.storefront-feature__number', role: 'role-accent-foreground', background: 'role-surface-app' },
+  { file: 'home', selector: '.home-link', role: 'role-text-link', background: 'role-surface-app' },
+  { file: 'home', selector: '.home-specimen__explanation > p:last-child', role: 'bjh-text-gloss', background: 'role-surface-content' },
+  { file: 'home', selector: '.home-record__result--ok', role: 'bjh-mark-ok', background: 'role-surface-content' },
+  { file: 'home', selector: '.home-record__result--ng', role: 'bjh-mark-ng', background: 'role-surface-content' },
   { file: 'about', selector: '.about-page__contrast-arrow', role: 'role-accent-foreground', background: 'role-surface-app' },
   { file: 'about', selector: '.about-page__list > li::before', role: 'role-accent-foreground', background: 'role-surface-app' },
   { file: 'spi', selector: '.spi-explainer__david .spi-explainer__label', role: 'role-accent-foreground', background: 'role-surface-inset' },
@@ -108,34 +76,19 @@ const foregrounds = [
 ] as const
 
 describe('S2 compatibility accent text contrast', () => {
-  it('rejects the former Home hover foreground through the unchanged source background chain', () => {
-    const home = styles.get('home')!
-    const baseSelector = '.concept-home-hero__action--secondary'
-    const hoverSelector = '.concept-home-hero__action--secondary:hover'
-    const backgroundSource = declarationValue(home, baseSelector, 'background')
-    const hoverColorSource = declarationValue(home, hoverSelector, 'color')
-    expect(backgroundSource).toBe('var(--color-surface)')
-    expect(hoverColorSource).toBe('var(--role-text-link)')
-
-    // Reconstruct the previous source declaration in memory, then run both
-    // versions through the exact same selector and token-alias resolution.
-    const oldHome = replaceDeclaration(home, hoverSelector, 'color', 'var(--color-accent)')
-    expect(declarationValue(oldHome, baseSelector, 'background')).toBe(backgroundSource)
-    expect(declarationValue(oldHome, hoverSelector, 'color')).toBe('var(--color-accent)')
+  it('keeps journey bars and marked phrases readable in both themes', () => {
+    const bar = [...styles.get('home')!.matchAll(/\.home-journey__summary \{([^}]*)\}/g)].at(-1)![1]
+    expect(bar).toMatch(/background: var\(--role-accent-background\)/)
+    expect(bar).toMatch(/color: var\(--role-accent-foreground\)/)
+    expect(declarationValue(styles.get('components')!, '.marker', 'background')).toContain('var(--bjh-marker)')
     for (const theme of ['light', 'dark'] as const) {
-      const background = resolveValue(declarationValue(home, baseSelector, 'background'), theme)
-      const repairedForeground = resolveValue(declarationValue(home, hoverSelector, 'color'), theme)
-      const oldForeground = resolveValue(declarationValue(oldHome, hoverSelector, 'color'), theme)
-      expect(contrast(repairedForeground, background), `${theme} repaired`).toBeGreaterThanOrEqual(4.5)
-      if (theme === 'dark') {
-        expect(contrast(oldForeground, background), 'dark old source').toBeCloseTo(3.363, 2)
-        expect(contrast(oldForeground, background), 'dark old source').toBeLessThan(4.5)
-      }
+      expect(contrast(roleValue('role-accent-foreground', theme), roleValue('role-accent-background', theme))).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(roleValue('role-text-primary', theme), roleValue('bjh-marker', theme))).toBeGreaterThanOrEqual(4.5)
     }
   })
 
-  it('binds all 19 legacy accent foregrounds to semantic text roles and meets 4.5:1', () => {
-    expect(foregrounds).toHaveLength(19)
+  it('binds all 18 accent, link and mark foregrounds to semantic text roles and meets 4.5:1', () => {
+    expect(foregrounds).toHaveLength(18)
     for (const declaration of foregrounds) {
       const block = declarationBlock(styles.get(declaration.file)!, declaration.selector)
       expect(block, `${declaration.file} ${declaration.selector}`).toBeDefined()
@@ -152,12 +105,12 @@ describe('S2 compatibility accent text contrast', () => {
   })
 
   it('keeps filled action buttons on the paired primary action recipe', () => {
-    const home = styles.get('home')!
-    const primary = declarationBlock(home, '.concept-home-hero__action--primary')!
-    const hover = declarationBlock(home, '.concept-home-hero__action--primary:hover')!
-    expect(primary).toMatch(/background:\s*var\(--color-accent\)/)
-    expect(primary).toMatch(/color:\s*var\(--color-accent-contrast\)/)
-    expect(hover).toMatch(/background:\s*var\(--color-accent-hover\)/)
+    const components = styles.get('components')!
+    const primary = declarationBlock(components, '\n.btn--primary')!
+    const hover = declarationBlock(components, '.btn--primary:hover')!
+    expect(primary).toMatch(/background:\s*var\(--role-action-primary-background\)/)
+    expect(primary).toMatch(/color:\s*var\(--role-action-primary-foreground\)/)
+    expect(hover).toMatch(/background:\s*var\(--role-action-primary-hover\)/)
     for (const theme of ['light', 'dark'] as const) {
       const foreground = roleValue('role-action-primary-foreground', theme)
       for (const background of ['role-action-primary-background', 'role-action-primary-hover']) {

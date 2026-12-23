@@ -115,12 +115,12 @@ describe('bounded layout and typography regressions', () => {
   })
 
   it('lets the hero use shared Japanese heading rules without overriding auto-phrase', () => {
-    withRules(['global.css', 'home-concept-c.css'], (rules) => {
+    withRules(['global.css', 'home.css'], (rules) => {
       const heading = declarations(rules, 'h1')
       expect(heading.get('line-break')).toBe('strict')
       expect(heading.get('word-break')).toBe('auto-phrase')
       expect(heading.get('text-wrap')).toBe('balance')
-      expect(declarations(rules, '.concept-home-hero__title').has('word-break')).toBe(false)
+      expect(declarations(rules, '.home-hero__title').has('word-break')).toBe(false)
       expect(declarations(rules, '.phrase').get('white-space')).toBe('nowrap')
     })
   })

@@ -113,7 +113,7 @@ export function AboutPage() {
           </div>
           <div className="about-page__question">
             <blockquote>
-              <strong>{ui.aboutWorkCapabilityQuestion}</strong>
+              <strong><mark className="marker">{ui.aboutWorkCapabilityQuestion}</mark></strong>
             </blockquote>
             <p className="about-page__question-close">{ui.aboutWorkCapabilitySupport}</p>
           </div>

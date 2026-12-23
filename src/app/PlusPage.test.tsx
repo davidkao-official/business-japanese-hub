@@ -47,7 +47,8 @@ describe('PlusPage', () => {
     expect(priceAmount.parentElement).toHaveClass('plus-price__amount')
     expect(shopCss).toMatch(/\.price\s*\{[^}]*font-variant-numeric:\s*tabular-nums/s)
     expect(screen.getByText('/ 月')).toBeInTheDocument()
-    expect(screen.getByText(/年額プランは現在購入できません/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '先行提供は準備中です' })).toBeInTheDocument()
+    expect(screen.getByText(/年額プランは現在お申し込みいただけません/)).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/NT\$399|NT\$3,990/)
     expect(screen.queryByRole('button', { name: /購入|支払い/ })).not.toBeInTheDocument()
 
@@ -56,6 +57,33 @@ describe('PlusPage', () => {
       expect(plus.priceAmount).toBe('NT$299')
       expect(JSON.stringify(plus)).not.toMatch(/NT\$399|NT\$3,990/)
     }
+  })
+
+  it('leads with the approved promise, the free SPI entry, and the four questions', async () => {
+    renderWithAppProviders(<PlusPage />)
+
+    expect(screen.getByRole('heading', { level: 1, name: '教材が増えるだけではない。あなたが何をしてきたかを覚えている。' })).toBeInTheDocument()
+    const free = screen.getByRole('link', { name: 'まず無料の SPI を解く' })
+    expect(free).toHaveAttribute('href', '/practice/web-test/spi')
+    expect(free).toHaveClass('btn--primary')
+    expect(screen.getByText('準備中・現在お支払いはできません')).toBeInTheDocument()
+    for (const { question } of getStrings('ja').plus.questions) {
+      expect(screen.getByText(question)).toBeInTheDocument()
+    }
+    expect(await screen.findByText('ログインして会員状態を確認')).toBeInTheDocument()
+  })
+
+  it('states availability from the server gate and leaves the checkout as the only primary action', async () => {
+    fetchPlusCheckoutOpenMock.mockResolvedValue('test-consent-1')
+    renderWithAppProviders(<PlusPage />, {
+      session: { id: 'u-1', email: 'reader@example.com' },
+      membershipAccessRepository: { getAccess: vi.fn(async () => ({ access: 'non-member' as const, subscription: undefined })) },
+    })
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'お申し込みを受け付けています' })).toBeInTheDocument()
+    expect(screen.queryByText(/準備中・現在お支払いはできません|先行提供は準備中です/)).not.toBeInTheDocument()
+    await screen.findByRole('button', { name: 'Plus に申し込む' })
+    expect(document.querySelectorAll('.btn--primary')).toHaveLength(1)
   })
 
   it('shows a bounded signed-out preview of the current Plus learning surfaces', async () => {

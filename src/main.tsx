@@ -13,7 +13,7 @@ import './styles/product-ia.css'
 import './styles/reading.css'
 import './styles/spi-explainer.css'
 import './styles/plus.css'
-import './styles/home-concept-c.css'
+import './styles/home.css'
 import './styles/shell.css'
 import './styles/standalone-controls.css'
 

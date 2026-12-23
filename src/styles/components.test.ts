@@ -56,7 +56,6 @@ describe('type roles', () => {
     expect([...material].sort()).toEqual([
       '.reading-logic blockquote',
       '.reading-material p',
-      '.storefront-sample__expression',
       '.web-test-hub__prompt',
       '.workplace-learn__body blockquote',
     ])
@@ -69,7 +68,7 @@ describe('type roles', () => {
         if (rule.style.getPropertyValue('font-size') === 'var(--size-display)') display.add(rule.selectorText)
       }
     }
-    expect([...display].sort()).toEqual(['.concept-home-hero__title', '.plus-hero .page__title', '.plus-price__amount'])
+    expect([...display].sort()).toEqual(['.home-hero__title', '.plus-hero .page__title', '.plus-price__amount'])
     for (const [file, selector] of [
       ['about.css', '.about-page__title'],
       ['reading.css', '.reading-title'],
