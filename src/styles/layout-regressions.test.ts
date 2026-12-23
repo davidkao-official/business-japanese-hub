@@ -42,25 +42,52 @@ function declarations(rules: CSSRule[], selector: string, width = 320): Map<stri
 }
 
 describe('bounded layout and typography regressions', () => {
-  it('fits navigation and appearance beside a shrinkable account at exactly 80rem (#208)', () => {
-    withRules(['global.css', 'shop.css', 'editorial-v2.css'], (rules) => {
+  const shellStyles = ['global.css', 'shop.css', 'plus.css', 'shell.css']
+
+  it('fits navigation and appearance beside the account entry at exactly 80rem (#208)', () => {
+    withRules(shellStyles, (rules) => {
       const width = 80 * 16
       const tools = declarations(rules, '.site-header__tools', width)
       expect(tools.get('display')).toBe('flex')
       expect(tools.get('min-width')).toMatch(/^0(?:px)?$/)
       expect(tools.get('flex-wrap')).toBe('nowrap')
-      const account = declarations(rules, '.site-header__tools > .account-control', width)
-      expect(account.get('flex')).toBe('0 1 auto')
-      expect(account.get('min-width')).toMatch(/^0(?:px)?$/)
-      const identity = declarations(rules, '.site-header__tools .account-control__identity', width)
-      expect(identity.get('min-width')).toMatch(/^0(?:px)?$/)
       expect(declarations(rules, '.account-control__identity', width).get('text-overflow')).toBe('ellipsis')
-      expect(declarations(rules, '.site-header__tools .account-control > .btn', width).get('flex')).toBe('0 0 auto')
       expect(declarations(rules, '.site-header__tools > .appearance-preference', width).get('flex')).toBe('0 0 auto')
       expect(declarations(rules, '.site-nav', width).get('flex')).toBe('0 0 auto')
       expect(declarations(rules, '.site-nav__list', width).get('flex-wrap')).toBe('nowrap')
       expect(declarations(rules, '.site-nav__link', width).get('white-space')).toBe('nowrap')
-      expect(declarations(rules, '.site-header__tools', width - 1).get('display')).toBe('none')
+      expect(declarations(rules, '.site-header .account-control--compact > .btn', width).get('white-space')).toBe('nowrap')
+    })
+  })
+
+  it.each([
+    [320, { nav: 'none', plus: 'none', appearance: 'none', more: 'none', tabBar: 'grid' }],
+    [1023, { nav: 'none', plus: 'none', appearance: 'none', more: 'none', tabBar: 'grid' }],
+    [1024, { nav: 'block', plus: 'inline-flex', appearance: 'none', more: 'inline-flex', tabBar: 'none' }],
+    [1279, { nav: 'block', plus: 'inline-flex', appearance: 'none', more: 'inline-flex', tabBar: 'none' }],
+    [1280, { nav: 'block', plus: 'inline-flex', appearance: 'flex', more: 'none', tabBar: 'none' }],
+  ])('shows one navigation and exactly one appearance entry at %spx', (width, expected) => {
+    withRules(shellStyles, (rules) => {
+      const display = (selector: string) => declarations(rules, selector, width).get('display')
+      expect({
+        nav: display('.site-nav'),
+        plus: display('.site-header__tools .site-nav__link--membership'),
+        appearance: display('.site-header__tools > .appearance-preference'),
+        more: display('.site-menu-toggle'),
+        tabBar: display('.site-tabbar'),
+      }).toEqual(expected)
+      expect(display('.account-control')).toBe('inline-flex')
+    })
+  })
+
+  it('shrinks the wordmark before the account entry and drops to the glyph below 360px', () => {
+    withRules(shellStyles, (rules) => {
+      expect(declarations(rules, '.site-header__brand', 390).get('flex')).toBe('0 1 auto')
+      expect(declarations(rules, '.site-header__tools', 390).get('flex')).toBe('1 0 auto')
+      expect(declarations(rules, '.site-header .brand__word', 360).get('display')).toBeUndefined()
+      expect(declarations(rules, '.site-header .brand__word', 359).get('display')).toBe('none')
+      expect(declarations(rules, '.brand', 320).get('min-inline-size')).toBe('var(--tap-min)')
+      expect(declarations(rules, '.brand', 320).get('min-block-size')).toBe('var(--tap-min)')
     })
   })
 

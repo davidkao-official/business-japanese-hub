@@ -94,10 +94,12 @@ export interface AppStrings {
     plus: string
     plusName: string
     skipToContent: string
-    openMenu: string
     closeMenu: string
-    mobileMenuTitle: string
     about: string
+    brandHome: string
+    more: string
+    experienceSiteHint: string
+    footer: string
   }
   language: {
     label: string
@@ -530,10 +532,12 @@ const ja: AppStrings = {
     plus: 'Plus',
     plusName: 'Business Japanese Hub Plus',
     skipToContent: '本文へスキップ',
-    openMenu: 'メニューを開く',
     closeMenu: 'メニューを閉じる',
-    mobileMenuTitle: 'メニュー',
-    about: '概要',
+    about: 'Business Japanese Hub について',
+    brandHome: 'Business Japanese Hub ホーム',
+    more: 'その他',
+    experienceSiteHint: 'Career Game は別サイトで開きます',
+    footer: 'フッターナビゲーション',
   },
   language: {
     label: '表示言語',
@@ -980,10 +984,12 @@ const en: AppStrings = {
     plus: 'Plus',
     plusName: 'Business Japanese Hub Plus',
     skipToContent: 'Skip to content',
-    openMenu: 'Open menu',
     closeMenu: 'Close menu',
-    mobileMenuTitle: 'Menu',
     about: 'About',
+    brandHome: 'Business Japanese Hub home',
+    more: 'More',
+    experienceSiteHint: 'Career Game opens on a separate site',
+    footer: 'Footer navigation',
   },
   language: {
     label: 'Website language',
@@ -1423,10 +1429,12 @@ const zhTW: AppStrings = {
     plus: 'Plus',
     plusName: 'Business Japanese Hub Plus',
     skipToContent: '跳到主要內容',
-    openMenu: '開啟選單',
     closeMenu: '關閉選單',
-    mobileMenuTitle: '選單',
     about: '關於',
+    brandHome: 'Business Japanese Hub 首頁',
+    more: '其他',
+    experienceSiteHint: 'Career Game 會在另一個網站開啟',
+    footer: '頁尾導覽',
   },
   language: {
     label: '顯示語言',
@@ -1869,7 +1877,8 @@ const zhCN: AppStrings = {
   nav: {
     main: '主导航', home: '首页', library: '我的书库', plus: 'Plus',
     plusName: 'Business Japanese Hub Plus', skipToContent: '跳到主要内容',
-    openMenu: '打开菜单', closeMenu: '关闭菜单', mobileMenuTitle: '菜单', about: '关于',
+    closeMenu: '关闭菜单', about: '关于', brandHome: 'Business Japanese Hub 首页', more: '其他',
+    experienceSiteHint: 'Career Game 会在另一个网站打开', footer: '页脚导航',
   },
   language: {
     label: '显示语言',

@@ -13,7 +13,7 @@
   --bp-md: 64rem; /* 1024px */
   --bp-lg: 64rem;
   --bp-xl: 80rem;
-  --bp-header: 80rem; /* 1280px: full desktop header controls fit above this width */
+  --bp-header: 80rem; /* 1280px: appearance joins the header navigation above this width */
 
   /* 1. Tachiko public foundation roles (exactly the 29-role set). */
   --role-surface-app: #ffffff;
@@ -85,6 +85,11 @@
   --bjh-mark-ng: #be3219;
   --bjh-mark-ng-soft: #fbe8e3;
 
+  /* Family glyph (§4.7); the mark keeps its colours in every appearance. */
+  --brand-prism: linear-gradient(135deg, #6aa8ff, #7568e8 50%, #8459db);
+  --brand-marker: #ffe35a;
+  --brand-bracket: #ffffff;
+
   /* Compatibility aliases retained while legacy surfaces migrate. */
   --color-bg: var(--role-surface-chrome);
   --color-bg-elevated: var(--role-surface-chrome);
@@ -134,7 +139,6 @@
   --lp-radius-justified: 0.75rem; /* 12px only for justified LP surfaces */
   --lp-reveal-distance: 1rem; /* 16px, opacity + translateY only */
   --lp-reveal-duration: 600ms;
-  --lp-header-account-max-width: 18rem;
   --lp-masthead-title-max-width: 13ch;
   --lp-masthead-lead-max-width: 42rem;
   --lp-masthead-lead-mobile-max-width: 38rem;
@@ -159,7 +163,6 @@
   --lp-offer-copy-max-width: 38rem;
   --lp-offer-grid-columns: minmax(0, 1.2fr) minmax(12rem, 0.8fr);
   --lp-offer-cover-max-width: 16rem;
-  --lp-menu-title-size: clamp(var(--text-2xl), 7vw, var(--text-3xl));
 
   /* Typography: V1 Japanese UI is local Gothic; material is local Mincho. */
   --font-ja: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic",
@@ -201,10 +204,12 @@
   --content-max: 1200px;
   --header-h: 64px;
   /* Rendered height of the sticky site header: the `.site-header__inner`
-     min-height (`--space-8` + `--space-3`) plus its bottom border. Used for
-     scroll padding so anchors and focused targets clear the header. */
-  --site-header-h: calc(var(--space-8) + var(--space-3) + var(--stroke-thin));
+     min-height plus its bottom border. Used for scroll padding so anchors and
+     focused targets clear the header. */
+  --site-header-h: calc(var(--header-h) + var(--stroke-thin));
   --bottom-bar-h: 64px;
+  /* Space the bottom tab bar occupies; zero once the header navigation shows. */
+  --shell-bottom-bar: 0px;
   --text-xs: var(--size-caption);
   --text-sm: var(--size-ui);
   --text-base: var(--size-body);
@@ -303,7 +308,6 @@
   --container-padding: 1.25rem; /* 20px, mobile-first */
   --measure-reading: 60ch; /* comfortable line measure for long-form prose */
   --receipt-label-min: 7rem;
-  --account-identifier-max-width: 42vw;
   --z-header: 100;
   --z-skip-link: 1000;
 
@@ -414,6 +418,14 @@
 
 @media (min-width: 37.5rem) { :root { --responsive-compact: 0; } }
 @media (min-width: 64rem) { :root { --responsive-wide: 1; } }
+
+/* Compact shell: 56px header above the bottom tab bar (§5.3). */
+@media (max-width: 63.99rem) {
+  :root {
+    --header-h: 56px;
+    --shell-bottom-bar: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom, 0px));
+  }
+}
 
 /* ---------------------------------------------------------------
  * Dark theme overrides — `data-theme='dark'` is set by the appearance

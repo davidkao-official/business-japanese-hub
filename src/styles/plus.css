@@ -351,12 +351,23 @@
   }
 }
 
+/* Plus access chip (docs/design-system.md §5.1); the shell adds its 44px target. */
 .site-header__tools .site-nav__link--membership {
-  border: var(--stroke-thin) solid var(--color-border-strong);
-  color: var(--color-text);
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--tap-min);
+  min-block-size: 24px;
+  padding-inline: var(--space-2);
+  border: var(--stroke-thin) solid var(--color-accent-soft);
+  border-radius: var(--radius-chip);
+  background: var(--color-accent-soft);
+  color: var(--role-accent-foreground);
+  font-size: var(--size-caption);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
 }
 
 .site-header__tools .site-nav__link--membership:hover {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
+  border-color: var(--role-selection-active-border);
 }

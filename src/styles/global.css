@@ -145,12 +145,13 @@ ol {
   }
 }
 
-/* Keep anchor and programmatic scroll targets clear of the sticky site header
+/* Keep anchor and programmatic scroll targets clear of the site header and tab bar
  * (WCAG 2.4.11 Focus Not Obscured). Scoped to the main site shell: the Reader
  * renders outside `Layout` and already owns its `--reader-topbar-h` scroll
  * margins. */
 html:has(.app-shell) {
   scroll-padding-top: calc(var(--site-header-h) + var(--space-4));
+  scroll-padding-bottom: calc(var(--shell-bottom-bar) + var(--space-4));
 }
 
 /* ---------------------------------------------------------------
@@ -192,75 +193,6 @@ html:has(.app-shell) {
 }
 
 /* ---------------------------------------------------------------
- * Header
- * --------------------------------------------------------------- */
-.site-header {
-  border-bottom: var(--stroke-thin) solid var(--color-border);
-  background: var(--color-bg-elevated);
-}
-
-.site-header__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-4);
-  max-width: var(--container-max-width);
-  margin-inline: auto;
-  padding-block: var(--space-3);
-  padding-inline: var(--container-padding);
-}
-
-.site-header__brand {
-  text-decoration: none;
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-tight);
-}
-
-/* ---------------------------------------------------------------
- * Navigation
- * --------------------------------------------------------------- */
-.site-nav__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.site-nav__link {
-  display: inline-block;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
-  text-decoration: none;
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  transition:
-    color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out);
-}
-
-.site-nav__link:hover {
-  color: var(--color-text);
-  background: var(--color-surface-muted);
-}
-
-.site-nav__link[aria-current='page'] {
-  color: var(--color-text);
-  background: var(--color-accent-soft);
-}
-
-/* ---------------------------------------------------------------
- * Header tools — navigation and account / locale controls
- * --------------------------------------------------------------- */
-.site-header__tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-}
-
-/* ---------------------------------------------------------------
  * Appearance control — System / Light / Dark segmented radio group
  * --------------------------------------------------------------- */
 .appearance-preference {
@@ -289,9 +221,8 @@ html:has(.app-shell) {
   align-items: center;
   gap: 0.125rem;
   padding: 0.125rem;
-  border: var(--stroke-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-muted);
+  border: var(--stroke-thin) solid var(--role-border-control);
+  border-radius: var(--radius-control);
 }
 
 .appearance-control__option {
@@ -312,7 +243,7 @@ html:has(.app-shell) {
 .appearance-control__label {
   display: inline-block;
   padding: 0.3em 0.8em;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-chip);
   font-size: var(--text-sm);
   font-weight: var(--font-weight-medium);
   line-height: 1.5;
@@ -330,32 +261,14 @@ html:has(.app-shell) {
 }
 
 .appearance-control__option--active .appearance-control__label {
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: var(--shadow-sm);
+  background: var(--role-accent-background);
+  color: var(--role-accent-foreground);
+  font-weight: var(--weight-bold);
 }
 
 .appearance-control__input:focus-visible + .appearance-control__label {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
-}
-
-/* ---------------------------------------------------------------
- * Footer
- * --------------------------------------------------------------- */
-.site-footer {
-  margin-top: var(--space-8);
-  border-top: var(--stroke-thin) solid var(--color-border);
-  background: var(--color-surface-muted);
-}
-
-.site-footer__inner {
-  max-width: var(--container-max-width);
-  margin-inline: auto;
-  padding-block: var(--space-5);
-  padding-inline: var(--container-padding);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
 /* ---------------------------------------------------------------

@@ -28,7 +28,19 @@ describe('sticky header scroll padding (UAT 2026-10-25)', () => {
   it('expresses the rendered site header height with tokens, not a magic number', () => {
     withRules(['tokens.css'], (rules) => {
       const value = ruleFor(rules, ':root')?.style.getPropertyValue('--site-header-h').trim()
-      expect(value).toBe('calc(var(--space-8) + var(--space-3) + var(--stroke-thin))')
+      expect(value).toBe('calc(var(--header-h) + var(--stroke-thin))')
+      expect(ruleFor(rules, ':root')?.style.getPropertyValue('--header-h').trim()).toBe('64px')
+    })
+  })
+
+  it('switches to the 56px header and reserves the tab bar only below 64rem', () => {
+    withRules(['tokens.css'], (rules) => {
+      expect(ruleFor(rules, ':root')?.style.getPropertyValue('--shell-bottom-bar').trim()).toBe('0px')
+      const compact = rules.find((rule) => rule instanceof CSSMediaRule
+        && rule.conditionText === '(max-width: 63.99rem)') as CSSMediaRule
+      const root = ruleFor(Array.from(compact.cssRules), ':root')
+      expect(root?.style.getPropertyValue('--header-h').trim()).toBe('56px')
+      expect(root?.style.getPropertyValue('--shell-bottom-bar')).toContain('var(--bottom-bar-h)')
     })
   })
 
@@ -37,6 +49,8 @@ describe('sticky header scroll padding (UAT 2026-10-25)', () => {
       const selector = 'html:has(.app-shell)'
       expect(ruleFor(rules, selector)?.style.getPropertyValue('scroll-padding-top').trim())
         .toBe('calc(var(--site-header-h) + var(--space-4))')
+      expect(ruleFor(rules, selector)?.style.getPropertyValue('scroll-padding-bottom').trim())
+        .toBe('calc(var(--shell-bottom-bar) + var(--space-4))')
     })
   })
 

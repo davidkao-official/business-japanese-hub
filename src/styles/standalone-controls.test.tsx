@@ -14,6 +14,7 @@ const styleFiles = [...readFileSync(join(process.cwd(), 'src/main.tsx'), 'utf8')
 const standaloneTargets = [
   '.reader-topbar__back',
   '.site-footer__brand',
+  '.site-footer__nav-list a',
   '.site-footer__legal-list a',
   '.workplace-learn__browse-links a',
   '.workplace-learn__section-heading > a',
