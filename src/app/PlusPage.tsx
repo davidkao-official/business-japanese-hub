@@ -3,8 +3,10 @@ import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '@business-japanese-hub/platform-auth'
 import { AuthPanel } from '../components/AuthPanel'
 import { PlusAccessBoundary } from '../components/PlusAccessBoundary'
+import { PlusLaunchNotice } from '../components/PlusLaunchNotice'
 import { PlusPrice } from '../components/PlusPrice'
 import { useLocale, useStrings } from '../i18n/strings'
+import { trackFunnelStep, useFunnelStep } from '../lib/analytics/funnel'
 import { cancelPlusMembership, type PlusCancelResult } from '../lib/membership/cancel'
 import { startPlusCheckout, submitHostedCheckout } from '../lib/membership/checkout'
 import { useMembershipAccess } from '../lib/membership/MembershipAccessContext'
@@ -17,10 +19,12 @@ export function PlusPage() {
   const strings = useStrings()
   const plus = strings.plus
   const { user } = useAuth()
+  const { state: membership } = useMembershipAccess()
   const consentRevision = usePlusCheckoutRevision()
   const checkoutOpen = consentRevision !== null
   const { opening, marked, ending } = plus.headline
   useDocumentTitle(`${strings.app.name} Plus`)
+  useFunnelStep('plus_viewed')
 
   return (
     <section className="page plus-page" aria-labelledby="plus-title">
@@ -50,6 +54,7 @@ export function PlusPage() {
         <h2 id="plus-availability-title">{checkoutOpen ? plus.priceStatus.open : plus.availabilityTitle}</h2>
         {checkoutOpen ? null : <p>{plus.availabilityBody}</p>}
         <PlusCheckoutPanel consentRevision={consentRevision} />
+        {checkoutOpen || membership.kind === 'active-member' || membership.kind === 'checking' ? null : <PlusLaunchNotice key={`notice-${user?.id ?? 'signed-out'}`} />}
         {/* Keyed by account so one user's cancel result never shows to the next. */}
         <PlusCancelPanel key={user?.id ?? 'signed-out'} />
       </section>
@@ -195,6 +200,7 @@ function PlusCheckoutPanel({ consentRevision }: { consentRevision: string | null
     setSubscriptionOpen(false)
     const result = await startPlusCheckout(getAccessToken, consentRevision)
     if (result.kind === 'redirect') {
+      trackFunnelStep('plus_checkout_started')
       submitHostedCheckout(result.action, result.fields)
     } else if (result.kind === 'already-member') {
       retry()

@@ -183,7 +183,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
   slug: 'privacy',
   version: 'v1',
   status: 'draft',
-  revisedAt: '2026-08-16',
+  revisedAt: '2026-12-24',
   titles: {
     ja: 'プライバシーポリシー',
     en: 'Privacy Policy',
@@ -201,6 +201,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
         heading: '利用目的',
         paragraphs: [
           '収集した個人情報は、注文の処理・配信、カスタマーサポート、法令対応などの目的にのみ利用します。',
+          'Plus の受け付け開始のお知らせを登録した場合は、アカウントのメールアドレスを、そのお知らせを一度送るためにも利用します。登録はいつでも取り消せます。',
         ],
       },
       {
@@ -240,6 +241,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
         heading: 'Purposes of processing',
         paragraphs: [
           'Personal information is used only for order processing and delivery, customer support, and legal compliance.',
+          'If you request the notice for the opening of Plus applications, your account email address is also used to send that notice once. You can withdraw the request at any time.',
         ],
       },
       {
@@ -279,6 +281,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
         heading: '利用目的',
         paragraphs: [
           '所收集之個人資料僅用於訂單處理與交付、客戶支援及法令遵循等目的。',
+          '若您登記 Plus 開放申請通知，帳戶之電子郵件地址亦將用於寄送該通知一次。您可隨時取消登記。',
         ],
       },
       {

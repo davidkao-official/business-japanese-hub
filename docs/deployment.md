@@ -400,6 +400,26 @@ their service-role persistence RPCs are not browser-executable.
 events, validates an exact non-authoritative vocabulary, and writes only
 sanitized logs.
 
+`plus-launch-notice` uses `verify_jwt=false` because a visitor's `GET` only asks
+whether the feature is available; every account read or write verifies the
+bearer in the handler. Apply its migration before deploying it. Until it is
+deployed, the Plus page hides the notice.
+
+The app records requests but does not send the notice. When applications open,
+an operator lists the confirmed recipients in server-only SQL, sends the one
+notice through the approved mail sender, then deletes the requests:
+
+```sql
+select u.email
+from public.plus_launch_notice n
+join auth.users u on u.id = n.user_id
+where u.email_confirmed_at is not null
+order by n.requested_at;
+```
+
+The page and the privacy policy promise one email and no other use, so do not
+add these addresses to any other list.
+
 ### 2.6 Configure scheduled jobs
 
 In server-only SQL/operator context, replace placeholder rows in

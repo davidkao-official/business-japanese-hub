@@ -22,6 +22,14 @@ const hookLearningUiOverrides = vi.hoisted(() => ({
 }))
 const fetchPracticePayloadMock = vi.hoisted(() => vi.fn().mockResolvedValue({ kind: 'signed-out' }))
 const submitPracticeAttemptMock = vi.hoisted(() => vi.fn().mockResolvedValue({ kind: 'ok' }))
+const trackMock = vi.hoisted(() => vi.fn())
+vi.mock('../lib/analytics/funnel', async () => {
+  const { useEffect } = await import('react')
+  return {
+    trackFunnelStep: trackMock,
+    useFunnelStep: (step: string, reached = true) => useEffect(() => { if (reached) trackMock(step) }, [step, reached]),
+  }
+})
 vi.mock('../practice-web-test/client', () => ({ fetchPracticePayload: fetchPracticePayloadMock, submitPracticeAttempt: submitPracticeAttemptMock }))
 vi.mock('../i18n/strings', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../i18n/strings')>()
@@ -41,6 +49,7 @@ afterEach(() => {
   hookLearningUiOverrides.current = null
   setLocalePreference(null)
   submitPracticeAttemptMock.mockClear()
+  trackMock.mockClear()
   document.querySelector('meta[data-test-web-test-description]')?.remove()
   vi.unstubAllGlobals()
 })
@@ -311,6 +320,22 @@ describe('Web Test discovery and runner-entry routes', () => {
     const completion = screen.getByRole('heading', { name: '練習が終わりました' }).closest('section')!
     expect(within(completion).getByRole('link', { name: /^次の単元：/ })).toBeInTheDocument()
     expect(within(completion).queryByRole('link', { name: /次の無料サンプル/ })).not.toBeInTheDocument()
+  })
+
+  it('counts the free sample as started at the first answer and completed at the result', async () => {
+    renderWebTestAt('/practice/web-test/spi/verbal/vocabulary-in-context?mode=untimed-learning')
+    await screen.findByText('1／2 問目')
+    expect(trackMock).not.toHaveBeenCalled()
+    fireEvent.click(screen.getAllByRole('radio')[0]!)
+    fireEvent.click(screen.getByRole('button', { name: '解答する' }))
+    expect(new Set(trackMock.mock.calls.flat())).toEqual(new Set(['spi_sample_started']))
+    fireEvent.click(await screen.findByRole('button', { name: '次の問題へ' }))
+    await screen.findByText('2／2 問目')
+    fireEvent.click(screen.getAllByRole('radio')[0]!)
+    fireEvent.click(screen.getByRole('button', { name: '解答する' }))
+    expect(trackMock).not.toHaveBeenCalledWith('spi_sample_completed')
+    fireEvent.click(await screen.findByRole('button', { name: '結果を見る' }))
+    await waitFor(() => expect(trackMock).toHaveBeenCalledWith('spi_sample_completed'))
   })
 
   it('omits the next-unit link when no other free sample unit is available', async () => {

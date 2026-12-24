@@ -207,6 +207,16 @@ export interface AppStrings {
       returnedTitle: string
       returnedBody: string
     }
+    launchNotice: {
+      title: string
+      body: string
+      signIn: string
+      register: string
+      withdraw: string
+      busy: string
+      registered: string
+      failed: string
+    }
     cancel: {
       title: string
       body: string
@@ -663,6 +673,16 @@ const ja: AppStrings = {
       failed: 'お申し込みを開始できませんでした。時間をおいて再度お試しください。',
       returnedTitle: 'お支払い結果を確認しています',
       returnedBody: '決済の反映には数分かかる場合があります。会員状態は自動で更新されます。',
+    },
+    launchNotice: {
+      title: '受け付け開始をメールでお知らせします',
+      body: 'お申し込みの受け付けを始めるときに、ログイン中のアカウントのメールアドレスへ一度だけお知らせします。ほかの案内には使わず、いつでも取り消せます。',
+      signIn: 'ログインしてお知らせを登録する',
+      register: '開始のお知らせを受け取る',
+      withdraw: 'お知らせの登録を取り消す',
+      busy: '処理しています…',
+      registered: '開始のお知らせに登録しています。',
+      failed: '登録内容を変更できませんでした。時間をおいて再度お試しください。',
     },
     cancel: {
       title: '解約',
@@ -1135,6 +1155,16 @@ const en: AppStrings = {
       returnedTitle: 'Checking your payment result',
       returnedBody: 'It may take a few minutes for the payment to be reflected. Your membership status updates automatically.',
     },
+    launchNotice: {
+      title: 'Get an email when applications open',
+      body: 'We will email the address of your signed-in account once, when applications open. We will not use this request for anything else, and you can withdraw it at any time.',
+      signIn: 'Sign in to request the notice',
+      register: 'Notify me when applications open',
+      withdraw: 'Withdraw my request',
+      busy: 'Working…',
+      registered: 'You will be notified when applications open.',
+      failed: 'We could not change your request. Please try again later.',
+    },
     cancel: {
       title: 'Cancel subscription',
       body: 'Cancelling stops future automatic charges. You can keep using Plus until the paid period ends.',
@@ -1605,6 +1635,16 @@ const zhTW: AppStrings = {
       failed: '無法開始訂閱，請稍後再試。',
       returnedTitle: '正在確認付款結果',
       returnedBody: '付款反映可能需要幾分鐘。會員狀態會自動更新。',
+    },
+    launchNotice: {
+      title: '開放申請時以 email 通知你',
+      body: '開放申請時，我們會寄一次通知到你登入帳號的 email，不會用於其他用途，你也可以隨時取消。',
+      signIn: '登入並登記通知',
+      register: '開放申請時通知我',
+      withdraw: '取消登記',
+      busy: '處理中…',
+      registered: '已登記開放申請通知。',
+      failed: '無法變更登記，請稍後再試。',
     },
     cancel: {
       title: '解約',
