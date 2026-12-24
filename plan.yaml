@@ -42,17 +42,17 @@ owner_decisions:
     deadline: 2026-12-07 JST
     state: OPEN
   - id: D-DESIGN-READY
-    question: "確認 S3/S4 Ready 與下一個 S3a 範圍？2026-11-07 JST 已委派，2026-11-22 JST 稽核又列待定，須調和兩筆紀錄。 https://github.com/davidkao-official/business-japanese-hub/issues/190#issuecomment-6697927983 https://github.com/davidkao-official/business-japanese-hub/issues/190#issuecomment-7071186757"
-    options: [確認S3a後依S3至S4至S5執行, 暫緩設計實作]
-    recommendation: 確認S3a後依S3至S4至S5執行
+    question: "Owner於2026-12-04 JST核准#286 S3a及S3→S4→S5→S6收斂。 https://github.com/davidkao-official/business-japanese-hub/issues/166#issuecomment-7413518272"
+    options: [依S3至S4至S5至S6收斂, 暫緩設計實作]
+    recommendation: 依S3至S4至S5至S6收斂
     deadline: 2026-12-07 JST
-    state: OPEN
+    state: RESOLVED
   - id: D-TAMATEBAKO
-    question: "玉手箱選日文言語＋計數，或另含英語？須核准原創／非官方定位，非 Early Access blocker。 https://github.com/davidkao-official/business-japanese-hub/issues/118#issuecomment-5811537346"
-    options: [日文言語與計數並核准非官方定位, 另含英語且先定義domain對應, 延後第二題型家族]
-    recommendation: 延後第二題型家族
+    question: "2026-11-22 scope：原創／非官方的日文言語＋計數；不含英語／人格測驗。實作與內容發布維持Post-Early-Access P1。 https://github.com/davidkao-official/business-japanese-hub/issues/118#issuecomment-7413520523"
+    options: [Post-Early-Access P1：原創非官方日文言語與計數, 加入英語並先定義domain對應, 加入人格測驗]
+    recommendation: Post-Early-Access P1：原創非官方日文言語與計數
     deadline: 2026-12-07 JST
-    state: OPEN
+    state: RESOLVED
   - id: D-SPI-IMPORT
     question: "是否核准將2026-11-22 SPI稽核修正（private authoring PR #6，revision abeda021，53題ID不變）匯入production並發布？Lead驗收與validator已通過。 https://github.com/davidkao-official/business-japanese-hub/issues/253"
     options: [核准匯入並於匯入後跑雙站smoke, 暫緩且production維持現行題庫]
@@ -203,6 +203,8 @@ workstreams:
     references:
       - {label: Japanese-first UI, url: "https://github.com/davidkao-official/business-japanese-hub/issues/194"}
       - {label: 日文解説重建方向, url: "https://github.com/davidkao-official/business-japanese-hub/issues/195#issuecomment-6697928342"}
+    context:
+      - "#284 zh-TW UI為Post-V1 Priority 1；#290創辦人profile日文主文案已核准用於V1 ja，zh-TW原文保留未來zh-TW locale。 https://github.com/davidkao-official/business-japanese-hub/issues/166#issuecomment-7413518272"
     criteria:
       - id: JAPANESE-UI
         requirement: 練習分類及使用者介面文案走ja i18n，V1固定ja且無language selector；沒有raw key或未完成locale可進入。

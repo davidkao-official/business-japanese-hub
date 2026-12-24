@@ -50,6 +50,7 @@ function collectFiles(path: string, root: string, files: Record<string, string>)
     return
   }
   if (!stat.isFile()) return
+  if (basename(path) === '.DS_Store') return
   files[relative(root, path)] = createHash('sha256').update(readFileSync(path)).digest('hex')
 }
 
@@ -88,6 +89,10 @@ if (!legacySlugs || !legacyFiles) {
     join(root, 'public'),
   ]) {
     collectFiles(path, root, actualFiles)
+  }
+  // content-dist/preview is a local-only workflow artifact, not published inventory.
+  for (const path of Object.keys(actualFiles)) {
+    if (path.startsWith('content-dist/preview/')) delete actualFiles[path]
   }
   if (!sameFiles(actualFiles, legacyFiles)) {
     console.error('ERR  static legacy inventory changed; do not route future content through books/content-dist/Vite')
