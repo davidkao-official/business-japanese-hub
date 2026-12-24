@@ -84,6 +84,10 @@ verify_jwt = false
 # GET (the public gate read) carries no JWT; POST self-verifies the bearer.
 verify_jwt = false
 
+[functions.plus-launch-notice]
+# GET without a bearer only reports availability; every account read or write self-verifies the bearer.
+verify_jwt = false
+
 [functions.ecpay-plus-callback]
 verify_jwt = false
 

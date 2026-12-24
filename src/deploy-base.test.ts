@@ -105,7 +105,7 @@ function deploymentFetcher(options: DeploymentFixtureOptions) {
 }
 
 function libraryHtml(
-  title = 'ビジネス日本語ハブ',
+  title = 'Business Japanese Hub｜ビジネス日本語ハブ',
   assetReference = `<script type="module" src="${LIBRARY_ASSET}"></script>`,
 ): string {
   return [
@@ -300,7 +300,7 @@ describe('deployment base contract', () => {
   it('fails the deployment smoke check when a built asset is unavailable', async () => {
     const fetcher = deploymentFetcher({
       html: libraryHtml(
-        'ビジネス日本語ハブ',
+        'Business Japanese Hub｜ビジネス日本語ハブ',
         `<link rel="stylesheet" href="${LIBRARY_STYLE}">`,
       ),
       product: 'library',
@@ -321,7 +321,7 @@ describe('deployment base contract', () => {
   it('rejects an HTML fallback served in place of a built asset', async () => {
     const fetcher = deploymentFetcher({
       html: libraryHtml(
-        'ビジネス日本語ハブ',
+        'Business Japanese Hub｜ビジネス日本語ハブ',
         `<link rel="stylesheet" href="${LIBRARY_STYLE}">`,
       ),
       product: 'library',

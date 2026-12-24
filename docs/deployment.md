@@ -469,6 +469,28 @@ Checkout fails closed when repair, reconciliation, or email health is stale,
 when the latest run failed, or while a newer run has no result. A cron row alone
 proves scheduling, not successful execution.
 
+### 2.11 Plus opening notice
+
+`plus-launch-notice` uses `verify_jwt=false` because a visitor's `GET` only asks
+whether the feature is available; every account read or write verifies the
+bearer in the handler. Until its migration and function are deployed, the Plus
+page hides the notice.
+
+The app records requests but does not send the notice. When applications open,
+an operator lists the confirmed recipients in server-only SQL, sends the one
+notice through the approved mail sender, then deletes the requests:
+
+```sql
+select u.email
+from public.plus_launch_notice n
+join auth.users u on u.id = n.user_id
+where u.email_confirmed_at is not null
+order by n.requested_at;
+```
+
+The page and the privacy policy promise one email and no other use, so do not
+add these addresses to any other list.
+
 ## 3. Paid-launch activation gates
 
 Before accepting a real payment, all enabled-jurisdiction gates must have real

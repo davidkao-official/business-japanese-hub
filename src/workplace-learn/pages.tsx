@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '@business-japanese-hub/platform-auth'
+import { CategoryFilter } from '../components/CategoryFilter'
 import { PlusAccessBoundary } from '../components/PlusAccessBoundary'
 import { useMembershipAccess } from '../lib/membership/MembershipAccessContext'
 import { useStrings } from '../i18n/strings'
@@ -58,22 +59,28 @@ export function WorkplaceLearnLandingPage({ catalogEntries = workplaceLearnCatal
         <p className="workplace-learn__eyebrow">{strings.learningModes.modes.learn.title} · {strings.learningUi.workplaceLabel}</p>
         <h1 className="page__title" id="workplace-learn-title">{strings.workplaceLearn.title}</h1>
         <p className="page__lead">{strings.workplaceLearn.lead}</p>
-        <div className="workplace-learn__browse-links">
-          <Link to="/learn/vocabulary">{strings.workplaceLearn.vocabularyIndexLink} <span aria-hidden="true">→</span></Link>
-          {lesson && legacyAccess.owned && !legacyAccess.loading && <Link to={`/learn/${COURSE_CORRECTION_LEARN_SLUG}`}>{strings.workplaceLearn.legacyLinkPrefix}{renderLearningText([lesson.gateway.title])} <span aria-hidden="true">→</span></Link>}
-        </div>
+        {lesson && legacyAccess.owned && !legacyAccess.loading && <div className="workplace-learn__browse-links">
+          <Link to={`/learn/${COURSE_CORRECTION_LEARN_SLUG}`}>{strings.workplaceLearn.legacyLinkPrefix}{renderLearningText([lesson.gateway.title])} <span aria-hidden="true">→</span></Link>
+        </div>}
       </div>
 
       <section className="workplace-learn__catalog" aria-labelledby="workplace-catalog-heading">
         <div className="workplace-learn__section-heading">
           <div><p className="workplace-learn__eyebrow">{strings.workplaceLearn.categoryKicker}</p><h2 id="workplace-catalog-heading">{strings.workplaceLearn.categoryTitle}</h2></div>
-          <Link to="/learn/vocabulary">{strings.workplaceLearn.vocabularyIndexLink}</Link>
+          <Link to="/learn/vocabulary">{strings.workplaceLearn.vocabularyIndexLink} <span aria-hidden="true">→</span></Link>
         </div>
-        <div className="workplace-learn__filters" role="group" aria-label={strings.workplaceLearn.filterLabel}>
-          <button type="button" aria-pressed={selectedCategory === 'all'} onClick={() => setSelectedCategory('all')}>{strings.workplaceLearn.allCategories}</button>
-          {categoryOrder.map((category) => <button key={category} type="button" aria-pressed={selectedCategory === category} onClick={() => setSelectedCategory(category)}>{strings.workplaceLearn.categories[category]}</button>)}
-        </div>
-        {entries.length ? <div className="workplace-learn__grid">{entries.map((entry) => <ItemCard key={entry.id} entry={entry} strings={strings} />)}</div> : <p className="workplace-learn__empty">{strings.workplaceLearn.emptyCategory}</p>}
+        <CategoryFilter
+          label={strings.workplaceLearn.filterLabel}
+          allLabel={strings.workplaceLearn.allCategories}
+          categories={categoryOrder.map((id) => ({ id, label: strings.workplaceLearn.categories[id] }))}
+          entries={catalogEntries}
+          selected={selectedCategory}
+          onSelect={setSelectedCategory}
+          emptyCategory={strings.workplaceLearn.emptyCategory}
+          emptyCatalog={strings.workplaceLearn.emptyCatalog}
+        >
+          <div className="workplace-learn__grid">{entries.map((entry) => <ItemCard key={entry.id} entry={entry} strings={strings} />)}</div>
+        </CategoryFilter>
       </section>
     </section>
   )
@@ -86,7 +93,7 @@ export function WorkplaceVocabularyIndexPage({ catalogEntries = workplaceLearnCa
   return (
     <section className="page workplace-learn" aria-labelledby="workplace-vocabulary-index-title">
       <Link className="workplace-learn__back" to="/learn">← {strings.workplaceLearn.backToLearn}</Link>
-      <div className="workplace-learn__intro workplace-learn__intro--compact">
+      <div className="workplace-learn__intro">
         <p className="workplace-learn__eyebrow">{strings.workplaceLearn.vocabularyLabel}</p>
         <h1 className="page__title" id="workplace-vocabulary-index-title">{strings.workplaceLearn.vocabularyIndexTitle}</h1>
         <p className="page__lead">{strings.workplaceLearn.vocabularyIndexLead}</p>
@@ -142,7 +149,7 @@ function WorkplaceDetail({ entry, catalogEntries, publicItems, loadPayload }: {
   const saveControlKey = `${user?.id ?? 'signed-out'}:${membership.kind}:${entry.id}:${entry.releaseReference?.revision ?? 'sample'}`
 
   return (
-    <section className="page workplace-learn workplace-learn__detail" aria-labelledby="workplace-detail-title">
+    <section className="page workplace-learn" aria-labelledby="workplace-detail-title">
       <Link className="workplace-learn__back" to={backHref}>← {entry.kind === 'vocabulary' ? strings.workplaceLearn.backToVocabulary : strings.workplaceLearn.backToLearn}</Link>
       {entry.access === 'plus' ? (
         <PlusAccessBoundary access="plus" preview={<><DetailPreview entry={entry} strings={strings} /><WorkplaceSaveControl key={saveControlKey} entry={entry} contentReady={false} /></>}>
@@ -507,7 +514,7 @@ function LessonBody({ item, related, strings }: { item: Extract<WorkplaceLearnRu
     {item.examples.length > 0 && <section><h2>{strings.workplaceLearn.examples}</h2>{item.examples.map((example, index) => <div className="workplace-learn__example" key={`${example.context}-${index}`}><p className="workplace-learn__example-context" lang="ja">{example.context}</p><blockquote lang="ja">{example.japanese}</blockquote><p lang="ja">{example.explanationJa}</p></div>)}</section>}
     <section className="workplace-learn__caution"><h2>{strings.workplaceLearn.caution}</h2><p lang="ja">{item.cautionJa}</p>{item.relationshipContext && <p lang="ja">{item.relationshipContext}</p>}</section>
     {item.relatedVocabularyIds.length > 0 && <section><h2>{strings.workplaceLearn.relatedVocabulary}</h2><ul>{item.relatedVocabularyIds.map((id) => { const vocab = related(id); return <li key={id}>{vocab?.kind === 'vocabulary' ? <Link to={`/learn/vocabulary/${vocab.slug}`} lang={vocab.titleLanguage}>{vocab.title} →</Link> : <span className="workplace-learn__related-unavailable">{strings.workplaceLearn.relatedUnavailable}</span>}</li> })}</ul></section>}
-    {item.practiceTypes.includes('rewrite') && <section className="workplace-learn__self-practice"><h2>{strings.workplaceLearn.selfPracticeTitle}</h2><p>{strings.workplaceLearn.selfPracticePrompt}</p><label htmlFor={`${item.id}-rewrite`}>{strings.workplaceLearn.selfPracticeLabel}</label><textarea id={`${item.id}-rewrite`} lang="ja" rows={4} /><p className="workplace-learn__self-practice-note">{strings.workplaceLearn.selfPracticeNoSave}</p></section>}
+    {item.practiceTypes.includes('rewrite') && <section className="workplace-learn__self-practice"><h2>{strings.workplaceLearn.selfPracticeTitle}</h2><p>{strings.workplaceLearn.selfPracticePrompt}</p><label htmlFor={`${item.id}-rewrite`}>{strings.workplaceLearn.selfPracticeLabel}</label><textarea className="field__control" id={`${item.id}-rewrite`} lang="ja" rows={4} /><p className="workplace-learn__self-practice-note">{strings.workplaceLearn.selfPracticeNoSave}</p></section>}
     <p className="workplace-learn__takeaway" lang="ja">{item.transferTakeaway}</p>
   </div>
 }

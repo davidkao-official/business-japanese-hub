@@ -23,6 +23,8 @@ export interface AppStrings {
     webSolutionLabel: string
     webExplanationLabel: string
   }
+  /** Item counts and the way back in catalog category filters. */
+  catalogFilter: { count: (items: number) => string; showAll: string }
   reading: {
     eyebrow: string
     title: string
@@ -31,6 +33,8 @@ export interface AppStrings {
     allCategories: string
     categories: Record<'business-news' | 'company-ir' | 'industry-report' | 'government-report' | 'business-document', string>
     emptyCategory: string
+    emptyCatalog: string
+    noteLabel: (note: number) => string
     plusUnavailableTitle: string
     plusUnavailableBody: string
     related: string
@@ -72,7 +76,7 @@ export interface AppStrings {
   workplaceLearn: {
     categories: Record<'workplace-communication' | 'thinking-problem-solving' | 'documents-data' | 'meetings-projects' | 'workplace-vocabulary', string>
     title: string; lead: string; categoryKicker: string; categoryTitle: string; allCategories: string
-    filterLabel: string; emptyCategory: string; lessonLabel: string; vocabularyLabel: string; openItem: string
+    filterLabel: string; emptyCategory: string; emptyCatalog: string; lessonLabel: string; vocabularyLabel: string; openItem: string
     vocabularyIndexLink: string; vocabularyIndexTitle: string; vocabularyIndexLead: string; backToLearn: string
     backToVocabulary: string; legacyLinkPrefix: string; situation: string; meaning: string; objective: string
     whatToDo: string; whatToSay: string; examples: string; caution: string; relatedVocabulary: string; takeaway: string
@@ -94,10 +98,12 @@ export interface AppStrings {
     plus: string
     plusName: string
     skipToContent: string
-    openMenu: string
     closeMenu: string
-    mobileMenuTitle: string
     about: string
+    brandHome: string
+    more: string
+    experienceSiteHint: string
+    footer: string
   }
   language: {
     label: string
@@ -108,6 +114,9 @@ export interface AppStrings {
     system: string
     light: string
     dark: string
+    readFailed: string
+    invalidStored: string
+    writeFailed: string
   }
   storefront: {
     catalog: string
@@ -124,7 +133,7 @@ export interface AppStrings {
   home: {
     title: string
     lead: string
-    concept: {
+    hero: {
       badge: string
       headline: {
         opening: string
@@ -137,40 +146,51 @@ export interface AppStrings {
       support: string
       trySpiSample: string
       sampleSupport: string
-      startLearning: string
-      aboutPlatform: string
-      visualLabel: string
-      visualKicker?: string
-      visualTitle: string
-      visualBody: string
-      journeyTitle: string
-      journeySteps: Array<{ title: string; detail: string }>
-      pillarsTitle: string
-      pillars: Array<{ title: string; body: string }>
-      valueTitle: string
-      valueBody: string
+      aboutPlus: string
     }
-    featureLabel: string
-    featureTitle: string
-    samplesLabel: string
-    samplesTitle: string
-    selectionsLabel: string
-    selectionsTitle: string
-    // Dormant locales retain the original editorial labels until localized.
-    editorialLabels?: {
-      features: Record<'BOOK' | 'CHAPTER' | 'EXPRESSION', string>
-      kinds: Record<'dialogue' | 'vocabulary' | 'example', string>
-      meaning: string
-      note: string
+    specimen: {
+      label: string
+      explanation: string
+      source: string
+    }
+    journey: {
+      title: string
+      lead: string
+      contentLabel: string
+      /** The five career stages, in order (docs/product-contract.md §2). */
+      stages: [string, string, string, string, string]
+      allStages: string
+      contents: Record<'learn' | 'read' | 'practice' | 'my-learning' | 'experience', { title: string; summary: string }>
+    }
+    record: {
+      title: string
+      lead: string
+      panelLabel: string
+      sampleNotice: string
+      panelBody: string
+      steps: Array<{ name: string; prompt: string }>
+      panelNote: string
+    }
+    comparePlus: string
+    founders: {
+      lead: string
+      aboutLink: string
     }
   }
   plus: {
     eyebrow: string
+    headline: {
+      opening: string[]
+      marked: string[]
+      ending: string[]
+    }
     lead: string
+    startFree: string
     priceLabel: string
     priceAmount: string
     pricePeriod: string
     priceDisclosure: string
+    priceStatus: { closed: string; open: string }
     availabilityTitle: string
     availabilityBody: string
     checkout: {
@@ -186,6 +206,16 @@ export interface AppStrings {
       failed: string
       returnedTitle: string
       returnedBody: string
+    }
+    launchNotice: {
+      title: string
+      body: string
+      signIn: string
+      register: string
+      withdraw: string
+      busy: string
+      registered: string
+      failed: string
     }
     cancel: {
       title: string
@@ -214,6 +244,7 @@ export interface AppStrings {
     plusBody: string
     learningSystemTitle: string
     learningSystemBody: string
+    questions: Array<{ question: string; title: string; body: string }>
     surfacesTitle: string
     surfaces: Array<{ title: string; body: string }>
     accessTitle: string
@@ -481,12 +512,14 @@ const ja: AppStrings = {
     webSolutionLabel: '解き方',
     webExplanationLabel: '解説',
   },
+  catalogFilter: { count: (items: number) => `${items}件`, showAll: 'すべて表示する' },
   reading: {
     eyebrow: 'ビジネス資料を読む', title: '日本のビジネス資料を、文脈とともに読む',
     lead: '日本語の資料を起点に、語彙・論点・仕事の背景を読み解きます。',
     categoryLabel: '資料の種類', allCategories: 'すべて',
     categories: { 'business-news': 'ビジネスニュース', 'company-ir': '企業・IR', 'industry-report': '業界レポート', 'government-report': '政府資料', 'business-document': 'ビジネス文書' },
-    emptyCategory: 'この分類の記事はまだ公開されていません。',
+    emptyCategory: 'この分類の記事はまだ公開されていません。', emptyCatalog: '公開中の記事はまだありません。',
+    noteLabel: (note: number) => `注${note}`,
     plusUnavailableTitle: 'Plus の記事', plusUnavailableBody: 'Plus の記事は現在公開されていません。公開後、会員状態をサーバーで確認して配信します。',
     related: '次に学ぶ', source: '出典', sourceDate: '出典資料の日付', publishedOn: '記事公開日', japaneseMaterial: '日本語資料',
     explanation: '読み解き', vocabulary: '語彙', logic: '論点の流れ', businessContext: 'ビジネスの背景',
@@ -503,7 +536,7 @@ const ja: AppStrings = {
   workplaceLearn: {
     title: '日本の職場で実践する', lead: '日本で働く場面を手がかりに、何を伝えるか、どう表現するかを学びます。',
     categories: { 'workplace-communication': '職場コミュニケーション', 'thinking-problem-solving': '思考と問題解決', 'documents-data': '文書・資料作成', 'meetings-projects': '会議とプロジェクト', 'workplace-vocabulary': '日本の職場語彙' },
-    categoryKicker: 'テーマから探す', categoryTitle: '職場のテーマ', allCategories: 'すべて', filterLabel: 'カテゴリーで絞り込む', emptyCategory: 'このテーマの教材は準備中です。',
+    categoryKicker: 'テーマから探す', categoryTitle: '職場のテーマ', allCategories: 'すべて', filterLabel: 'カテゴリーで絞り込む', emptyCategory: 'このテーマの教材は準備中です。', emptyCatalog: '公開中の教材はまだありません。',
     lessonLabel: '職場の場面', vocabularyLabel: '職場語彙', openItem: '内容を読む', vocabularyIndexLink: '語彙一覧', vocabularyIndexTitle: '日本職場の語彙', vocabularyIndexLead: '語の意味に加えて、職場での使い方や注意点を確認します。',
     backToLearn: '学ぶへ戻る', backToVocabulary: '職場語彙へ戻る', legacyLinkPrefix: 'その他の学習教材：', situation: '場面', meaning: 'この場面での意味', objective: '学習目標', whatToDo: 'どう動くか', whatToSay: 'どう伝えるか', examples: '例文', caution: '表現と関係性への留意', relatedVocabulary: '関連語彙', takeaway: '次の場面に活かす',
     termLabel: '語', reading: '読み方', meaningLabel: '意味', nuance: '職場でのニュアンス', usage: '使用場面', register: '語域', relationship: '相手との関係', example: '例文', related: '関連する教材', relatedUnavailable: 'この教材は現在利用できません。', sampleNote: '架空のオリジナル教材例です。すべての会社や職場での使い方を示すものではありません。',
@@ -517,7 +550,7 @@ const ja: AppStrings = {
     saveAction: '学習記録に保存', removeSave: '保存を解除', saveWorking: '処理中…', saveRetry: '再試行',
   },
   app: {
-    name: 'ビジネス日本語ハブ',
+    name: 'Business Japanese Hub',
     tagline: 'ビジネス日本語を学ぶためのプラットフォーム',
   },
   nav: {
@@ -527,10 +560,12 @@ const ja: AppStrings = {
     plus: 'Plus',
     plusName: 'Business Japanese Hub Plus',
     skipToContent: '本文へスキップ',
-    openMenu: 'メニューを開く',
     closeMenu: 'メニューを閉じる',
-    mobileMenuTitle: 'メニュー',
-    about: '概要',
+    about: 'Business Japanese Hub について',
+    brandHome: 'Business Japanese Hub ホーム',
+    more: 'その他',
+    experienceSiteHint: 'Career Game は別サイトで開きます',
+    footer: 'フッターナビゲーション',
   },
   language: {
     label: '表示言語',
@@ -541,6 +576,9 @@ const ja: AppStrings = {
     system: 'システム',
     light: 'ライト',
     dark: 'ダーク',
+    readFailed: '外観設定を読み込めなかったため、システム設定を使用しています。',
+    invalidStored: '保存された外観設定を確認できなかったため、システム設定を使用しています。',
+    writeFailed: '外観設定を保存できませんでした。このタブでは選択した外観を使用します。',
   },
   storefront: {
     catalog: 'すべての書籍',
@@ -555,64 +593,75 @@ const ja: AppStrings = {
     playCase: 'ケースをプレイ',
   },
   home: {
-    title: 'ビジネス日本語ハブ',
+    title: 'Business Japanese Hub｜ビジネス日本語ハブ',
     lead: '日本求職から日本職場での成長まで、仕事で使える日本語能力を学び続けるためのサービスです。',
-    concept: {
-      badge: '試験の先へ、仕事で使う日本語',
+    hero: {
+      badge: '日本語能力試験 N1 に合格し、日本で働く・働きたい方へ',
       headline: {
         opening: '「', examJapanese: '試験の日本語', afterExam: '」', beforeWorkplace: 'から「',
         workplaceJapanese: ['日本の', 'ビジネス社会で使う', '日本語'], ending: '」へ。',
       },
-      support: '日本での就職、企業資料の読解、職場の会話へ。知っている日本語を、仕事で使える力につなげます。',
-      startLearning: '学習を始める',
+      support: '就職活動の Web テスト、企業資料の読解、入社後の報告や相談まで。読める日本語を、仕事で使える日本語にしていきます。',
       trySpiSample: 'SPI 無料サンプルを解く',
       sampleSupport: 'ログイン不要・日本語の解説つき',
-      aboutPlatform: 'サービスについて',
-      visualLabel: '仕事の日本語',
-      visualKicker: 'ビジネス・文脈・言葉',
-      visualTitle: '読む。考える。伝える。',
-      visualBody: '仕事の文脈から、次に使える日本語を学ぶ。',
-      journeyTitle: '仕事につながる学びの道筋',
-      journeySteps: [
-        { title: '商業資料を読む', detail: '企業・産業の情報を読む' },
-        { title: '社会人語彙を知る', detail: '意味と使われ方をつかむ' },
-        { title: '日本の仕事を理解する', detail: '職場や社会の背景を知る' },
-        { title: '考えを伝え、話し合う', detail: '職場での対話につなげる' },
-      ],
-      pillarsTitle: '日本で働くための日本語を、4つの力から。',
-      pillars: [
-        { title: 'ビジネス資料の読解', body: '公開中の日本語資料を読み、企業や商業の文脈をつかむ。' },
-        { title: '仕事の語彙', body: '仕事や社会で使われる語彙を、実際の文脈とともに知る。' },
-        { title: '日本社会の理解', body: '日本の職場、産業、ビジネス社会への理解を深める。' },
-        { title: 'ビジネスの対話', body: '相手に伝わる表現を考え、仕事の対話へつなげる。' },
-      ],
-      valueTitle: '試験の先へ。日本語を仕事で生かす力に。',
-      valueBody: '日本での就職準備、ビジネス資料の読解、入社後の職場への適応まで。実際の仕事の流れに沿って、日本語を学び続けられます。',
+      aboutPlus: 'Plus について',
     },
-    featureLabel: '本の構造',
-    featureTitle: '実務で使う言葉を、文脈の中で読む',
-    samplesLabel: '表現のサンプル',
-    samplesTitle: '実際の文章と会話から学ぶ',
-    selectionsLabel: '書籍からの選書',
-    selectionsTitle: '公開中の書籍から、読む場所を選ぶ',
-    editorialLabels: {
-      features: { BOOK: '書籍', CHAPTER: '章', EXPRESSION: '表現' },
-      kinds: { dialogue: '会話', vocabulary: '語彙', example: '例文' },
-      meaning: '意味',
-      note: '解説',
+    specimen: {
+      label: '例文',
+      explanation: '解説',
+      source: '無料で読めるサンプル教材（架空の場面）',
+    },
+    journey: {
+      title: '就職活動から入社後まで、次に学ぶことがある',
+      lead: 'ひとつのキャリアの流れに沿って学べます。内定はゴールではありません。',
+      contentLabel: '学び方',
+      stages: ['就職準備', '選考', '入社', '職場に慣れる', '専門性を高める'],
+      allStages: 'すべての段階',
+      contents: {
+        practice: { title: '就活 Web テスト対策', summary: 'SPI の言語・非言語を、分野ごとに練習する' },
+        read: { title: 'ビジネス資料の読解と書籍', summary: '日本語の原文で、資料の論点と文脈を読む' },
+        learn: { title: '職場の日本語と語彙', summary: '報告や相談の場面で、何をどう言うかを判断する' },
+        experience: { title: 'Career Game', summary: '職場のケースで判断し、その結果を確かめる' },
+        'my-learning': { title: '解答と保存の記録', summary: '間違えた問題と、次に取り組む内容を確かめる' },
+      },
+    },
+    record: {
+      title: '戻ってきたとき、どこから続ければいいかわかる',
+      lead: '学習記録は、実際の解答と保存だけにもとづきます。解答数が足りないときは、そのことを表示します。',
+      panelLabel: '解答記録',
+      sampleNotice: 'サンプル画面（実際の記録ではありません）',
+      panelBody: '解答のあとの確認問題で、どの段階まで正しく進めたかを確かめられます。',
+      steps: [
+        { name: '題意', prompt: '何を求める問題か' },
+        { name: '整理', prompt: '条件を式に表す' },
+        { name: '処理', prompt: '答えを出す' },
+      ],
+      panelNote: '観察された結果を示すもので、間違いの原因を判定するものではありません。',
+    },
+    comparePlus: '無料と Plus の違いを見る',
+    founders: {
+      lead: '「N1の先で、日本語を本当に仕事で使える力にするには？」という問いから、Business Japanese Hub は始まりました。',
+      aboutLink: 'Business Japanese Hub について',
     },
   },
   plus: {
-    eyebrow: 'MEMBERSHIP',
-    lead: '日本求職から入社後まで、学びの記録をつなぐ Business Japanese Hub のメンバーシップです。',
-    priceLabel: 'Early Access',
+    eyebrow: '会員プラン',
+    headline: {
+      opening: ['教材が増える', 'だけではない。'],
+      marked: ['あなたが何を', 'してきたか'],
+      ending: ['を', '覚えている。'],
+    },
+    lead: '日本での就職活動から入社後まで、学びの記録をつなぐ Business Japanese Hub の会員プランです。',
+    startFree: 'まず無料の SPI を解く',
+    priceLabel: '先行提供',
     priceAmount: 'NT$299',
     pricePeriod: '/ 月',
-    priceDisclosure: 'Early Access は月額のみです。年額プランは現在購入できません。料金や提供内容を自動で変更することはありません。',
-    availabilityTitle: 'Early Access は準備中です',
-    availabilityBody: 'Plus の正式な会員向け教材は準備中です。公開中の Read と職場の日本語は、架空のオリジナル教材サンプルです。Plus の支払いはまだこの画面から利用できず、会員状態を確認できない場合は対象教材をロックします。',
+    priceDisclosure: '先行提供は月額制です。年額プランは現在お申し込みいただけません。料金や提供内容を自動で変更することはありません。',
+    priceStatus: { closed: '準備中・現在お支払いはできません', open: 'お申し込みを受け付けています' },
+    availabilityTitle: '先行提供は準備中です',
+    availabilityBody: 'Plus の正式な会員向け教材は準備中です。「読む」と「職場の日本語」で公開しているのは、架空の場面を扱ったオリジナルのサンプル教材です。この画面ではまだ Plus のお支払いを開始できません。会員資格を確認できない場合は、対象教材を利用できません。',
     checkout: {
-      openTitle: 'Early Access のお申し込み',
+      openTitle: '先行提供のお申し込み',
       openBody: '月額 NT$299 の定期課金です。毎月自動で更新され、決済は綠界科技（ECPay）のクレジットカード決済ページで行います。',
       consent: '毎月自動更新される定期課金であること、解約後も支払済み期間の終了まで利用できることを確認しました。',
       cta: 'Plus に申し込む',
@@ -624,6 +673,16 @@ const ja: AppStrings = {
       failed: 'お申し込みを開始できませんでした。時間をおいて再度お試しください。',
       returnedTitle: 'お支払い結果を確認しています',
       returnedBody: '決済の反映には数分かかる場合があります。会員状態は自動で更新されます。',
+    },
+    launchNotice: {
+      title: '受け付け開始をメールでお知らせします',
+      body: 'お申し込みの受け付けを始めるときに、ログイン中のアカウントのメールアドレスへ一度だけお知らせします。ほかの案内には使わず、いつでも取り消せます。',
+      signIn: 'ログインしてお知らせを登録する',
+      register: '開始のお知らせを受け取る',
+      withdraw: 'お知らせの登録を取り消す',
+      busy: '処理しています…',
+      registered: '開始のお知らせに登録しています。',
+      failed: '登録内容を変更できませんでした。時間をおいて再度お試しください。',
     },
     cancel: {
       title: '解約',
@@ -645,16 +704,22 @@ const ja: AppStrings = {
     audienceBody: 'JLPT N1 に合格し、日本での就職・転職、企業資料の読解、職場での日本語を学びたい方。母語を問わず利用できます。',
     journeyTitle: '日本での仕事につながる学び',
     journeySteps: ['日本での求職を準備する', '選考を通過する', '日本企業で働き始める', '職場の日本語を伸ばし続ける'],
-    valueTitle: 'Free と Plus の役割',
-    freeTitle: 'Free',
+    valueTitle: '無料で使える機能と Plus の役割',
+    freeTitle: '無料',
     freeBody: '公開された入口と学習コンテンツで、サービスと自分の課題を確かめられます。',
     plusTitle: 'Plus',
     plusBody: 'Plus では、対象コンテンツや練習の履歴を学習状態へつなぐことを目指しています。会員向け教材は準備中です。記事を増やすだけのプランではありません。',
     learningSystemTitle: '学びの記録を、次の一歩に',
     learningSystemBody: '間違いと復習、保存した表現、進捗、根拠のある弱点シグナル、次の一歩を、説明可能な学習状態としてつなぎます。十分な記録がない場合は、足りない状態を正直に表示します。',
+    questions: [
+      { question: '最近どこまで進んだか', title: '解答と保存の記録', body: '保存された練習の解答と、保存した記事や職場の教材を、あとから確かめられます。' },
+      { question: '何度も間違えているのはどこか', title: '間違えた問題の復習', body: '間違えた問題は復習リストに残り、同じ問題に正解すると外れます。' },
+      { question: 'いま復習すべきものは何か', title: '分野ごとの記録', body: '見直したい分野を、解答数と間違いの数で示します。解答数が足りないときは、傾向を示しません。' },
+      { question: '次に何をすればいいか', title: '次の一歩', body: '記録にもとづいて、次に取り組む練習を 1 つ示します。' },
+    ],
     surfacesTitle: 'Plus で提供を予定している学び',
     surfaces: [
-      { title: '練習', body: 'Web Test や練習の記録を振り返りに活かす学びを提供予定です。正式な会員向け練習コンテンツは準備中です。' },
+      { title: '練習', body: 'Web テストなどの練習記録を振り返りに活かせるようにする予定です。正式な会員向け練習教材は準備中です。' },
       { title: '読む', body: '日本のビジネス情報や長文を読む学びを提供予定です。現在公開中なのは架空のオリジナル教材サンプルで、正式な会員向け記事は準備中です。' },
       { title: '学ぶ / 職場の日本語', body: '入社後の報連相、会議、文書などを学ぶ教材を提供予定です。現在公開中なのは架空のオリジナル教材サンプルで、正式な会員向け教材は準備中です。' },
       { title: '学習記録', body: '実際の解答や保存済み教材を振り返る機能を提供予定です。利用できる学習記録がないときは、データ不足として表示します。' },
@@ -662,20 +727,20 @@ const ja: AppStrings = {
     accessTitle: 'アクセス状態を正直に表示',
     accessBody: '会員資格を確認してから Plus の対象教材を表示します。確認できない場合は、時間をおいて再度お試しください。',
     previewTitle: 'Plus の提供予定内容',
-    previewBody: 'ここに表示する領域は、Plus で提供予定の内容です。会員向け教材は準備中です。公開中の Read と職場の日本語は、架空のオリジナル教材サンプルです。',
+    previewBody: 'Plus の会員向け教材は準備中です。「読む」と「職場の日本語」で公開しているのは、架空の場面を扱ったオリジナルのサンプル教材です。',
     freeLabel: '無料',
     plusLabel: 'Plus',
     freeAction: '無料の学習を始める',
     memberAction: '学習記録を見る',
     states: {
-      publicTitle: 'Free で使える領域',
+      publicTitle: '無料で使える教材',
       publicBody: '公開コンテンツと無料の入口はそのまま利用できます。',
       checkingTitle: '会員状態を確認しています',
       checkingBody: 'サーバーの確認が終わるまで Plus コンテンツはロックされます。',
       signedOutTitle: 'ログインして会員状態を確認',
       signedOutBody: 'Plus のロックは、ログイン後にサーバーが確認した会員状態だけで解除されます。',
-      nonMemberTitle: '現在は Free 状態です',
-      nonMemberBody: 'このアカウントに有効な Plus 会員資格は確認できません。Early Access の支払いは、この画面ではまだ開始できません。',
+      nonMemberTitle: '現在は無料でご利用中です',
+      nonMemberBody: 'このアカウントに有効な Plus 会員資格は確認できません。',
       activeMemberTitle: 'Plus が有効です',
       activeMemberBody: 'このアカウントはサーバー上で有効な Plus 会員として確認されました。',
       unavailableTitle: '会員状態を確認できません',
@@ -831,7 +896,7 @@ const ja: AppStrings = {
     backHome: 'ホームに戻る',
   },
   footer: {
-    note: '© ビジネス日本語ハブ',
+    note: '© Business Japanese Hub',
   },
   legal: {
     title: '法律情報',
@@ -928,12 +993,14 @@ const en: AppStrings = {
     webSolutionLabel: 'Approach',
     webExplanationLabel: 'Explanation',
   },
+  catalogFilter: { count: (items: number) => `(${items})`, showAll: 'Show all' },
   reading: {
     eyebrow: 'BUSINESS READING', title: 'Read Japanese business material in context',
     lead: 'Start with Japanese source material, then examine its vocabulary, argument, and workplace context.',
     categoryLabel: 'Material type', allCategories: 'All',
     categories: { 'business-news': 'Business news', 'company-ir': 'Company and IR', 'industry-report': 'Industry reports', 'government-report': 'Government material', 'business-document': 'Business documents' },
-    emptyCategory: 'There are no published articles in this category yet.',
+    emptyCategory: 'There are no published articles in this category yet.', emptyCatalog: 'No articles are published yet.',
+    noteLabel: (note: number) => `note ${note}`,
     plusUnavailableTitle: 'Plus Reading', plusUnavailableBody: 'No Plus articles are currently published. Released content will be delivered only after the server confirms membership.',
     related: 'Continue learning', source: 'Source', sourceDate: 'Source date', publishedOn: 'Article publication date', japaneseMaterial: 'Japanese material',
     explanation: 'How to read it', vocabulary: 'Vocabulary', logic: 'Argument structure', businessContext: 'Business context',
@@ -950,7 +1017,7 @@ const en: AppStrings = {
   workplaceLearn: {
     title: 'Japanese at Work', lead: 'Learn what to communicate and how to express it through situations from working in Japan.',
     categories: { 'workplace-communication': 'Workplace communication', 'thinking-problem-solving': 'Thinking and problem solving', 'documents-data': 'Documents and data', 'meetings-projects': 'Meetings and projects', 'workplace-vocabulary': 'Japanese workplace vocabulary' },
-    categoryKicker: 'BROWSE BY CATEGORY', categoryTitle: 'Workplace topics', allCategories: 'All topics', filterLabel: 'Filter by category', emptyCategory: 'Materials for this topic are being prepared.',
+    categoryKicker: 'BROWSE BY CATEGORY', categoryTitle: 'Workplace topics', allCategories: 'All topics', filterLabel: 'Filter by category', emptyCategory: 'Materials for this topic are being prepared.', emptyCatalog: 'No materials are published yet.',
     lessonLabel: 'Workplace situation', vocabularyLabel: 'Workplace vocabulary', openItem: 'Read material', vocabularyIndexLink: 'Vocabulary list', vocabularyIndexTitle: 'Japanese workplace vocabulary', vocabularyIndexLead: 'Review meaning, workplace use, and points to watch for.',
     backToLearn: 'Back to Learn', backToVocabulary: 'Back to vocabulary', legacyLinkPrefix: 'Existing Learn course: ', situation: 'Situation', meaning: 'Meaning in context', objective: 'Learning objective', whatToDo: 'What to do', whatToSay: 'What to say', examples: 'Examples', caution: 'Register and relationship context', relatedVocabulary: 'Related vocabulary', takeaway: 'Carry this into the next situation',
     termLabel: 'Term', reading: 'Reading', meaningLabel: 'Meaning', nuance: 'Workplace nuance', usage: 'Usage context', register: 'Register', relationship: 'Relationship context', example: 'Example', related: 'Related materials', relatedUnavailable: 'This material is currently unavailable.', sampleNote: 'Hypothetical, original teaching example. Usage is not universal across companies or workplaces.',
@@ -974,10 +1041,12 @@ const en: AppStrings = {
     plus: 'Plus',
     plusName: 'Business Japanese Hub Plus',
     skipToContent: 'Skip to content',
-    openMenu: 'Open menu',
     closeMenu: 'Close menu',
-    mobileMenuTitle: 'Menu',
     about: 'About',
+    brandHome: 'Business Japanese Hub home',
+    more: 'More',
+    experienceSiteHint: 'Career Game opens on a separate site',
+    footer: 'Footer navigation',
   },
   language: {
     label: 'Website language',
@@ -988,6 +1057,9 @@ const en: AppStrings = {
     system: 'System',
     light: 'Light',
     dark: 'Dark',
+    readFailed: 'Your appearance preference could not be read. Using the system setting.',
+    invalidStored: 'Your saved appearance preference was not recognized. Using the system setting.',
+    writeFailed: 'Your appearance preference could not be saved. Your choice still applies in this tab.',
   },
   storefront: {
     catalog: 'All books',
@@ -1004,51 +1076,69 @@ const en: AppStrings = {
   home: {
     title: 'Business Japanese Hub',
     lead: 'A learning service for Japanese job hunting, business reading, and growth in the workplace.',
-    concept: {
-      badge: 'Japanese for work beyond the exam',
+    hero: {
+      badge: 'For JLPT N1 holders who work, or want to work, in Japan',
       headline: {
         opening: 'Move beyond ', examJapanese: 'Japanese for JLPT exams', afterExam: ' and', beforeWorkplace: ' into ',
         workplaceJapanese: ['the language of ', 'Japan’s business world'], ending: '.',
       },
-      support: 'Build on the Japanese you know for job hunting, business reading, and communication at work in Japan.',
-      startLearning: 'Start learning',
+      support: 'From recruitment Web tests and company documents to reporting and asking for advice at work: turn Japanese you can read into Japanese you can use.',
       trySpiSample: 'Try the free SPI sample',
       sampleSupport: 'No login required · Japanese explanations included',
-      aboutPlatform: 'About the platform',
-      visualLabel: 'JAPANESE AT WORK',
-      visualTitle: 'Read. Think. Communicate.',
-      visualBody: 'Learn Japanese through the contexts where work happens.',
-      journeyTitle: 'A learning path connected to work',
-      journeySteps: [
-        { title: 'Read business materials', detail: 'Explore company and industry information' },
-        { title: 'Build professional vocabulary', detail: 'Understand meaning and use in context' },
-        { title: 'Understand work in Japan', detail: 'Learn about workplace and social context' },
-        { title: 'Share ideas and discuss', detail: 'Take part in workplace conversations' },
-      ],
-      pillarsTitle: 'Four ways to build Japanese for working in Japan.',
-      pillars: [
-        { title: 'Business Reading', body: 'Read public Japanese materials and understand their business context.' },
-        { title: 'Professional Vocabulary', body: 'Learn the language of work and society in real contexts.' },
-        { title: 'Japan Literacy', body: 'Understand Japanese workplaces, industries, and business society.' },
-        { title: 'Business Discussion', body: 'Find clear ways to express ideas and take part in work conversations.' },
-      ],
-      valueTitle: 'Use Japanese as a skill for work, not only for exams.',
-      valueBody: 'From preparing for a job in Japan and reading business materials to adapting after you join a company, keep learning along the real work journey.',
+      aboutPlus: 'About Plus',
     },
-    featureLabel: 'How the books are structured',
-    featureTitle: 'Read workplace language in context.',
-    samplesLabel: 'Expression samples',
-    samplesTitle: 'Start with real sentences and conversations.',
-    selectionsLabel: 'Selected from the books',
-    selectionsTitle: 'Find a place to begin in the published books.',
+    specimen: {
+      label: 'Example',
+      explanation: 'Explanation',
+      source: 'Free sample lesson (fictional situation)',
+    },
+    journey: {
+      title: 'Something to learn next, from job hunting to life at work',
+      lead: 'Learn along one career path. A job offer is not the finish line.',
+      contentLabel: 'Ways to learn',
+      stages: ['Preparing', 'Selection', 'Joining', 'Settling in', 'Specializing'],
+      allStages: 'Every stage',
+      contents: {
+        practice: { title: 'Recruitment Web tests', summary: 'Practise SPI verbal and nonverbal units' },
+        read: { title: 'Business reading and books', summary: 'Read the argument and context in the original Japanese' },
+        learn: { title: 'Workplace Japanese and vocabulary', summary: 'Decide what to say, and how, when reporting or consulting' },
+        experience: { title: 'Career Game', summary: 'Make decisions in a workplace case and see the results' },
+        'my-learning': { title: 'Answers and saved items', summary: 'Check your mistakes and what to work on next' },
+      },
+    },
+    record: {
+      title: 'Know where to pick up when you come back',
+      lead: 'Your learning record uses only your real answers and saved items. When there are too few answers, it says so.',
+      panelLabel: 'Answer record',
+      sampleNotice: 'Sample screen (not a real record)',
+      panelBody: 'Check questions after an answer show which steps you completed correctly.',
+      steps: [
+        { name: 'Meaning', prompt: 'What the question asks for' },
+        { name: 'Setup', prompt: 'Express the conditions as an equation' },
+        { name: 'Working', prompt: 'Work out the answer' },
+      ],
+      panelNote: 'This shows observed results. It does not diagnose the cause of a mistake.',
+    },
+    comparePlus: 'Compare Free and Plus',
+    founders: {
+      lead: 'Business Japanese Hub began with one question: after N1, how does Japanese become a real working skill?',
+      aboutLink: 'About Business Japanese Hub',
+    },
   },
   plus: {
     eyebrow: 'MEMBERSHIP',
+    headline: {
+      opening: ['More than extra lessons. '],
+      marked: ['It remembers what you have done'],
+      ending: ['.'],
+    },
     lead: 'A membership that connects learning across Japanese job hunting, selection, and life after joining a company.',
+    startFree: 'Try the free SPI sample first',
     priceLabel: 'Early Access',
     priceAmount: 'NT$299',
     pricePeriod: '/ month',
     priceDisclosure: 'Early Access is monthly only. Annual billing is not currently available, and the price will not change automatically.',
+    priceStatus: { closed: 'In preparation · payment is not available yet', open: 'Subscriptions are open' },
     availabilityTitle: 'Early Access is being prepared',
     availabilityBody: 'Plus payment is not available from this page yet. We only describe learning features that can be delivered, and we keep Plus content locked when membership cannot be confirmed.',
     checkout: {
@@ -1064,6 +1154,16 @@ const en: AppStrings = {
       failed: 'We could not start the checkout. Please try again later.',
       returnedTitle: 'Checking your payment result',
       returnedBody: 'It may take a few minutes for the payment to be reflected. Your membership status updates automatically.',
+    },
+    launchNotice: {
+      title: 'Get an email when applications open',
+      body: 'We will email the address of your signed-in account once, when applications open. We will not use this request for anything else, and you can withdraw it at any time.',
+      signIn: 'Sign in to request the notice',
+      register: 'Notify me when applications open',
+      withdraw: 'Withdraw my request',
+      busy: 'Working…',
+      registered: 'You will be notified when applications open.',
+      failed: 'We could not change your request. Please try again later.',
     },
     cancel: {
       title: 'Cancel subscription',
@@ -1092,6 +1192,12 @@ const en: AppStrings = {
     plusBody: 'Beyond eligible learning content and practice, Plus is meant to connect your learning state over time. It is not only a plan for unlocking more articles.',
     learningSystemTitle: 'Built around the Learning System',
     learningSystemBody: 'Mistakes and review, saved expressions, progress, evidence-based weak-area signals, and the next useful step should form an explainable learning state. When there is not enough evidence, Plus should show that honestly.',
+    questions: [
+      { question: 'How far did I get recently?', title: 'Answers and saved items', body: 'Look back at your recorded practice answers and the articles and lessons you saved.' },
+      { question: 'What do I keep getting wrong?', title: 'Mistake review', body: 'Missed questions stay on your review list until you answer the same question correctly.' },
+      { question: 'What should I review now?', title: 'Records by unit', body: 'Units worth revisiting are shown with answer and mistake counts. With too few answers, no trend is shown.' },
+      { question: 'What should I do next?', title: 'Next step', body: 'Your record points to one practice unit to take on next.' },
+    ],
     surfacesTitle: 'Learning surfaces where Plus can add value',
     surfaces: [
       { title: 'Practice', body: 'Connect Web Test and practice history to a learning state you can review later.' },
@@ -1115,7 +1221,7 @@ const en: AppStrings = {
       signedOutTitle: 'Sign in to check membership',
       signedOutBody: 'After sign-in, Plus unlocks only when the server confirms an active membership.',
       nonMemberTitle: 'Currently on Free access',
-      nonMemberBody: 'No active Plus membership was found for this account. Early Access payment cannot be started from this page yet.',
+      nonMemberBody: 'No active Plus membership was found for this account.',
       activeMemberTitle: 'Plus is active',
       activeMemberBody: 'This account has an active Plus membership confirmed by the server.',
       unavailableTitle: 'Membership status is unavailable',
@@ -1368,12 +1474,14 @@ const zhTW: AppStrings = {
     webSolutionLabel: '解法',
     webExplanationLabel: '解說',
   },
+  catalogFilter: { count: (items: number) => `${items} 項`, showAll: '顯示全部' },
   reading: {
     eyebrow: 'BUSINESS READING', title: '在脈絡中閱讀日本商業資料',
     lead: '從日文原文出發，理解詞彙、論點安排與職場背景。',
     categoryLabel: '資料分類', allCategories: '全部',
     categories: { 'business-news': '商業新聞', 'company-ir': '企業與 IR', 'industry-report': '產業報告', 'government-report': '政府資料', 'business-document': '商務文件' },
-    emptyCategory: '這個分類目前沒有已公開的文章。',
+    emptyCategory: '這個分類目前沒有已公開的文章。', emptyCatalog: '目前沒有已公開的文章。',
+    noteLabel: (note: number) => `注${note}`,
     plusUnavailableTitle: 'Plus Reading 文章', plusUnavailableBody: '目前沒有已公開的 Plus 文章。內容發布後，會由伺服器確認會員狀態再提供。',
     related: '接續學習', source: '來源', sourceDate: '來源資料日期', publishedOn: '文章發布日期', japaneseMaterial: '日文原文',
     explanation: '讀解說明', vocabulary: '詞彙', logic: '論點脈絡', businessContext: '商務背景',
@@ -1390,7 +1498,7 @@ const zhTW: AppStrings = {
   workplaceLearn: {
     title: '日本職場實戰', lead: '從日本職場情境出發，學習該傳達什麼，以及如何表達。',
     categories: { 'workplace-communication': '職場溝通', 'thinking-problem-solving': '思考與問題解決', 'documents-data': '文件／資料製作', 'meetings-projects': '會議與專案管理', 'workplace-vocabulary': '日本職場語彙' },
-    categoryKicker: 'BROWSE BY CATEGORY', categoryTitle: '職場主題', allCategories: '全部主題', filterLabel: '依類別篩選', emptyCategory: '此主題的教材正在準備中。',
+    categoryKicker: 'BROWSE BY CATEGORY', categoryTitle: '職場主題', allCategories: '全部主題', filterLabel: '依類別篩選', emptyCategory: '此主題的教材正在準備中。', emptyCatalog: '目前沒有已公開的教材。',
     lessonLabel: '職場情境課', vocabularyLabel: '職場語彙', openItem: '閱讀內容', vocabularyIndexLink: '語彙列表', vocabularyIndexTitle: '日本職場語彙', vocabularyIndexLead: '除了詞義，也確認職場中的用法與注意事項。',
     backToLearn: '返回 Learn', backToVocabulary: '返回職場語彙', legacyLinkPrefix: '既有 Learn 課程：', situation: '情境', meaning: '情境中的含意', objective: '學習目標', whatToDo: '如何應對', whatToSay: '如何表達', examples: '例句', caution: '語氣與人際關係上的留意', relatedVocabulary: '相關語彙', takeaway: '帶入下一個職場情境',
     termLabel: '詞語', reading: '讀音', meaningLabel: '詞義', nuance: '職場語感', usage: '使用情境', register: '語域', relationship: '對人關係', example: '例句', related: '相關教材', relatedUnavailable: '此教材目前無法使用。', sampleNote: '架空的原創教學範例，不代表所有公司或職場都採用相同用法。',
@@ -1414,10 +1522,12 @@ const zhTW: AppStrings = {
     plus: 'Plus',
     plusName: 'Business Japanese Hub Plus',
     skipToContent: '跳到主要內容',
-    openMenu: '開啟選單',
     closeMenu: '關閉選單',
-    mobileMenuTitle: '選單',
     about: '關於',
+    brandHome: 'Business Japanese Hub 首頁',
+    more: '其他',
+    experienceSiteHint: 'Career Game 會在另一個網站開啟',
+    footer: '頁尾導覽',
   },
   language: {
     label: '顯示語言',
@@ -1428,6 +1538,9 @@ const zhTW: AppStrings = {
     system: '系統',
     light: '亮色',
     dark: '深色',
+    readFailed: '無法讀取外觀設定，目前使用系統設定。',
+    invalidStored: '儲存的外觀設定無法辨識，目前使用系統設定。',
+    writeFailed: '無法儲存外觀設定，此分頁仍會使用你選擇的外觀。',
   },
   storefront: {
     catalog: '所有書籍',
@@ -1444,51 +1557,69 @@ const zhTW: AppStrings = {
   home: {
     title: '商務日語中心',
     lead: '從日本求職、商務閱讀到職場成長，持續學習工作中真正需要的日語能力。',
-    concept: {
-      badge: '從日文檢定，走向日本職場',
+    hero: {
+      badge: '給已通過 JLPT N1、正在或希望在日本工作的你',
       headline: {
         opening: '從「', examJapanese: '日文檢定的日文', afterExam: '」，', beforeWorkplace: '成長為「',
         workplaceJapanese: ['日本商業社會', '的日文'], ending: '」。',
       },
-      support: '通過 JLPT，不代表已經能自在地在日本職場工作。從求職、商業閱讀到職場溝通，把熟悉的日文轉化為工作能力。',
-      startLearning: '開始學習商業日文',
+      support: '從求職 Web Test、企業資料閱讀，到入社後的報告與商量，把看得懂的日文變成工作上用得出來的日文。',
       trySpiSample: '試做 SPI 免費題',
       sampleSupport: '不需登入・附日文解說',
-      aboutPlatform: '了解這個平台',
-      visualLabel: 'JAPANESE AT WORK',
-      visualTitle: '閱讀・思考・溝通',
-      visualBody: '從真實工作情境出發，探索下一步能用上的日文。',
-      journeyTitle: '連結工作旅程的學習方向',
-      journeySteps: [
-        { title: '讀懂商業資料', detail: '閱讀企業與產業資訊' },
-        { title: '理解社會人語彙', detail: '掌握詞語的意思與用法' },
-        { title: '認識日本職場', detail: '理解工作與社會背景' },
-        { title: '表達想法並參與討論', detail: '連結實際職場對話' },
-      ],
-      pillarsTitle: '從四種能力，繼續學習在日本工作所需的日文。',
-      pillars: [
-        { title: 'Business Reading', body: '閱讀公開的日本語資料，掌握企業與商業脈絡。' },
-        { title: 'Professional Vocabulary', body: '在真實語境中理解工作與社會使用的語彙。' },
-        { title: 'Japan Literacy', body: '認識日本職場、產業與商業社會的背景。' },
-        { title: 'Business Discussion', body: '思考清楚傳達的方式，參與職場對話。' },
-      ],
-      valueTitle: '不只學會日文，而是讓日文成為你的工作能力。',
-      valueBody: '從準備日本求職、閱讀商業資料，到進入企業後適應職場，讓進階日文學習貼近真實的工作旅程。',
+      aboutPlus: '了解 Plus',
     },
-    featureLabel: '書本結構',
-    featureTitle: '在真實脈絡中閱讀職場日語',
-    samplesLabel: '表達範例',
-    samplesTitle: '從實際句子與對話開始學習',
-    selectionsLabel: '書籍選讀',
-    selectionsTitle: '從已公開的書籍中，找到開始閱讀的位置',
+    specimen: {
+      label: '例句',
+      explanation: '解說',
+      source: '可免費閱讀的範例教材（虛構情境）',
+    },
+    journey: {
+      title: '從求職到入社後，都有下一步可以學',
+      lead: '沿著同一條職涯路線學習。拿到內定不是終點。',
+      contentLabel: '學習方式',
+      stages: ['求職準備', '選考', '入社', '適應職場', '提升專業'],
+      allStages: '所有階段',
+      contents: {
+        practice: { title: '求職 Web Test 練習', summary: '依單元練習 SPI 語言與非語言題' },
+        read: { title: '商業資料閱讀與書籍', summary: '直接從日文原文掌握論點與脈絡' },
+        learn: { title: '職場日文與語彙', summary: '在報告與商量的情境中判斷該說什麼、怎麼說' },
+        experience: { title: 'Career Game', summary: '在職場個案中做出判斷，並查看結果' },
+        'my-learning': { title: '作答與保存紀錄', summary: '確認答錯的題目與下一步' },
+      },
+    },
+    record: {
+      title: '回來的時候，知道從哪裡繼續',
+      lead: '學習紀錄只依據實際的作答與保存。作答數不足時，也會如實顯示。',
+      panelLabel: '作答紀錄',
+      sampleNotice: '範例畫面（並非實際紀錄）',
+      panelBody: '作答後的確認題，可以看出正確完成到哪一個步驟。',
+      steps: [
+        { name: '題意', prompt: '題目要求什麼' },
+        { name: '整理', prompt: '把條件寫成算式' },
+        { name: '計算', prompt: '求出答案' },
+      ],
+      panelNote: '這裡顯示觀察到的結果，不判定答錯的原因。',
+    },
+    comparePlus: '查看免費與 Plus 的差異',
+    founders: {
+      lead: 'Business Japanese Hub 從一個問題開始：「N1 之後，我要怎麼讓日文真正變成工作能力？」',
+      aboutLink: '關於 Business Japanese Hub',
+    },
   },
   plus: {
     eyebrow: 'MEMBERSHIP',
+    headline: {
+      opening: ['不只是教材變多。'],
+      marked: ['它記得你', '做過什麼'],
+      ending: ['。'],
+    },
     lead: '從日本求職、選考到入社後，把學習狀態串起來的 Business Japanese Hub 會員方案。',
+    startFree: '先試做免費 SPI 題',
     priceLabel: 'Early Access',
     priceAmount: 'NT$299',
     pricePeriod: '/ 月',
     priceDisclosure: 'Early Access 目前僅提供月繳，年繳尚未開放購買。價格與提供內容不會自動變更。',
+    priceStatus: { closed: '準備中・目前無法付款', open: '目前開放訂閱' },
     availabilityTitle: 'Early Access 正在準備中',
     availabilityBody: '目前還不能在此頁開始 Plus 付款。這裡只會說明實際可提供的學習功能；無法確認會員狀態時，Plus 內容會維持鎖定。',
     checkout: {
@@ -1504,6 +1635,16 @@ const zhTW: AppStrings = {
       failed: '無法開始訂閱，請稍後再試。',
       returnedTitle: '正在確認付款結果',
       returnedBody: '付款反映可能需要幾分鐘。會員狀態會自動更新。',
+    },
+    launchNotice: {
+      title: '開放申請時以 email 通知你',
+      body: '開放申請時，我們會寄一次通知到你登入帳號的 email，不會用於其他用途，你也可以隨時取消。',
+      signIn: '登入並登記通知',
+      register: '開放申請時通知我',
+      withdraw: '取消登記',
+      busy: '處理中…',
+      registered: '已登記開放申請通知。',
+      failed: '無法變更登記，請稍後再試。',
     },
     cancel: {
       title: '解約',
@@ -1532,6 +1673,12 @@ const zhTW: AppStrings = {
     plusBody: '除了符合資格的學習內容與練習，Plus 的核心是持續串起你的學習狀態，而不是只解鎖更多文章。',
     learningSystemTitle: '以 Learning System 為核心',
     learningSystemBody: '錯題與複習、已儲存表達、進度、有證據支持的弱點訊號，以及下一步，應該形成可解釋的學習狀態。資料不足時，Plus 也會誠實顯示不足，而不是製造假進度。',
+    questions: [
+      { question: '我最近做到哪裡？', title: '作答與保存紀錄', body: '可以回顧已記錄的練習作答，以及保存的文章與職場教材。' },
+      { question: '我哪些地方一直錯？', title: '錯題複習', body: '答錯的題目會留在複習清單，答對同一題後才移除。' },
+      { question: '現在該複習什麼？', title: '各單元紀錄', body: '以作答數與錯誤數呈現值得回頭看的單元。作答數不足時不顯示趨勢。' },
+      { question: '下一步該做什麼？', title: '下一步', body: '依據紀錄，指出一個接下來要做的練習。' },
+    ],
     surfacesTitle: 'Plus 可以串起價值的學習 surface',
     surfaces: [
       { title: 'Practice', body: '把 Web Test 與練習紀錄連到之後可以回顧的學習狀態。' },
@@ -1555,7 +1702,7 @@ const zhTW: AppStrings = {
       signedOutTitle: '登入後確認會員狀態',
       signedOutBody: '登入後，只有伺服器確認的有效會員資格才能解除 Plus 鎖定。',
       nonMemberTitle: '目前是 Free 狀態',
-      nonMemberBody: '這個帳號目前沒有有效的 Plus 會員資格。Early Access 付款尚未在此頁開放。',
+      nonMemberBody: '這個帳號目前沒有有效的 Plus 會員資格。',
       activeMemberTitle: 'Plus 已啟用',
       activeMemberBody: '伺服器已確認這個帳號具有有效的 Plus 會員資格。',
       unavailableTitle: '目前無法確認會員狀態',
@@ -1820,11 +1967,12 @@ const zhCN: AppStrings = {
     webSolutionLabel: '解法',
     webExplanationLabel: '解说',
   },
+  catalogFilter: { count: (items: number) => `${items} 项`, showAll: '显示全部' },
   workplaceLearn: {
     ...zhTW.workplaceLearn,
     title: '日本职场实战', lead: '从日本职场情境出发，学习该传达什么，以及如何表达。',
     categories: { 'workplace-communication': '职场沟通', 'thinking-problem-solving': '思考与问题解决', 'documents-data': '文件／资料制作', 'meetings-projects': '会议与项目管理', 'workplace-vocabulary': '日本职场词汇' },
-    categoryTitle: '职场主题', allCategories: '全部主题', filterLabel: '按类别筛选', emptyCategory: '此主题的教材正在准备中。',
+    categoryTitle: '职场主题', allCategories: '全部主题', filterLabel: '按类别筛选', emptyCategory: '此主题的教材正在准备中。', emptyCatalog: '目前没有已发布的教材。',
     lessonLabel: '职场情境课', vocabularyLabel: '职场词汇', openItem: '阅读内容', vocabularyIndexLink: '词汇列表', vocabularyIndexTitle: '日本职场词汇', vocabularyIndexLead: '除了词义，也确认职场中的用法与注意事项。',
     backToLearn: '返回 Learn', backToVocabulary: '返回职场词汇', legacyLinkPrefix: '现有 Learn 课程：', situation: '情境', meaning: '情境中的含义', objective: '学习目标', whatToDo: '如何应对', whatToSay: '如何表达', examples: '例句', caution: '语气与人际关系方面的注意事项', relatedVocabulary: '相关词汇', takeaway: '带入下一个职场情境',
     termLabel: '词语', reading: '读音', meaningLabel: '词义', nuance: '职场语感', usage: '使用情境', register: '语域', relationship: '人际关系', example: '例句', related: '相关教材', relatedUnavailable: '此教材目前无法使用。', sampleNote: '架空的原创教学示例，不代表所有公司或职场都采用相同用法。',
@@ -1841,7 +1989,7 @@ const zhCN: AppStrings = {
     title: '在语境中阅读日本商业资料', lead: '从日文原文出发，理解词汇、论点安排与职场背景。',
     categoryLabel: '资料分类', allCategories: '全部',
     categories: { 'business-news': '商业新闻', 'company-ir': '企业与 IR', 'industry-report': '行业报告', 'government-report': '政府资料', 'business-document': '商务文件' },
-    emptyCategory: '这个分类目前没有已发布的文章。',
+    emptyCategory: '这个分类目前没有已发布的文章。', emptyCatalog: '目前没有已发布的文章。',
     plusUnavailableTitle: 'Plus Reading 文章', plusUnavailableBody: '目前没有已发布的 Plus 文章。内容发布后，服务器确认会员状态后才会提供。',
     related: '继续学习', source: '来源', sourceDate: '来源资料日期', publishedOn: '文章发布日期', japaneseMaterial: '日文原文',
     explanation: '阅读说明', vocabulary: '词汇', logic: '论点脉络', businessContext: '商务背景',
@@ -1857,13 +2005,19 @@ const zhCN: AppStrings = {
   nav: {
     main: '主导航', home: '首页', library: '我的书库', plus: 'Plus',
     plusName: 'Business Japanese Hub Plus', skipToContent: '跳到主要内容',
-    openMenu: '打开菜单', closeMenu: '关闭菜单', mobileMenuTitle: '菜单', about: '关于',
+    closeMenu: '关闭菜单', about: '关于', brandHome: 'Business Japanese Hub 首页', more: '其他',
+    experienceSiteHint: 'Career Game 会在另一个网站打开', footer: '页脚导航',
   },
   language: {
     label: '显示语言',
     options: { ja: '日本語', 'zh-TW': '繁體中文', 'zh-CN': '简体中文', en: 'English' },
   },
-  appearance: { label: '外观', system: '跟随系统', light: '浅色', dark: '深色' },
+  appearance: {
+    label: '外观', system: '跟随系统', light: '浅色', dark: '深色',
+    readFailed: '无法读取外观设置，目前使用系统设置。',
+    invalidStored: '已保存的外观设置无法识别，目前使用系统设置。',
+    writeFailed: '无法保存外观设置，此标签页仍会使用你选择的外观。',
+  },
   storefront: {
     ...zhTW.storefront,
     catalog: '全部书籍', viewDetails: '查看详情', featured: '精选内容', free: '免费', owned: '已拥有',
@@ -1873,40 +2027,54 @@ const zhCN: AppStrings = {
   home: {
     title: '商务日语中心',
     lead: '从日本求职、商务阅读到职场成长，持续学习工作中真正需要的日语能力。',
-    concept: {
-      badge: '从日语考试，走向日本职场',
+    hero: {
+      badge: '给已通过 JLPT N1、正在或希望在日本工作的你',
       headline: {
         opening: '从「', examJapanese: '日语考试中的日语', afterExam: '」，', beforeWorkplace: '成长为「',
         workplaceJapanese: ['日本商业社会', '中的日语'], ending: '」。',
       },
-      support: '通过 JLPT，不代表已经能自在地在日本职场工作。从求职、商业阅读到职场沟通，把熟悉的日语转化为工作能力。',
-      startLearning: '开始学习商务日语',
+      support: '从求职 Web Test、企业资料阅读，到入职后的汇报与商量，把看得懂的日语变成工作中用得出来的日语。',
       trySpiSample: '试做 SPI 免费题',
       sampleSupport: '不需登录・附日文解说',
-      aboutPlatform: '了解这个平台',
-      visualLabel: 'JAPANESE AT WORK',
-      visualTitle: '阅读・思考・沟通',
-      visualBody: '从真实工作情境出发，探索下一步能用上的日语。',
-      journeyTitle: '连接工作旅程的学习方向',
-      journeySteps: [
-        { title: '读懂商业资料', detail: '阅读企业与行业信息' },
-        { title: '理解职场词汇', detail: '掌握词语的含义与用法' },
-        { title: '认识日本职场', detail: '理解工作与社会背景' },
-        { title: '表达想法并参与讨论', detail: '连接实际职场对话' },
-      ],
-      pillarsTitle: '从四种能力，继续学习在日本工作所需的日语。',
-      pillars: [
-        { title: 'Business Reading', body: '阅读公开的日语资料，理解企业与商业语境。' },
-        { title: 'Professional Vocabulary', body: '在真实语境中理解工作与社会使用的词汇。' },
-        { title: 'Japan Literacy', body: '认识日本职场、产业与商业社会背景。' },
-        { title: 'Business Discussion', body: '思考清晰表达的方式，参与职场对话。' },
-      ],
-      valueTitle: '不只学会日语，也让日语成为你的工作能力。',
-      valueBody: '从准备日本求职、阅读商业资料，到进入企业后适应职场，让进阶日语学习贴近真实的工作旅程。',
+      aboutPlus: '了解 Plus',
     },
-    featureLabel: '内容结构', featureTitle: '在真实语境中阅读职场日语',
-    samplesLabel: '表达示例', samplesTitle: '从真实句子与对话开始学习',
-    selectionsLabel: '精选书籍', selectionsTitle: '从已发布的书籍中找到阅读起点',
+    specimen: {
+      label: '例句',
+      explanation: '解说',
+      source: '可免费阅读的示例教材（虚构情境）',
+    },
+    journey: {
+      title: '从求职到入职后，都有下一步可以学',
+      lead: '沿着同一条职业路线学习。拿到内定不是终点。',
+      contentLabel: '学习方式',
+      stages: ['求职准备', '选考', '入职', '适应职场', '提升专业'],
+      allStages: '所有阶段',
+      contents: {
+        practice: { title: '求职 Web Test 练习', summary: '按单元练习 SPI 语言与非语言题' },
+        read: { title: '商业资料阅读与书籍', summary: '直接从日文原文掌握论点与语境' },
+        learn: { title: '职场日语与词汇', summary: '在汇报与商量的情境中判断该说什么、怎么说' },
+        experience: { title: 'Career Game', summary: '在职场案例中做出判断，并查看结果' },
+        'my-learning': { title: '作答与保存记录', summary: '确认答错的题目与下一步' },
+      },
+    },
+    record: {
+      title: '回来的时候，知道从哪里继续',
+      lead: '学习记录只依据实际的作答与保存。作答数不足时，也会如实显示。',
+      panelLabel: '作答记录',
+      sampleNotice: '示例画面（并非实际记录）',
+      panelBody: '作答后的确认题，可以看出正确完成到哪一个步骤。',
+      steps: [
+        { name: '题意', prompt: '题目要求什么' },
+        { name: '整理', prompt: '把条件写成算式' },
+        { name: '计算', prompt: '求出答案' },
+      ],
+      panelNote: '这里显示观察到的结果，不判定答错的原因。',
+    },
+    comparePlus: '查看免费与 Plus 的差异',
+    founders: {
+      lead: 'Business Japanese Hub 从一个问题开始：「N1 之后，我要怎么让日语真正变成工作能力？」',
+      aboutLink: '关于 Business Japanese Hub',
+    },
   },
   footer: { note: '© 商务日语中心' },
   learningModes: {

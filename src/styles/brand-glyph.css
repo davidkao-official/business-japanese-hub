@@ -1,0 +1,22 @@
+/* Family glyph, shared by the main site and Career Game (docs/design-system.md §4.7). */
+.brand__glyph {
+  flex: 0 0 auto;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 9px;
+  background: var(--brand-prism);
+  forced-color-adjust: none;
+}
+
+.brand__glyph svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.brand__marker {
+  fill: var(--brand-marker);
+}
+
+.brand__bracket {
+  fill: var(--brand-bracket);
+}

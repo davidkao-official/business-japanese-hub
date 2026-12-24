@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { renderWithAppProviders } from '../test/appProviders'
 import { SELLER_DISCLOSURE } from '../legal-content'
 import { Footer } from './Footer'
@@ -31,8 +31,23 @@ describe('footer', () => {
     expect(document.querySelector('.site-footer__seller')).toHaveTextContent(/^販売者：登録名確認中$/)
 
     // existing footer note is preserved
-    expect(screen.getByText('© ビジネス日本語ハブ')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'ビジネス日本語ハブ' })).toHaveAttribute('href', '/')
+    expect(screen.getByText('© Business Japanese Hub')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Business Japanese Hub ホーム' })).toHaveAttribute('href', '/')
+  })
+
+  it('reaches every mode, Plus and About without claiming a current mode', () => {
+    renderWithAppProviders(<Footer />, { initialEntries: ['/'] })
+    const links = within(screen.getByRole('navigation', { name: 'フッターナビゲーション' })).getAllByRole('link')
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['学ぶ', '/learn'],
+      ['読む', '/read'],
+      ['練習', '/practice'],
+      ['学習記録', '/my-learning'],
+      ['体験', '/experience'],
+      ['Plus', '/plus'],
+      ['Business Japanese Hub について', '/about'],
+    ])
+    expect(document.querySelector('[aria-current]')).toBeNull()
   })
 
   it('leaves appearance in the global header navigation (#208)', () => {
