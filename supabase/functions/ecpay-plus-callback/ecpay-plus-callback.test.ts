@@ -222,8 +222,8 @@ describe('ecpay-plus-callback', () => {
     );
     expect(log.error).toHaveBeenCalled();
     if (status === 'pending') {
-      expect(mock.rpcCalls('set_plus_ecpay_order_status')[0].args[0]).toMatchObject({ p_status: 'ended' });
-    } else expect(mock.rpcCalls('set_plus_ecpay_order_status')).toHaveLength(0);
+      expect(mock.rpcCalls('end_plus_ecpay_order_if_status')[0].args[0]).toMatchObject({ p_expected_status: 'pending' });
+    } else expect(mock.rpcCalls('end_plus_ecpay_order_if_status')).toHaveLength(0);
     expect(mock.rpcCalls('set_plus_ecpay_receipt_result')[0].args[0]).toEqual({
       p_source_event_id: sourceEventId,
       p_result: 'not_mapped',
@@ -232,7 +232,7 @@ describe('ecpay-plus-callback', () => {
     expect(mock.calls.filter((call) => call.table === 'rpc').map((call) => call.method)).toEqual([
       'record_plus_ecpay_authorization',
       'set_plus_ecpay_receipt_result',
-      ...(status === 'pending' ? ['set_plus_ecpay_order_status'] : []),
+      ...(status === 'pending' ? ['end_plus_ecpay_order_if_status'] : []),
     ]);
   });
 
@@ -241,7 +241,7 @@ describe('ecpay-plus-callback', () => {
     mock.setRoute('plus_membership_ecpay_order', { data: { ...order, status: 'pending' } });
     post.mockResolvedValue({ status: 200, body: 'RtnCode=0&RtnMsg=Failed' });
     expect(await handle(await signedForm())).toMatchObject({ status: 500, body: '0|retry' });
-    expect(mock.rpcCalls('set_plus_ecpay_order_status')).toHaveLength(0);
+    expect(mock.rpcCalls('end_plus_ecpay_order_if_status')).toHaveLength(0);
   });
 
   it('requests a retry on writer error and leaves the receipt result unset', async () => {
