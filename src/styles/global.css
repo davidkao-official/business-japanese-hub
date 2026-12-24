@@ -34,7 +34,7 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-base);
   font-weight: var(--font-weight-regular);
-  line-height: var(--leading-body);
+  line-height: var(--leading-ja);
   letter-spacing: var(--tracking-normal);
   font-feature-settings: var(--font-feature-defaults);
   color: var(--color-text);
@@ -44,13 +44,8 @@ body {
   text-rendering: optimizelegibility;
 }
 
-/* Japanese typography baseline — ensure comfortable reading rhythm for
- * mixed Japanese text regardless of the authoring locale. */
-:lang(ja) {
-  line-height: var(--leading-body);
-  letter-spacing: var(--tracking-normal);
-}
-
+/* One heading ladder for every page (§4.3): 28 / 20 / 18px Gothic. The larger
+ * `--size-display` role belongs to the home and Plus heroes only. */
 h1,
 h2,
 h3,
@@ -58,19 +53,33 @@ h4,
 h5,
 h6 {
   color: var(--color-text);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
-  font-weight: var(--font-weight-bold);
+  font-family: var(--font-sans);
+  font-size: var(--size-title-3);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-normal);
   text-wrap: balance;
   line-break: strict;
   word-break: normal;
   word-break: auto-phrase;
+  /* A phrase wider than the line may still break (320px reflow, §10). */
+  overflow-wrap: anywhere;
 }
 
+h1 {
+  font-size: var(--size-title-1);
+}
+
+h2 {
+  font-size: var(--size-title-2);
+}
+
+/* An inline block keeps its phrase on one line while the line can hold it, and
+ * breaks inside only when enlarged text makes the phrase wider than the line. */
 .phrase {
   display: inline-block;
+  max-width: 100%;
   line-height: inherit;
-  white-space: nowrap;
 }
 
 p {
@@ -145,12 +154,13 @@ ol {
   }
 }
 
-/* Keep anchor and programmatic scroll targets clear of the sticky site header
+/* Keep anchor and programmatic scroll targets clear of the site header and tab bar
  * (WCAG 2.4.11 Focus Not Obscured). Scoped to the main site shell: the Reader
  * renders outside `Layout` and already owns its `--reader-topbar-h` scroll
  * margins. */
 html:has(.app-shell) {
   scroll-padding-top: calc(var(--site-header-h) + var(--space-4));
+  scroll-padding-bottom: calc(var(--shell-bottom-bar) + var(--space-4));
 }
 
 /* ---------------------------------------------------------------
@@ -192,85 +202,45 @@ html:has(.app-shell) {
 }
 
 /* ---------------------------------------------------------------
- * Header
- * --------------------------------------------------------------- */
-.site-header {
-  border-bottom: var(--stroke-thin) solid var(--color-border);
-  background: var(--color-bg-elevated);
-}
-
-.site-header__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-4);
-  max-width: var(--container-max-width);
-  margin-inline: auto;
-  padding-block: var(--space-3);
-  padding-inline: var(--container-padding);
-}
-
-.site-header__brand {
-  text-decoration: none;
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-tight);
-}
-
-/* ---------------------------------------------------------------
- * Navigation
- * --------------------------------------------------------------- */
-.site-nav__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.site-nav__link {
-  display: inline-block;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
-  text-decoration: none;
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  transition:
-    color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out);
-}
-
-.site-nav__link:hover {
-  color: var(--color-text);
-  background: var(--color-surface-muted);
-}
-
-.site-nav__link[aria-current='page'] {
-  color: var(--color-text);
-  background: var(--color-accent-soft);
-}
-
-/* ---------------------------------------------------------------
- * Header tools — navigation and account / locale controls
- * --------------------------------------------------------------- */
-.site-header__tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-}
-
-/* ---------------------------------------------------------------
  * Appearance control — System / Light / Dark segmented radio group
  * --------------------------------------------------------------- */
+.appearance-preference {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+  max-inline-size: 20rem;
+  gap: var(--space-2);
+}
+
+.appearance-preference__notice {
+  margin: 0;
+  color: var(--state-warning-fg);
+  background: var(--state-warning-bg);
+  padding: var(--space-2);
+  border: var(--stroke-thin) solid currentColor;
+  border-radius: var(--radius-control);
+  font-size: var(--size-caption);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .appearance-control {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.125rem;
-  padding: 0.125rem;
-  border: var(--stroke-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-muted);
+  padding-inline: 0.1875rem;
+}
+
+/* The frame is 36px tall; the options keep their full 44px targets. */
+.appearance-control::before {
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc((var(--tap-min) - var(--control-h-sm)) / 2);
+  border: var(--stroke-thin) solid var(--role-border-control);
+  border-radius: var(--radius-control);
+  content: '';
 }
 
 .appearance-control__option {
@@ -291,7 +261,7 @@ html:has(.app-shell) {
 .appearance-control__label {
   display: inline-block;
   padding: 0.3em 0.8em;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-chip);
   font-size: var(--text-sm);
   font-weight: var(--font-weight-medium);
   line-height: 1.5;
@@ -309,32 +279,14 @@ html:has(.app-shell) {
 }
 
 .appearance-control__option--active .appearance-control__label {
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: var(--shadow-sm);
+  background: var(--role-accent-background);
+  color: var(--role-accent-foreground);
+  font-weight: var(--weight-bold);
 }
 
 .appearance-control__input:focus-visible + .appearance-control__label {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
-}
-
-/* ---------------------------------------------------------------
- * Footer
- * --------------------------------------------------------------- */
-.site-footer {
-  margin-top: var(--space-8);
-  border-top: var(--stroke-thin) solid var(--color-border);
-  background: var(--color-surface-muted);
-}
-
-.site-footer__inner {
-  max-width: var(--container-max-width);
-  margin-inline: auto;
-  padding-block: var(--space-5);
-  padding-inline: var(--container-padding);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
 /* ---------------------------------------------------------------
@@ -346,7 +298,7 @@ html:has(.app-shell) {
 }
 
 .page__title {
-  font-size: var(--text-2xl);
+  font-size: var(--size-title-1);
 }
 
 .page__lead {
@@ -361,16 +313,4 @@ html:has(.app-shell) {
 
 .page__action {
   justify-self: start;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  text-decoration: none;
-  font-weight: var(--font-weight-medium);
-  transition: background-color var(--duration-fast) var(--ease-out);
-}
-
-.page__action:hover {
-  background: var(--color-accent-hover);
-  text-decoration: none;
 }

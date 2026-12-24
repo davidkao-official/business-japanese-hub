@@ -237,6 +237,39 @@ describe('settings V1', () => {
     const shell = container.querySelector('.reader-shell') as HTMLElement
     expect(shell.style.getPropertyValue('--reader-font-scale')).toBe('1.15')
   })
+
+  it.each([
+    ['light', true],
+    ['dark', false],
+  ] as const)('opens on the %s app theme when the system scheme differs, then keeps its own choice', (appTheme, systemDark) => {
+    const root = document.documentElement
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(prefers-color-scheme: dark)' && systemDark,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    const previousTheme = root.getAttribute('data-theme')
+    root.setAttribute('data-theme', appTheme)
+    try {
+      renderChapter(sampleBook.chapters[0])
+      expect(root).toHaveAttribute('data-reader-theme', appTheme)
+
+      fireEvent.click(screen.getByRole('button', { name: '表示設定' }))
+      fireEvent.click(screen.getByRole('button', { name: 'セピア' }))
+      expect(root).toHaveAttribute('data-reader-theme', 'sepia')
+      expect(root).toHaveAttribute('data-theme', appTheme)
+
+      // Later app appearance changes leave the Reader's own choice alone.
+      root.setAttribute('data-theme', appTheme === 'light' ? 'dark' : 'light')
+      fireEvent.click(screen.getByRole('button', { name: '大' }))
+      expect(root).toHaveAttribute('data-reader-theme', 'sepia')
+    } finally {
+      if (previousTheme === null) root.removeAttribute('data-theme')
+      else root.setAttribute('data-theme', previousTheme)
+      vi.unstubAllGlobals()
+    }
+  })
 })
 
 describe('table of contents', () => {

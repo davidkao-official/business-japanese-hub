@@ -3,6 +3,7 @@ import {
   CROSS_PRODUCT_MOVEMENT_DEBOUNCE_MS,
   createBrowserValidationAnalytics,
   createCrossProductMovementDeduper,
+  LIBRARY_FUNNEL_STEPS,
   noopValidationAnalytics,
   type ValidationAnalyticsEvent,
   type ValidationAnalyticsFetcher,
@@ -102,6 +103,23 @@ describe('browser validation analytics', () => {
       scenarioId: 'rookie-survival',
       direction: 'career_game_to_library',
     })
+  })
+
+  it('sends a funnel step with nothing but its name', () => {
+    const fetcher = createFetcher()
+    const analytics = createBrowserValidationAnalytics({
+      functionsBaseUrl: 'https://project.supabase.co/functions/v1',
+      fetcher,
+      createEventId: () => EVENT_ID,
+    })
+
+    for (const step of LIBRARY_FUNNEL_STEPS) analytics.track({ event: 'library_funnel_step', step })
+    analytics.track({ event: 'library_funnel_step', step: 'unknown' } as unknown as ValidationAnalyticsEvent)
+    analytics.track({ event: 'library_funnel_step', step: 'plus_viewed', url: '/plus' } as ValidationAnalyticsEvent)
+
+    expect(fetcher.mock.calls.map(([, init]) => JSON.parse(init.body as string))).toEqual(
+      LIBRARY_FUNNEL_STEPS.map((step) => ({ eventId: EVENT_ID, event: 'library_funnel_step', step })),
+    )
   })
 
   it('does not make Library depend on a Game content id for product-home movement', () => {

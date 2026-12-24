@@ -82,10 +82,11 @@ export function AuthPanel({ onAuthenticated, onCancel, showPurchaseIntro = false
           void submit(event.currentTarget)
         }}
       >
-        <label className="auth-panel__field" htmlFor={emailId}>
+        <label className="field" htmlFor={emailId}>
           <span>{strings.auth.email}</span>
           <input
             ref={emailRef}
+            className="field__control"
             id={emailId}
             name="email"
             type="email"
@@ -97,9 +98,10 @@ export function AuthPanel({ onAuthenticated, onCancel, showPurchaseIntro = false
             required
           />
         </label>
-        <label className="auth-panel__field" htmlFor={passwordId}>
+        <label className="field" htmlFor={passwordId}>
           <span>{strings.auth.password}</span>
           <input
+            className="field__control"
             id={passwordId}
             name="password"
             type="password"
@@ -110,12 +112,12 @@ export function AuthPanel({ onAuthenticated, onCancel, showPurchaseIntro = false
           />
         </label>
         {status === 'failed' && (
-          <span className="auth-panel__message auth-panel__message--error" role="alert">
+          <span className="notice notice--error" role="alert">
             {strings.auth[errorCode]}
           </span>
         )}
         {status === 'confirmation-sent' && (
-          <span className="auth-panel__message" role="status">{strings.auth.confirmationSent}</span>
+          <span className="notice notice--success" role="status">{strings.auth.confirmationSent}</span>
         )}
         <div className="auth-panel__actions">
           <button

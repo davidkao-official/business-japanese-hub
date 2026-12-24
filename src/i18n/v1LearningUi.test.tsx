@@ -20,7 +20,7 @@ describe('Japanese learning interface', () => {
     ['/practice/web-test', jaLearningUi.webTitle],
     ['/practice/web-test/spi/verbal', jaLearningUi.webVerbal],
     ['/my-learning', jaLearningUi.myTitle],
-    ['/plus', 'Business Japanese Hub Plus'],
+    ['/plus', '教材が増えるだけではない。あなたが何をしてきたかを覚えている。'],
     ['/learn', '日本の職場で実践する'],
     ['/read', '日本のビジネス資料を、文脈とともに読む'],
     ['/about', 'Business Japanese Hubについて'],

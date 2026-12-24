@@ -156,12 +156,60 @@ describe('application shell', () => {
     // A fresh page load must not steal focus.
     expect(document.activeElement).not.toBe(main)
 
-    fireEvent.click(screen.getByRole('link', { name: '学ぶ' }))
+    fireEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: '学ぶ' }))
 
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: '学ぶ' })).toBeInTheDocument(),
     )
     expect(document.activeElement).toBe(main)
+  })
+
+  /** Labels of the current modes in the header navigation. */
+  function currentModes() {
+    return Array.from(document.querySelectorAll('.site-nav [aria-current="page"]'))
+      .map((link) => link.textContent)
+  }
+
+  it.each([
+    ['/learn', '学ぶ'],
+    ['/learn/vocabulary', '学ぶ'],
+    ['/learn/workplace/unknown-lesson', '学ぶ'],
+    ['/read', '読む'],
+    ['/read/sample-internal-proposal', '読む'],
+    ['/books/unknown-book', '読む'],
+    ['/practice', '練習'],
+    ['/practice/web-test', '練習'],
+    ['/practice/web-test/about-spi', '練習'],
+    ['/practice/web-test/spi/non-verbal/ratio', '練習'],
+    ['/my-learning', '学習記録'],
+    ['/experience', '体験'],
+  ])('marks exactly one owning mode as current when %s is opened directly', (path, label) => {
+    window.history.replaceState(null, '', path)
+    render(<App />)
+
+    expect(currentModes()).toEqual([label])
+  })
+
+  it('follows the current mode through Back and Forward and across nested routes', async () => {
+    window.history.replaceState(null, '', '/read')
+    render(<App />)
+    expect(currentModes()).toEqual(['読む'])
+    fireEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: '練習' }))
+    expect(currentModes()).toEqual(['練習'])
+    fireEvent.click(screen.getByRole('link', { name: 'Web テストを練習する' }))
+    expect(window.location.pathname).toBe('/practice/web-test')
+    expect(currentModes()).toEqual(['練習'])
+    window.history.go(-2)
+    await waitFor(() => expect(currentModes()).toEqual(['読む']))
+    await waitFor(() => expect(screen.getByRole('main')).toHaveFocus())
+    window.history.go(2)
+    await waitFor(() => expect(currentModes()).toEqual(['練習']))
+    expect(window.location.pathname).toBe('/practice/web-test')
+  })
+
+  it.each(['/plus', '/about', '/legal', '/learning', '/reader'])('leaves every mode unmarked on %s', (path) => {
+    renderShellRoutes([path])
+    expect(document.querySelectorAll('.site-nav [aria-current], .site-tabbar [aria-current]')).toHaveLength(0)
   })
 
   it('keeps the historical Library route out of primary navigation', () => {
@@ -186,7 +234,7 @@ describe('application shell', () => {
     const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     renderShellRoutes(['/'])
 
-    fireEvent.click(screen.getByRole('link', { name: '学ぶ' }))
+    fireEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: '学ぶ' }))
     await waitFor(() => expect(scrollToSpy).toHaveBeenCalledWith(0, 0))
   })
 

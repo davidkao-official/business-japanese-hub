@@ -37,13 +37,17 @@ afterAll(() => {
   if (outputDirectory) rmSync(outputDirectory, { recursive: true, force: true })
 })
 
-function selectorDeclarations(css: string, selector: string): string[] {
+function selectorDeclarations(css: string, selector: string | RegExp): string[] {
   const declarations: string[] = []
   const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '')
 
   for (const match of withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const selectors = match[1].split(',').map((item) => item.trim())
-    if (selectors.includes(selector)) declarations.push(match[2])
+    const matches =
+      typeof selector === 'string'
+        ? selectors.includes(selector)
+        : selectors.some((item) => selector.test(item))
+    if (matches) declarations.push(match[2])
   }
 
   return declarations
@@ -91,21 +95,57 @@ function contrastRatio(foreground: string, background: string): number {
   return (luminances[0] + 0.05) / (luminances[1] + 0.05)
 }
 
-describe('Career Game appearance admission', () => {
-  it('pins the built Career Game root to its pre-S11 light surface before first paint', () => {
-    expect(builtHtml).toMatch(/<html\s+lang="ja"\s+data-theme="light">/)
+const darkSelector = /^:root:not\(\[data-theme=['"]?light['"]?\]\)$/
 
-    // These shared branches remain available to Library; the explicit root
-    // choice above opts only this standalone artifact out of automatic dark.
-    expect(builtCss).toMatch(/:root\[data-theme=['"]dark['"]\]\s*\{/)
-    expect(builtCss).toMatch(/@media\s*\(prefers-color-scheme:\s*dark\)/)
-    expect(builtCss).toMatch(/:root:not\(\[data-theme=['"]light['"]\]\)/)
+function schemeLayers(scheme: 'light' | 'dark'): string[] {
+  const root = selectorDeclarations(builtCss, ':root')
+  const shell = selectorDeclarations(builtCss, '.career-game-shell')
+  return scheme === 'dark'
+    ? [...root, ...selectorDeclarations(builtCss, darkSelector), ...shell]
+    : [...root, ...shell]
+}
+
+describe('Career Game appearance', () => {
+  it('leaves the built root unpinned so the system scheme applies before paint and on live changes', () => {
+    expect(builtHtml).toMatch(/<html\s+lang="ja">/)
+    expect(builtCss).toMatch(
+      /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root:not\(\[data-theme=['"]?light['"]?\]\)/,
+    )
+
+    const dark = selectorDeclarations(builtCss, darkSelector)
+    expect(declarationValue(dark, 'color-scheme')).toBe('dark')
+    expect(resolveToken('--game-paper', ...schemeLayers('dark'))).not.toBe(
+      resolveToken('--game-paper', ...schemeLayers('light')),
+    )
   })
 
-  it('keeps built 13px stamp labels above AA on the light desk and inset surfaces', () => {
-    const rootDeclarations = selectorDeclarations(builtCss, ':root')
-    const gameShellDeclarations = selectorDeclarations(builtCss, '.career-game-shell')
-    const stampTextSelectors = [
+  it.each(['light', 'dark'] as const)('keeps built text roles above AA in the %s scheme', (scheme) => {
+    const layers = schemeLayers(scheme)
+    const color = (token: string) => resolveToken(token, ...layers)
+
+    for (const surface of [
+      '--color-bg',
+      '--role-surface-chrome-tint',
+      '--game-paper',
+      '--game-paper-muted',
+      '--role-accent-background',
+    ]) {
+      expect(contrastRatio(color('--game-stamp'), color(surface)), surface).toBeGreaterThanOrEqual(4.5)
+    }
+    for (const surface of ['--color-bg', '--game-paper', '--game-paper-muted']) {
+      expect(contrastRatio(color('--game-ink'), color(surface)), surface).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(color('--game-ink-muted'), color(surface)), surface).toBeGreaterThanOrEqual(4.5)
+    }
+    for (const background of ['--role-action-primary-background', '--role-action-primary-hover']) {
+      expect(
+        contrastRatio(color('--role-action-primary-foreground'), color(background)),
+        background,
+      ).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('keeps 13px stamp labels on the checked stamp color', () => {
+    for (const selector of [
       '.career-game-status',
       '.case-directory__meta',
       '.case-directory__open',
@@ -113,23 +153,31 @@ describe('Career Game appearance admission', () => {
       '.case-cover__stamp',
       '.file-index',
       '.decision-panel legend',
-      '.product-switch a:hover',
-    ]
-
-    for (const selector of stampTextSelectors) {
+    ]) {
       const declarations = selectorDeclarations(builtCss, selector).join(';')
       expect(declarations, `${selector} keeps the stamp color`).toContain('color: var(--game-stamp)')
     }
+    expect(resolveToken('--text-xs', ...schemeLayers('light'))).toBe('0.8125rem')
+  })
 
-    const statusDeclarations = selectorDeclarations(builtCss, '.career-game-status')
-    expect(statusDeclarations.join(';')).toContain('font-size: var(--text-xs)')
-    expect(resolveToken('--text-xs', ...rootDeclarations)).toBe('0.8125rem')
+  it('wraps the header by control instead of breaking guest, login or return labels', () => {
+    expect(
+      declarationValue(selectorDeclarations(builtCss, '.career-game-header'), 'flex-wrap'),
+    ).toBe('wrap')
+    for (const selector of [
+      '.product-switch a',
+      '.career-game-status',
+      '.career-game-account-control__toggle',
+      '.career-game-account__sign-out',
+    ]) {
+      expect(
+        declarationValue(selectorDeclarations(builtCss, selector), 'white-space'),
+        selector,
+      ).toBe('nowrap')
+    }
+  })
 
-    const resolvedStamp = resolveToken('--game-stamp', ...rootDeclarations, ...gameShellDeclarations)
-    const resolvedDesk = resolveToken('--color-bg-elevated', ...rootDeclarations)
-    const resolvedInset = resolveToken('--color-surface-muted', ...rootDeclarations)
-
-    expect(contrastRatio(resolvedStamp, resolvedDesk)).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio(resolvedStamp, resolvedInset)).toBeGreaterThanOrEqual(4.5)
+  it('does not style outcome categories differently', () => {
+    expect(builtCss).not.toMatch(/feedback-sheet--(?:strong|mixed|risky)/)
   })
 })

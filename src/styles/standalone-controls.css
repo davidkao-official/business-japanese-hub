@@ -5,6 +5,7 @@
  */
 .reader-topbar__back,
 .site-footer__brand,
+.site-footer__nav-list a,
 .site-footer__legal-list a,
 .workplace-learn__browse-links a,
 .workplace-learn__section-heading > a,
@@ -19,11 +20,29 @@
 .reading-related a,
 .reading-books__links a,
 .reading-source dd > a,
+.reader-gate__back,
+.reader-paid-boundary__back,
+.reader-notfound__link,
+.my-learning-reading-saves__item a,
+.my-learning-workplace-saves__item a,
+.web-test-hub__runner-handoff > a,
+.web-test-hub__runner-handoff > .cta-row > a,
+.spi-explainer__sources li > a,
+.home-link,
+.practice-activity-card summary,
 .appearance-control__option {
   display: inline-flex;
   align-items: center;
   min-inline-size: var(--control-min-h);
   min-block-size: var(--control-min-h);
+}
+
+/* A flex link drops the space before its arrow. */
+.workplace-learn__browse-links a,
+.workplace-learn__section-heading > a,
+.workplace-learn__read-link,
+.reading-card__action {
+  column-gap: 0.35em;
 }
 
 .reader-topbar__back {

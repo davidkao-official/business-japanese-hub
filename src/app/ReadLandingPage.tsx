@@ -1,23 +1,21 @@
 import { useStrings } from '../i18n/strings'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CategoryFilter } from '../components/CategoryFilter'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
-import { READING_CATEGORIES, listReadingCatalogEntries } from '../reading/catalog'
-import type { ReadingCategory } from '../reading/types'
+import { READING_CATEGORIES, readingCatalog } from '../reading/catalog'
+import type { ReadingCatalogEntry, ReadingCategory } from '../reading/types'
 import { listCatalogEntries } from '../reader/catalog'
 
-export function ReadLandingPage() {
+export function ReadLandingPage({ catalogEntries = readingCatalog }: { catalogEntries?: readonly ReadingCatalogEntry[] }) {
   const ui = useStrings().learningUi
 
   const strings = useStrings()
   const copy = strings.reading
   const [category, setCategory] = useState<ReadingCategory | 'all'>('all')
-  const entries = useMemo(
-    () => listReadingCatalogEntries(category === 'all' ? undefined : category),
-    [category],
-  )
+  const entries = category === 'all' ? catalogEntries : catalogEntries.filter((entry) => entry.category === category)
   const books = listCatalogEntries()
-  const hasPublishedPlusReading = listReadingCatalogEntries().some((entry) => entry.access === 'plus')
+  const hasPublishedPlusReading = catalogEntries.some((entry) => entry.access === 'plus')
   useDocumentTitle(`${copy.title} — ${strings.app.name}`)
 
   return (
@@ -34,26 +32,19 @@ export function ReadLandingPage() {
             <p className="reading-kicker">{ui.readLabel}</p>
             <h2 id="reading-discovery-title">{ui.readDiscoveryTitle}</h2>
           </div>
-          <span className="reading-count" aria-live="polite">{entries.length}</span>
+          <span className="reading-count" aria-live="polite">{strings.catalogFilter.count(entries.length)}</span>
         </div>
 
-        <nav className="reading-categories" aria-label={copy.categoryLabel}>
-          <button type="button" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>
-            {copy.allCategories}
-          </button>
-          {READING_CATEGORIES.map((candidate) => (
-            <button
-              type="button"
-              key={candidate}
-              aria-pressed={category === candidate}
-              onClick={() => setCategory(candidate)}
-            >
-              {copy.categories[candidate]}
-            </button>
-          ))}
-        </nav>
-
-        {entries.length ? (
+        <CategoryFilter
+          label={copy.categoryLabel}
+          allLabel={copy.allCategories}
+          categories={READING_CATEGORIES.map((id) => ({ id, label: copy.categories[id] }))}
+          entries={catalogEntries}
+          selected={category}
+          onSelect={setCategory}
+          emptyCategory={copy.emptyCategory}
+          emptyCatalog={copy.emptyCatalog}
+        >
           <ul className="reading-list">
             {entries.map((entry) => (
               <li key={entry.id}>
@@ -68,21 +59,19 @@ export function ReadLandingPage() {
                   </div>
                   <h3 lang="ja"><Link to={`/read/${entry.slug}`}>{entry.title}</Link></h3>
                   <p lang="ja">{entry.summary}</p>
+                  <p className="reading-card__source">{copy.source}: <span lang="ja">{entry.source.label}</span></p>
                   <Link className="reading-card__action" to={`/read/${entry.slug}`}>
-                    {copy.openArticle}<span aria-hidden="true"> ↗</span>
+                    {copy.openArticle}<span aria-hidden="true"> →</span>
                   </Link>
                 </article>
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="reading-empty" role="status">{copy.emptyCategory}</p>
-        )}
+        </CategoryFilter>
       </section>
 
       {!hasPublishedPlusReading && <section className="reading-plus-note" aria-labelledby="reading-plus-title">
         <div>
-          <p className="reading-kicker">{copy.plus}</p>
           <h2 id="reading-plus-title">{copy.plusUnavailableTitle}</h2>
           <p>{copy.plusUnavailableBody}</p>
         </div>
