@@ -76,7 +76,7 @@ jobs:
           supabase link --project-ref "$SUPABASE_PROJECT_REF"
           supabase migration list --linked
           supabase db push --linked --yes
-          supabase migration list --linked --output json | jq -e '
+          supabase migration list --linked --output-format json | jq -e '
             .,
             (.migrations | if all(.[]; .local == "" or .local == .remote)
               then true
