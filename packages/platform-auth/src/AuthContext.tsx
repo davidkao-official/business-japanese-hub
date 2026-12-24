@@ -32,6 +32,9 @@ export function AuthProvider({ authClient, children }: AuthProviderProps) {
         current.user && nextUser && current.user.id === nextUser.id
         && current.user.sessionId && current.user.sessionId === nextUser.sessionId,
       )
+      // Supabase repeats SIGNED_IN on every tab focus and token refresh. An
+      // unchanged session keeps its identity so user-keyed reads do not rerun.
+      if (sameSession && current.user?.email === nextUser?.email) return current
       return { user: nextUser, sessionVersion: current.sessionVersion + (sameSession ? 0 : 1) }
     })
   }, [])

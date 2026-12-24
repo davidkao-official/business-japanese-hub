@@ -8,6 +8,7 @@ import { createBrowserValidationAnalytics } from '@business-japanese-hub/validat
 import { CareerGameRouter } from './CareerGameRouter'
 import { createCareerGameProgressRepository } from './career-game-progress'
 import '../../../src/styles/tokens.css'
+import '../../../src/styles/brand-glyph.css'
 import './shell.css'
 
 const platform = createBrowserPlatformServices('career-game')

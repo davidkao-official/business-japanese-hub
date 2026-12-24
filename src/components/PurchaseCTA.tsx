@@ -297,7 +297,7 @@ export function PurchaseCTA({
             <strong>{strings.checkout.waiverNoticeLabel}</strong>
             <span className="purchase-cta__notice-text">{consentInfo.noticeText}</span>
           </span>
-          <label className="purchase-cta__consent-label">
+          <label className="check-row">
             <input
               type="checkbox"
               checked={consentChecked}

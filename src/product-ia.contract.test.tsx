@@ -37,7 +37,7 @@ describe('Issue #108 — canonical learning-service IA', () => {
     }
 
     expect(
-      within(navigation).getByRole('link', { name: 'Business Japanese Hub Plus' }),
+      within(screen.getByRole('banner')).getByRole('link', { name: 'Business Japanese Hub Plus' }),
     ).toHaveAttribute('href', '/plus')
 
     // Historical Library remains a compatibility/content capability, but it is
@@ -49,10 +49,13 @@ describe('Issue #108 — canonical learning-service IA', () => {
     renderAt('/plus')
 
     expect(screen.queryByRole('heading', { name: 'ページが見つかりません' })).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Business Japanese Hub Plus' })).toBeInTheDocument()
-    const navigation = within(screen.getByRole('banner')).getByRole('navigation')
+    expect(document.title).toContain('Business Japanese Hub Plus')
+    expect(screen.getByRole('heading', {
+      level: 1,
+      name: '教材が増えるだけではない。あなたが何をしてきたかを覚えている。',
+    })).toBeInTheDocument()
     expect(
-      within(navigation).getByRole('link', { name: 'Business Japanese Hub Plus' }),
+      within(screen.getByRole('banner')).getByRole('link', { name: 'Business Japanese Hub Plus' }),
     ).toHaveAttribute('aria-current', 'page')
   })
 

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { Link, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import type { PlusMembershipAccessRepository } from '../lib/membership/access'
@@ -30,6 +30,17 @@ const plusCatalog: readonly ReadingCatalogEntry[] = [plusEntry]
 const membership = (access: 'active' | 'non-member' | 'unavailable'): PlusMembershipAccessRepository => ({
   getAccess: vi.fn(async () => ({ access, subscription: undefined })),
 })
+
+/** The displayed source without its note numbers; null while no body is shown. */
+function sourceText(): string | null {
+  const paragraphs = [...document.querySelectorAll('.reading-material p')]
+  if (!paragraphs.length) return null
+  return paragraphs.map((paragraph) => {
+    const copy = paragraph.cloneNode(true) as HTMLElement
+    copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove())
+    return copy.textContent
+  }).join('\n\n')
+}
 
 function routeSet(
   entries: readonly ReadingCatalogEntry[] = readingCatalog,
@@ -66,8 +77,9 @@ describe('Business Reading surfaces', () => {
     const freeBadge = document.querySelector('.reading-access--free') as HTMLElement
     expect(freeBadge).toHaveTextContent('無料')
     expect(freeBadge).not.toHaveTextContent(/^(FREE|Free)$/)
-    const plusLabel = document.querySelector('.reading-plus-note .reading-kicker') as HTMLElement
-    expect(plusLabel).toHaveTextContent('Plus')
+    // The access chip is the note's only Plus label beside its heading.
+    expect(document.querySelector('.reading-plus-note .reading-access--plus')).toHaveTextContent('Plus')
+    expect(document.querySelector('.reading-plus-note .reading-kicker')).toBeNull()
     expect(screen.queryByText(/^(FREE|Free|PLUS|BOOK)$/)).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Plus の記事' })).toBeInTheDocument()
     expect(screen.getByText('Plus の記事は現在公開されていません。公開後、会員状態をサーバーで確認して配信します。')).toBeInTheDocument()
@@ -75,7 +87,7 @@ describe('Business Reading surfaces', () => {
     expect(screen.queryByRole('link', { name: '書籍一覧を見る' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('link').some((link) => link.getAttribute('href')?.startsWith('/books/'))).toBe(true)
     expect(screen.getAllByRole('link').some((link) => link.getAttribute('href')?.endsWith('/read'))).toBe(true)
-    fireEvent.click(screen.getByRole('button', { name: 'ビジネスニュース' }))
+    fireEvent.click(screen.getByRole('button', { name: 'ビジネスニュース 0件' }))
     expect(screen.getByRole('status')).toHaveTextContent('この分類の記事はまだ公開されていません。')
     expect(screen.queryByRole('link', { name: new RegExp(sampleReadingItem.title) })).not.toBeInTheDocument()
   })
@@ -85,7 +97,8 @@ describe('Business Reading surfaces', () => {
     expect(screen.getByRole('heading', { name: sampleReadingItem.title })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: sampleReadingItem.title })).toHaveAttribute('lang', 'ja')
     expect(screen.getByText(sampleReadingItem.summary)).toHaveAttribute('lang', 'ja')
-    expect(screen.getByText(sampleReadingItem.japaneseMaterial.text)).toHaveAttribute('lang', 'ja')
+    expect(sourceText()).toBe(sampleReadingItem.japaneseMaterial.text)
+    expect(document.querySelector('.reading-material p')).toHaveAttribute('lang', 'ja')
     expect(screen.getByText(sampleReadingItem.explanationJa)).toHaveAttribute('lang', 'ja')
     expect(screen.getByText(sampleReadingItem.businessContextJa)).toHaveAttribute('lang', 'ja')
     expect(screen.getByText(sampleReadingItem.vocabulary[0]!.meaningJa)).toHaveAttribute('lang', 'ja')
@@ -258,7 +271,7 @@ describe('Business Reading surfaces', () => {
       membershipAccessRepository: membership('non-member'),
       initialEntries: ['/read/synthetic-plus'],
     })
-    expect(await screen.findByText('現在は Free 状態です')).toBeInTheDocument()
+    expect(await screen.findByText('現在は無料でご利用中です')).toBeInTheDocument()
     expect(load).not.toHaveBeenCalled()
   })
 
@@ -305,7 +318,7 @@ describe('Business Reading surfaces', () => {
 
     expect(await screen.findByText('記事を読み込めませんでした。時間をおいて再度お試しください。')).toBeInTheDocument()
     expect(screen.queryByText('不得顯示的舊版 Plus 解說。')).not.toBeInTheDocument()
-    expect(screen.queryByText(plusItem.japaneseMaterial.text)).not.toBeInTheDocument()
+    expect(sourceText()).toBeNull()
   })
 
   it('keeps Plus body unavailable when fetch fails', async () => {
@@ -317,7 +330,7 @@ describe('Business Reading surfaces', () => {
     })
     expect(await screen.findByText('記事を読み込めませんでした。時間をおいて再度お試しください。')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: plusItem.title })).toBeInTheDocument()
-    expect(screen.queryByText(plusItem.japaneseMaterial.text)).not.toBeInTheDocument()
+    expect(sourceText()).toBeNull()
   })
 
   it('aborts and ignores a late Plus response after the route changes', async () => {
@@ -362,10 +375,10 @@ describe('Business Reading surfaces', () => {
       membershipAccessRepository: membership('active'),
       initialEntries: ['/read/synthetic-plus'],
     })
-    expect(await screen.findByText(plusItem.japaneseMaterial.text)).toBeInTheDocument()
+    await waitFor(() => expect(sourceText()).toBe(plusItem.japaneseMaterial.text))
     renderResult.authClient.emitAuthStateChange({ id: 'member-second', email: 'reader@example.com' })
     await waitFor(() => expect(load).toHaveBeenCalledTimes(2))
-    expect(screen.queryByText(plusItem.japaneseMaterial.text)).not.toBeInTheDocument()
+    expect(sourceText()).toBeNull()
   })
 
   it('clears a loaded Plus body immediately when the user signs out', async () => {
@@ -375,9 +388,9 @@ describe('Business Reading surfaces', () => {
       membershipAccessRepository: membership('active'),
       initialEntries: ['/read/synthetic-plus'],
     })
-    expect(await screen.findByText(plusItem.japaneseMaterial.text)).toBeInTheDocument()
+    await waitFor(() => expect(sourceText()).toBe(plusItem.japaneseMaterial.text))
     renderResult.authClient.emitAuthStateChange(null)
-    await waitFor(() => expect(screen.queryByText(plusItem.japaneseMaterial.text)).not.toBeInTheDocument())
+    await waitFor(() => expect(sourceText()).toBeNull())
     expect(screen.getByText('ログインして会員状態を確認')).toBeInTheDocument()
   })
 
@@ -393,13 +406,13 @@ describe('Business Reading surfaces', () => {
       membershipAccessRepository: membership('active'),
       initialEntries: ['/read/synthetic-plus'],
     })
-    expect(await screen.findByText(plusItem.japaneseMaterial.text)).toBeInTheDocument()
+    await waitFor(() => expect(sourceText()).toBe(plusItem.japaneseMaterial.text))
     renderResult.authClient.emitAuthStateChange(null)
     expect(await screen.findByText('ログインして会員状態を確認')).toBeInTheDocument()
     renderResult.authClient.emitAuthStateChange({ id: 'member-plus', email: 'reader@example.com' })
     await waitFor(() => expect(load).toHaveBeenCalledTimes(2))
     expect(screen.getByRole('heading', { name: plusItem.title })).toBeInTheDocument()
-    expect(screen.queryByText(plusItem.japaneseMaterial.text)).not.toBeInTheDocument()
+    expect(sourceText()).toBeNull()
   })
 
   it('saves, reports saved, and removes the original free sample for an active member', async () => {
@@ -478,5 +491,93 @@ describe('Business Reading surfaces', () => {
     expect(loadSave).toHaveBeenCalledTimes(2)
     expect(loadSave.mock.calls[0]?.[0]).toBe(sampleReadingItem.id)
     expect(loadSave.mock.calls[1]?.[0]).toBe(sampleReadingItem.id)
+  })
+})
+
+describe('Business Reading discovery', () => {
+  const articleTitles = () => [...document.querySelectorAll('.reading-card h3')].map((heading) => heading.textContent)
+  function renderLanding(entries?: readonly ReadingCatalogEntry[]) {
+    renderWithAppProviders(<ReadLandingPage catalogEntries={entries} />, { initialEntries: ['/read'] })
+    return within(screen.getByRole('group', { name: '資料の種類' }))
+  }
+
+  it('shows which categories have articles before selection and returns from an empty one', () => {
+    const filters = renderLanding()
+    expect(filters.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'すべて 1件', 'ビジネス文書 1件', 'ビジネスニュース 0件', '企業・IR 0件', '業界レポート 0件', '政府資料 0件',
+    ])
+    fireEvent.click(filters.getByRole('button', { name: '企業・IR 0件' }))
+    expect(articleTitles()).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: 'すべて表示する' }))
+    expect(articleTitles()).toEqual([sampleReadingItem.title])
+    expect(filters.getByRole('button', { name: 'すべて 1件' })).toHaveFocus()
+  })
+
+  it('keeps an empty catalog, unpublished Plus articles and books apart', () => {
+    renderLanding([])
+    expect(screen.getByRole('status')).toHaveTextContent('公開中の記事はまだありません。')
+    expect(screen.queryByRole('button', { name: 'すべて表示する' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Plus の記事' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '書籍と長文を読む' })).toBeInTheDocument()
+  })
+
+  it('counts several articles and names title, summary, source and access on each row', () => {
+    const filters = renderLanding([...readingCatalog, { ...plusEntry, category: 'company-ir' }])
+    expect(filters.getByRole('button', { name: 'すべて 2件' })).toBeInTheDocument()
+    expect(filters.getByRole('button', { name: '企業・IR 1件' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Plus の記事' })).not.toBeInTheDocument()
+    const rows = screen.getAllByRole('article')
+    expect(rows).toHaveLength(2)
+    for (const [index, access] of ['無料', 'Plus'].entries()) {
+      const row = within(rows[index]!)
+      expect(row.getByRole('heading', { name: sampleReadingItem.title })).toBeInTheDocument()
+      expect(row.getByText(sampleReadingItem.summary)).toBeInTheDocument()
+      expect(row.getByText(sampleReadingItem.source.label)).toHaveAttribute('lang', 'ja')
+      expect(row.getByText(access)).toBeInTheDocument()
+    }
+  })
+})
+
+describe('Business Reading source notes', () => {
+  function renderArticle(item: ReadingRuntimeItem = sampleReadingItem) {
+    renderWithAppProviders(routeSet([toReadingCatalogEntry(item)], undefined, [item]), { initialEntries: [`/read/${item.slug}`] })
+  }
+  const triggers = () => [...document.querySelectorAll('.reading-material .note-trigger')]
+
+  it('numbers exact vocabulary matches in the source and in the word list', () => {
+    renderArticle()
+    expect(triggers().map((trigger) => trigger.getAttribute('aria-label')))
+      .toEqual(['問い合わせ（注1）', '担当部署（注2）', '安定させる（注3）'])
+    expect(triggers().map((trigger) => trigger.textContent)).toEqual(['問い合わせ①', '担当部署②', '安定させる③'])
+    expect(screen.getAllByRole('img', { name: /^注\d$/ }).map((note) => note.textContent)).toEqual(['①', '②', '③'])
+  })
+
+  it('leaves a term that is not in the source verbatim unmarked but still listed', () => {
+    const [first, ...rest] = sampleReadingItem.vocabulary
+    renderArticle({ ...sampleReadingItem, vocabulary: [{ ...first!, term: '問合せ' }, ...rest] })
+    expect(triggers().map((trigger) => trigger.textContent)).toEqual(['担当部署①', '安定させる②'])
+    expect(sourceText()).toBe(sampleReadingItem.japaneseMaterial.text)
+    expect(screen.getByText('問合せ')).toBeInTheDocument()
+  })
+
+  it('opens a note from the keyboard-reachable trigger and returns focus on Escape and close', () => {
+    renderArticle()
+    const trigger = screen.getByRole('button', { name: '担当部署（注2）' })
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+    trigger.focus()
+    fireEvent.click(trigger)
+    const dialog = screen.getByRole('dialog', { name: '担当部署（注2）' })
+    const word = sampleReadingItem.vocabulary[1]!
+    expect(dialog).toContainElement(document.activeElement as HTMLElement)
+    expect(within(dialog).getByText(word.meaningJa)).toBeInTheDocument()
+    expect(within(dialog).getByText(word.noteJa!)).toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+
+    fireEvent.click(trigger)
+    fireEvent.click(screen.getByRole('button', { name: '閉じる' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
   })
 })

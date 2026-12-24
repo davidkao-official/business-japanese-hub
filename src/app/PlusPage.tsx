@@ -3,14 +3,12 @@ import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '@business-japanese-hub/platform-auth'
 import { AuthPanel } from '../components/AuthPanel'
 import { PlusAccessBoundary } from '../components/PlusAccessBoundary'
+import { PlusPrice } from '../components/PlusPrice'
 import { useLocale, useStrings } from '../i18n/strings'
 import { cancelPlusMembership, type PlusCancelResult } from '../lib/membership/cancel'
-import {
-  fetchPlusCheckoutOpen,
-  startPlusCheckout,
-  submitHostedCheckout,
-} from '../lib/membership/checkout'
+import { startPlusCheckout, submitHostedCheckout } from '../lib/membership/checkout'
 import { useMembershipAccess } from '../lib/membership/MembershipAccessContext'
+import { usePlusCheckoutRevision } from '../lib/membership/usePlusCheckoutRevision'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { PRODUCT_MODES } from './productModes'
 
@@ -19,37 +17,85 @@ export function PlusPage() {
   const strings = useStrings()
   const plus = strings.plus
   const { user } = useAuth()
+  const consentRevision = usePlusCheckoutRevision()
+  const checkoutOpen = consentRevision !== null
+  const { opening, marked, ending } = plus.headline
   useDocumentTitle(`${strings.app.name} Plus`)
 
   return (
     <section className="page plus-page" aria-labelledby="plus-title">
       <div className="plus-hero">
-        <p className="plus-page__eyebrow">{plus.eyebrow}</p>
-        <h1 className="page__title" id="plus-title">
-          Business Japanese Hub Plus
-        </h1>
-        <p className="page__lead">{plus.lead}</p>
-
-        <div className="plus-price" aria-label={`${plus.priceLabel} ${plus.priceAmount} ${plus.pricePeriod}`}>
-          <p className="plus-price__label">{plus.priceLabel}</p>
-          <p className="plus-price__amount">
-            <span className="price">{plus.priceAmount}</span>
-            <span className="plus-price__period">{plus.pricePeriod}</span>
-          </p>
-          <p className="plus-price__disclosure">{plus.priceDisclosure}</p>
+        <div className="plus-hero__copy">
+          <p className="plus-page__eyebrow">Business Japanese Hub Plus・{plus.eyebrow}</p>
+          <h1 className="page__title" id="plus-title" aria-label={[...opening, ...marked, ...ending].join('')}>
+            {opening.map((phrase) => <span className="phrase" key={phrase}>{phrase}</span>)}
+            {marked.map((phrase, index) => (
+              <span className="phrase" key={phrase}>
+                <mark className="marker">{phrase}</mark>
+                {index === marked.length - 1 ? ending[0] : null}
+              </span>
+            ))}
+            {ending.slice(1).map((phrase) => <span className="phrase" key={phrase}>{phrase}</span>)}
+          </h1>
+          <p className="page__lead">{plus.lead}</p>
+          {/* An open checkout owns the page's one primary action. */}
+          <Link className={checkoutOpen ? 'btn page__action' : 'btn btn--primary page__action'} to="/practice/web-test/spi">
+            {plus.startFree}
+          </Link>
         </div>
+        <PlusPrice checkoutOpen={checkoutOpen} />
       </div>
 
       <section className="plus-availability" aria-labelledby="plus-availability-title">
-        <div>
-          <p className="plus-page__eyebrow">{plus.priceLabel}</p>
-          <h2 id="plus-availability-title">{plus.availabilityTitle}</h2>
-        </div>
-        <p>{plus.availabilityBody}</p>
-        <PlusCheckoutPanel />
+        <h2 id="plus-availability-title">{checkoutOpen ? plus.priceStatus.open : plus.availabilityTitle}</h2>
+        {checkoutOpen ? null : <p>{plus.availabilityBody}</p>}
+        <PlusCheckoutPanel consentRevision={consentRevision} />
         {/* Keyed by account so one user's cancel result never shows to the next. */}
         <PlusCancelPanel key={user?.id ?? 'signed-out'} />
       </section>
+
+      <section className="plus-questions" aria-labelledby="plus-questions-title">
+        <h2 id="plus-questions-title">{plus.learningSystemTitle}</h2>
+        <p>{plus.learningSystemBody}</p>
+        <ul>
+          {plus.questions.map((item) => (
+            <li key={item.question}>
+              <p className="plus-questions__question">{item.question}</p>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="plus-value" aria-labelledby="plus-value-title">
+        <h2 id="plus-value-title">{plus.valueTitle}</h2>
+        <div className="plus-value__grid">
+          <article>
+            <p className="plus-value__label" lang={locale}>
+              {plus.freeTitle}
+            </p>
+            <p>{plus.freeBody}</p>
+          </article>
+          <article>
+            <p className="plus-value__label" lang={locale}>
+              {plus.plusTitle}
+            </p>
+            <p>{plus.plusBody}</p>
+          </article>
+        </div>
+      </section>
+
+      <PlusAccessBoundary access="public">
+        <nav className="plus-free-links" aria-label={strings.learningModes.navigationLabel}>
+          {PRODUCT_MODES.map((mode) => (
+            <Link key={mode.id} to={mode.href}>
+              <span lang={strings.learningModes.modes[mode.id].title === mode.label ? 'en' : locale}>{strings.learningModes.modes[mode.id].title}</span>
+              <span>{strings.learningModes.modes[mode.id].summary}</span>
+            </Link>
+          ))}
+        </nav>
+      </PlusAccessBoundary>
 
       <section className="plus-audience" aria-labelledby="plus-audience-title">
         <div>
@@ -65,39 +111,6 @@ export function PlusPage() {
           </ol>
         </div>
       </section>
-
-      <section className="plus-value" aria-labelledby="plus-value-title">
-        <h2 id="plus-value-title">{plus.valueTitle}</h2>
-        <div className="plus-value__grid">
-          <article>
-            <p className="plus-value__label" lang="en">
-              {plus.freeTitle}
-            </p>
-            <p>{plus.freeBody}</p>
-          </article>
-          <article>
-            <p className="plus-value__label" lang="en">
-              {plus.plusTitle}
-            </p>
-            <p>{plus.plusBody}</p>
-          </article>
-        </div>
-        <div className="plus-value__learning-system">
-          <h3>{plus.learningSystemTitle}</h3>
-          <p>{plus.learningSystemBody}</p>
-        </div>
-      </section>
-
-      <PlusAccessBoundary access="public">
-        <nav className="plus-free-links" aria-label={strings.learningModes.navigationLabel}>
-          {PRODUCT_MODES.map((mode) => (
-            <Link key={mode.id} to={mode.href}>
-              <span lang={strings.learningModes.modes[mode.id].title === mode.label ? 'en' : locale}>{strings.learningModes.modes[mode.id].title}</span>
-              <span>{strings.learningModes.modes[mode.id].summary}</span>
-            </Link>
-          ))}
-        </nav>
-      </PlusAccessBoundary>
 
       <section className="plus-membership" aria-labelledby="plus-membership-title">
         <div className="plus-membership__intro">
@@ -121,28 +134,17 @@ export function PlusPage() {
 const PAYMENT_RECHECK_LIMIT = 12
 const PAYMENT_RECHECK_MS = 5000
 
-function PlusCheckoutPanel() {
+function PlusCheckoutPanel({ consentRevision }: { consentRevision: string | null }) {
   const checkout = useStrings().plus.checkout
   const { state, retry } = useMembershipAccess()
   const { getAccessToken } = useAuth()
   const location = useLocation()
   const returned = new URLSearchParams(location.search).get('checkout') === 'returned'
-  const [consentRevision, setConsentRevision] = useState<string | null>(null)
   const [agreed, setAgreed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [closed, setClosed] = useState(false)
   const [failed, setFailed] = useState(false)
   const [subscriptionOpen, setSubscriptionOpen] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    void fetchPlusCheckoutOpen().then((value) => {
-      if (!cancelled) setConsentRevision(value)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [])
 
   // After ECPay, re-check access a bounded number of times. The next check is
   // scheduled only once the previous lookup has answered, so a slow lookup is
@@ -210,7 +212,7 @@ function PlusCheckoutPanel() {
     <div className="plus-checkout">
       <h3>{checkout.openTitle}</h3>
       <p>{checkout.openBody}</p>
-      <label className="plus-checkout__consent">
+      <label className="plus-checkout__consent check-row">
         <input
           type="checkbox"
           checked={agreed}

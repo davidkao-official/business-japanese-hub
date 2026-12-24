@@ -120,19 +120,7 @@ describe('i18n', () => {
   })
 
   it('every locale implements every required AppStrings key', () => {
-    // Japanese-only editorial resources are optional while dormant locales
-    // preserve their original labels. All required keys still match exactly.
-    const requiredShape = (locale: (typeof SUPPORTED_LOCALES)[number]) => {
-      const strings = getStrings(locale)
-      return collectShape({
-        ...strings,
-        home: {
-          ...strings.home,
-          editorialLabels: undefined,
-          concept: { ...strings.home.concept, visualKicker: undefined },
-        },
-      })
-    }
+    const requiredShape = (locale: (typeof SUPPORTED_LOCALES)[number]) => collectShape(getStrings(locale))
     const jaShape = requiredShape('ja')
     for (const locale of SUPPORTED_LOCALES) {
       expect(requiredShape(locale)).toEqual(jaShape)

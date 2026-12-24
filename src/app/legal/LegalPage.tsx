@@ -37,7 +37,7 @@ export function LegalPage() {
         <h1 className="page__title" id="legal-not-found-title">
           {strings.legal.documentNotFound}
         </h1>
-        <Link className="page__action" to="/legal">
+        <Link className="page__action btn btn--secondary" to="/legal">
           {strings.legal.backToIndex}
         </Link>
       </section>

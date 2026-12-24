@@ -55,7 +55,7 @@ describe('Web Test hub review entry', () => {
     expect(await reviewEntry().findByText('解答の保存と、間違えた問題の復習にはログインが必要です。')).toBeInTheDocument()
     expect(reviewEntry().getByRole('link', { name: 'ログインして復習する' })).toHaveAttribute('href', '/my-learning')
     expect(fetch).not.toHaveBeenCalled()
-    expect(screen.getAllByRole('link', { name: /言語・非言語から選ぶ|公開中の単元を見る/ }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('link', { name: /^時間を計らず練習/ }).length).toBeGreaterThan(0)
   })
 
   it('keeps practice navigation available while loading and after a queue error', async () => {
@@ -67,13 +67,13 @@ describe('Web Test hub review entry', () => {
 
     await waitFor(() => expect(fetch).toHaveBeenCalledOnce())
     expect(reviewEntry().getByRole('status')).toHaveTextContent('復習リストを読み込んでいます。')
-    expect(screen.getByRole('link', { name: /言語・非言語から選ぶ/ })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /^時間を計らず練習/ })).toHaveLength(8)
 
     await act(async () => { resolve(new Response('', { status: 503 })) })
     expect(reviewEntry().getByRole('status')).toHaveTextContent('復習リストを読み込めません。')
     expect(reviewEntry().queryByText(/保存済みの間違えた問題：/)).not.toBeInTheDocument()
     expect(reviewEntry().getByRole('link', { name: '学習記録を開く' })).toHaveAttribute('href', '/my-learning')
-    expect(screen.getByRole('link', { name: /言語・非言語から選ぶ/ })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /^時間を計らず練習/ })).toHaveLength(8)
   })
 
   it('shows a truthful empty state for a signed-in Free account', async () => {

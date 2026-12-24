@@ -12,7 +12,7 @@ export function NotFoundPage() {
         {strings.notFound.title}
       </h1>
       <p className="page__lead">{strings.notFound.message}</p>
-      <Link className="page__action" to="/">
+      <Link className="page__action btn btn--primary" to="/">
         {strings.notFound.backHome}
       </Link>
     </section>

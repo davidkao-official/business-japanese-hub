@@ -42,25 +42,52 @@ function declarations(rules: CSSRule[], selector: string, width = 320): Map<stri
 }
 
 describe('bounded layout and typography regressions', () => {
-  it('fits navigation and appearance beside a shrinkable account at exactly 80rem (#208)', () => {
-    withRules(['global.css', 'shop.css', 'editorial-v2.css'], (rules) => {
+  const shellStyles = ['global.css', 'shop.css', 'plus.css', 'shell.css']
+
+  it('fits navigation and appearance beside the account entry at exactly 80rem (#208)', () => {
+    withRules(shellStyles, (rules) => {
       const width = 80 * 16
       const tools = declarations(rules, '.site-header__tools', width)
       expect(tools.get('display')).toBe('flex')
       expect(tools.get('min-width')).toMatch(/^0(?:px)?$/)
       expect(tools.get('flex-wrap')).toBe('nowrap')
-      const account = declarations(rules, '.site-header__tools > .account-control', width)
-      expect(account.get('flex')).toBe('0 1 auto')
-      expect(account.get('min-width')).toMatch(/^0(?:px)?$/)
-      const identity = declarations(rules, '.site-header__tools .account-control__identity', width)
-      expect(identity.get('min-width')).toMatch(/^0(?:px)?$/)
       expect(declarations(rules, '.account-control__identity', width).get('text-overflow')).toBe('ellipsis')
-      expect(declarations(rules, '.site-header__tools .account-control > .btn', width).get('flex')).toBe('0 0 auto')
-      expect(declarations(rules, '.site-header__tools > .appearance-control', width).get('flex')).toBe('0 0 auto')
+      expect(declarations(rules, '.site-header__tools > .appearance-preference', width).get('flex')).toBe('0 0 auto')
       expect(declarations(rules, '.site-nav', width).get('flex')).toBe('0 0 auto')
       expect(declarations(rules, '.site-nav__list', width).get('flex-wrap')).toBe('nowrap')
       expect(declarations(rules, '.site-nav__link', width).get('white-space')).toBe('nowrap')
-      expect(declarations(rules, '.site-header__tools', width - 1).get('display')).toBe('none')
+      expect(declarations(rules, '.site-header .account-control--compact > .btn', width).get('white-space')).toBe('nowrap')
+    })
+  })
+
+  it.each([
+    [320, { nav: 'none', plus: 'none', appearance: 'none', more: 'none', tabBar: 'grid' }],
+    [1023, { nav: 'none', plus: 'none', appearance: 'none', more: 'none', tabBar: 'grid' }],
+    [1024, { nav: 'block', plus: 'inline-flex', appearance: 'none', more: 'inline-flex', tabBar: 'none' }],
+    [1279, { nav: 'block', plus: 'inline-flex', appearance: 'none', more: 'inline-flex', tabBar: 'none' }],
+    [1280, { nav: 'block', plus: 'inline-flex', appearance: 'flex', more: 'none', tabBar: 'none' }],
+  ])('shows one navigation and exactly one appearance entry at %spx', (width, expected) => {
+    withRules(shellStyles, (rules) => {
+      const display = (selector: string) => declarations(rules, selector, width).get('display')
+      expect({
+        nav: display('.site-nav'),
+        plus: display('.site-header__tools .site-nav__link--membership'),
+        appearance: display('.site-header__tools > .appearance-preference'),
+        more: display('.site-menu-toggle'),
+        tabBar: display('.site-tabbar'),
+      }).toEqual(expected)
+      expect(display('.account-control')).toBe('inline-flex')
+    })
+  })
+
+  it('shrinks the wordmark before the account entry and drops to the glyph below 360px', () => {
+    withRules(shellStyles, (rules) => {
+      expect(declarations(rules, '.site-header__brand', 390).get('flex')).toBe('0 1 auto')
+      expect(declarations(rules, '.site-header__tools', 390).get('flex')).toBe('1 0 auto')
+      expect(declarations(rules, '.site-header .brand__word', 360).get('display')).toBeUndefined()
+      expect(declarations(rules, '.site-header .brand__word', 359).get('display')).toBe('none')
+      expect(declarations(rules, '.brand', 320).get('min-inline-size')).toBe('var(--tap-min)')
+      expect(declarations(rules, '.brand', 320).get('min-block-size')).toBe('var(--tap-min)')
     })
   })
 
@@ -88,14 +115,49 @@ describe('bounded layout and typography regressions', () => {
   })
 
   it('lets the hero use shared Japanese heading rules without overriding auto-phrase', () => {
-    withRules(['global.css', 'home-concept-c.css'], (rules) => {
+    withRules(['global.css', 'home.css'], (rules) => {
       const heading = declarations(rules, 'h1')
       expect(heading.get('line-break')).toBe('strict')
       expect(heading.get('word-break')).toBe('auto-phrase')
       expect(heading.get('text-wrap')).toBe('balance')
-      expect(declarations(rules, '.concept-home-hero__title').has('word-break')).toBe(false)
-      expect(declarations(rules, '.phrase').get('white-space')).toBe('nowrap')
+      expect(declarations(rules, '.home-hero__title').has('word-break')).toBe(false)
     })
+  })
+
+  // Real widths are measured in a browser; these pin the rules that let
+  // enlarged text reflow at 320px (docs/design-system.md §10).
+  it('keeps headline phrases whole but lets one wider than the line break', () => {
+    withRules(['global.css'], (rules) => {
+      const phrase = declarations(rules, '.phrase')
+      expect(phrase.get('display')).toBe('inline-block')
+      expect(phrase.get('max-width')).toBe('100%')
+      expect(phrase.has('white-space')).toBe(false)
+      expect(declarations(rules, 'h1').get('overflow-wrap')).toBe('anywhere')
+    })
+  })
+
+  it('lets button labels wrap on phones only', () => {
+    withRules(['components.css'], (rules) => {
+      expect(declarations(rules, '.btn', 320).get('white-space')).toBe('normal')
+      expect(declarations(rules, '.btn', 320).get('max-inline-size')).toBe('100%')
+      expect(declarations(rules, '.btn', 768).get('white-space')).toBe('nowrap')
+      expect(declarations(rules, '.btn', 1440).get('white-space')).toBe('nowrap')
+    })
+  })
+
+  it('wraps tab, menu and footer text instead of clipping or hiding it', () => {
+    withRules(shellStyles, (rules) => {
+      const tab = declarations(rules, '.site-tabbar__item')
+      expect(tab.has('white-space')).toBe(false)
+      expect(tab.has('overflow')).toBe(false)
+      expect(tab.get('overflow-wrap')).toBe('anywhere')
+      expect(tab.get('min-block-size')).toBe('var(--tap-min)')
+      expect(declarations(rules, '.site-footer__brand').get('white-space')).toBe('normal')
+      expect(declarations(rules, '.shell-menu__body').get('grid-template-columns')).toMatch(/^minmax\(0(?:px)?, 1fr\)$/)
+      expect(declarations(rules, '.shell-menu__body .appearance-control').get('flex-wrap')).toBe('wrap')
+    })
+    // The reserved space grows with the two-line labels it has to clear.
+    expect(readStyle('tokens.css')).toContain('--bottom-bar-h: max(64px, calc(var(--size-caption) * 2.4 + 32px))')
   })
 })
 
