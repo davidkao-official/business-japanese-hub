@@ -158,6 +158,10 @@ describe('Workplace Learn routes and details', () => {
 
   it('shows real counts before selection and lists categories with material first', () => {
     const filters = renderLanding()
+    const more = filters.getByText('その他の分類')
+    expect(more.closest('details')).not.toHaveAttribute('open')
+    fireEvent.click(more)
+    expect(more.closest('details')).toHaveAttribute('open')
     expect(filters.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'すべて 2件', '職場コミュニケーション 1件', '日本の職場語彙 1件',
       '思考と問題解決 0件', '文書・資料作成 0件', '会議とプロジェクト 0件',
@@ -169,6 +173,7 @@ describe('Workplace Learn routes and details', () => {
 
   it('returns from an empty category to all material and keeps keyboard focus on the filters', () => {
     const filters = renderLanding()
+    fireEvent.click(filters.getByText('その他の分類'))
     fireEvent.click(filters.getByRole('button', { name: '思考と問題解決 0件' }))
     expect(screen.getByRole('status')).toHaveTextContent('このテーマの教材は準備中です。')
     expect(itemTitles()).toEqual([])

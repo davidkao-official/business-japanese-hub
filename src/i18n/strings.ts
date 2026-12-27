@@ -24,7 +24,7 @@ export interface AppStrings {
     webExplanationLabel: string
   }
   /** Item counts and the way back in catalog category filters. */
-  catalogFilter: { count: (items: number) => string; showAll: string }
+  catalogFilter: { count: (items: number) => string; showAll: string; more: string }
   reading: {
     eyebrow: string
     title: string
@@ -311,6 +311,9 @@ export interface AppStrings {
     experience: {
       capabilityTitle: string
       capabilityLead: string
+      sceneTitle: string
+      sceneLine: string
+      scenePrompt: string
       openCareerGame: string
     }
   }
@@ -512,7 +515,7 @@ const ja: AppStrings = {
     webSolutionLabel: '解き方',
     webExplanationLabel: '解説',
   },
-  catalogFilter: { count: (items: number) => `${items}件`, showAll: 'すべて表示する' },
+  catalogFilter: { count: (items: number) => `${items}件`, showAll: 'すべて表示する', more: 'その他の分類' },
   reading: {
     eyebrow: 'ビジネス資料を読む', title: '日本のビジネス資料を、文脈とともに読む',
     lead: '日本語の資料を起点に、語彙・論点・仕事の背景を読み解きます。',
@@ -788,8 +791,11 @@ const ja: AppStrings = {
       browseLibrary: 'マイライブラリを開く',
     },
     experience: {
-      capabilityTitle: 'Career Game',
-      capabilityLead: '物語形式の職場ケースを通じて、場面に応じた判断を試します。',
+      capabilityTitle: '職場のやりとりを体験する',
+      capabilityLead: '入社初日の朝会。課長から、二十人ほどの前で突然、自己紹介を頼まれました。',
+      sceneTitle: '配属初日の挨拶',
+      sceneLine: '「では、新しく加わったあなたから、一言ご挨拶をお願いします。」',
+      scenePrompt: '時間はわずか。名前に何を添えて、最初の一言を伝えますか。',
       openCareerGame: 'Career Game を開く',
     },
   },
@@ -993,7 +999,7 @@ const en: AppStrings = {
     webSolutionLabel: 'Approach',
     webExplanationLabel: 'Explanation',
   },
-  catalogFilter: { count: (items: number) => `(${items})`, showAll: 'Show all' },
+  catalogFilter: { count: (items: number) => `(${items})`, showAll: 'Show all', more: 'Other categories' },
   reading: {
     eyebrow: 'BUSINESS READING', title: 'Read Japanese business material in context',
     lead: 'Start with Japanese source material, then examine its vocabulary, argument, and workplace context.',
@@ -1271,6 +1277,9 @@ const en: AppStrings = {
     experience: {
       capabilityTitle: 'Career Game',
       capabilityLead: 'Follow the separate Experience runtime to apply workplace judgment in a story-driven case.',
+      sceneTitle: 'Your first introduction',
+      sceneLine: '「では、新しく加わったあなたから、一言ご挨拶をお願いします。」',
+      scenePrompt: 'What would you add to your name in a brief introduction?',
       openCareerGame: 'Open Career Game',
     },
   },
@@ -1474,7 +1483,7 @@ const zhTW: AppStrings = {
     webSolutionLabel: '解法',
     webExplanationLabel: '解說',
   },
-  catalogFilter: { count: (items: number) => `${items} 項`, showAll: '顯示全部' },
+  catalogFilter: { count: (items: number) => `${items} 項`, showAll: '顯示全部', more: '其他分類' },
   reading: {
     eyebrow: 'BUSINESS READING', title: '在脈絡中閱讀日本商業資料',
     lead: '從日文原文出發，理解詞彙、論點安排與職場背景。',
@@ -1752,6 +1761,9 @@ const zhTW: AppStrings = {
     experience: {
       capabilityTitle: 'Career Game',
       capabilityLead: '前往獨立的 Experience 執行環境，透過故事化職場個案應用判斷力。',
+      sceneTitle: '到職第一天的自我介紹',
+      sceneLine: '「では、新しく加わったあなたから、一言ご挨拶をお願いします。」',
+      scenePrompt: '時間有限，除了名字，你會再說些什麼？',
       openCareerGame: '開啟 Career Game',
     },
   },
@@ -1967,7 +1979,7 @@ const zhCN: AppStrings = {
     webSolutionLabel: '解法',
     webExplanationLabel: '解说',
   },
-  catalogFilter: { count: (items: number) => `${items} 项`, showAll: '显示全部' },
+  catalogFilter: { count: (items: number) => `${items} 项`, showAll: '显示全部', more: '其他分类' },
   workplaceLearn: {
     ...zhTW.workplaceLearn,
     title: '日本职场实战', lead: '从日本职场情境出发，学习该传达什么，以及如何表达。',

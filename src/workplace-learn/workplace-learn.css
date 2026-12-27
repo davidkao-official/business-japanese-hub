@@ -64,6 +64,7 @@
 .workplace-learn__related h2 { margin: 0 0 var(--space-2); }
 .workplace-learn__body p { margin: 0 0 var(--space-3); }
 .workplace-learn__body blockquote { margin: var(--space-3) 0; max-width: var(--measure-material); padding: var(--space-4) var(--space-5); border: 1px solid var(--role-border-subtle); border-radius: var(--radius-control); background: var(--role-surface-content); font-family: var(--font-material); font-size: var(--size-material); line-height: var(--leading-material); }
+.workplace-learn__body .workplace-learn__key { font-size: var(--size-material-key); }
 .workplace-learn__example { margin-top: var(--space-4); }
 .workplace-learn__example-context { color: var(--color-text-muted); font-size: var(--text-sm); }
 .workplace-learn__caution { border-top-color: var(--color-border-strong) !important; }
@@ -105,6 +106,9 @@
 }
 
 @media (max-width: 48rem) {
+  .workplace-learn__intro { margin-block-end: 0; }
+  .workplace-learn__catalog { padding-block-start: var(--space-3); }
+  .workplace-learn__section-heading .workplace-learn__eyebrow { display: none; }
   .workplace-learn__grid { grid-template-columns: 1fr; }
   .workplace-learn__browse-links { align-items: flex-start; flex-direction: column; }
   .workplace-learn__browse-links a + a { margin-left: 0; }

@@ -58,6 +58,12 @@
   margin-block-start: var(--space-4);
 }
 
+@media (max-width: 48rem) {
+  .reading-masthead { padding-block-end: var(--space-4); }
+  .reading-discovery { padding-block-start: 0; }
+  .reading-section-heading .reading-kicker { display: none; }
+}
+
 .reading-section-heading {
   display: flex;
   align-items: end;

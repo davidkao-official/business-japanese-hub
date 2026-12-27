@@ -126,12 +126,15 @@ function withReviewEntry(signedIn: boolean, pickers: ReactElement[]) {
 
 export function WebTestHubPage() {
   const ui = useStrings().learningUi
-  // Saved mistakes lead for a member; a visitor's first step is a unit.
-  const { user } = useAuth()
-
   useDocumentTitle(ui.webDocumentTitle)
   useFunnelStep('spi_viewed')
   useWebTestDescription()
+  return <WebTestCatalog />
+}
+
+export function WebTestCatalog({ practiceEntry = false }: { practiceEntry?: boolean }) {
+  const ui = useStrings().learningUi
+  const { user } = useAuth()
   if (!catalog) return <CatalogUnavailable />
 
   return (
@@ -140,7 +143,7 @@ export function WebTestHubPage() {
         <p className="product-mode-page__eyebrow" lang={getActiveLocale()}>{ui.webEyebrow}</p>
         <h1 className="page__title" id="web-test-hub-title">{ui.webTitle}</h1>
         <p className="page__lead">
-          {ui.webLead}</p>
+          {practiceEntry ? ui.practiceModeBody : ui.webLead}</p>
         <p className="web-test-hub__explainer-hint">
           <Link to="/practice/web-test/about-spi">{ui.webExplainerLink}</Link>
         </p>
@@ -150,6 +153,7 @@ export function WebTestHubPage() {
         <UnitPicker key={family.testFamily} family={family} title={ui.webChooseFamilyUnit(labelForFamily(family.testFamily))} />
       )))}
 
+      {practiceEntry && <Link className="page__action" to="/practice/web-test">{ui.webOpenPractice}</Link>}
       <p className="web-test-hub__disclaimer">
         {ui.webDisclaimer}</p>
     </section>

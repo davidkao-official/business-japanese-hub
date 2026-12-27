@@ -55,6 +55,22 @@ describe('product mode gateways', () => {
     expect(screen.getByRole('link', { name: shelfLabel })).toHaveAttribute('href', '/library')
   })
 
+  it('starts an SPI unit directly from Practice and keeps the Web Test deep link', () => {
+    renderWithAppProviders(<ProductModePage mode="practice" />)
+    expect(screen.getByRole('link', { name: /時間を計らず練習 二語の関係/ })).toHaveAttribute(
+      'href',
+      '/practice/web-test/spi/verbal/semantic-relation?mode=untimed-learning',
+    )
+    expect(screen.getByRole('link', { name: 'Web テストを練習する' })).toHaveAttribute('href', '/practice/web-test')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  })
+
+  it('previews the first case before leaving Experience', () => {
+    renderWithAppProviders(<ProductModePage mode="experience" />)
+    expect(screen.getByText('配属初日の挨拶')).toBeInTheDocument()
+    expect(screen.getByText(/一言ご挨拶をお願いします/)).toBeInTheDocument()
+  })
+
   it('keeps Experience linked to the separate Career Game origin', () => {
     renderWithAppProviders(<ProductModePage mode="experience" />)
 

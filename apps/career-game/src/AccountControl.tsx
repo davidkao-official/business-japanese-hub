@@ -46,13 +46,14 @@ export function AccountControl({
         <button
           className="career-game-account-control__toggle"
           type="button"
+          aria-label="共通アカウントでログイン"
           aria-expanded={isOpen}
           onClick={() => {
             setIsOpen((current) => !current)
             setStatus('idle')
           }}
         >
-          共通アカウントでログイン
+          <span className="header-context">共通アカウントで</span>ログイン
         </button>
         {isOpen ? (
           <form className="career-game-login" onSubmit={handleSubmit}>

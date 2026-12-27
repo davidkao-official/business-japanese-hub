@@ -87,6 +87,7 @@ describe('Business Reading surfaces', () => {
     expect(screen.queryByRole('link', { name: '書籍一覧を見る' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('link').some((link) => link.getAttribute('href')?.startsWith('/books/'))).toBe(true)
     expect(screen.getAllByRole('link').some((link) => link.getAttribute('href')?.endsWith('/read'))).toBe(true)
+    fireEvent.click(screen.getByText('その他の分類'))
     fireEvent.click(screen.getByRole('button', { name: 'ビジネスニュース 0件' }))
     expect(screen.getByRole('status')).toHaveTextContent('この分類の記事はまだ公開されていません。')
     expect(screen.queryByRole('link', { name: new RegExp(sampleReadingItem.title) })).not.toBeInTheDocument()
@@ -503,6 +504,10 @@ describe('Business Reading discovery', () => {
 
   it('shows which categories have articles before selection and returns from an empty one', () => {
     const filters = renderLanding()
+    const more = filters.getByText('その他の分類')
+    expect(more.closest('details')).not.toHaveAttribute('open')
+    fireEvent.click(more)
+    expect(more.closest('details')).toHaveAttribute('open')
     expect(filters.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'すべて 1件', 'ビジネス文書 1件', 'ビジネスニュース 0件', '企業・IR 0件', '業界レポート 0件', '政府資料 0件',
     ])
