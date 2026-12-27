@@ -353,6 +353,21 @@ textarea.field__control {
   font-variant-numeric: tabular-nums;
 }
 
+@media (max-width: 37.49rem) {
+  .category-filter {
+    margin-block-end: var(--space-3);
+  }
+
+  .category-filter .btn {
+    padding-inline: var(--space-2);
+  }
+
+  .category-filter__more summary {
+    padding: var(--space-2) var(--space-1);
+    line-height: var(--leading-ui);
+  }
+}
+
 .category-empty {
   display: grid;
   justify-items: start;

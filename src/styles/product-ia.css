@@ -103,6 +103,12 @@
   font-size: var(--size-caption);
 }
 
+@media (max-width: 37.49rem) {
+  .experience-page { gap: var(--space-4); }
+  .experience-case { padding: var(--space-4); }
+  .experience-case blockquote { padding-block: var(--space-3); }
+}
+
 @media (min-width: 64rem) {
   .experience-page {
     grid-template-columns: 2fr 3fr;
