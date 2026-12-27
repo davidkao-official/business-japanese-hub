@@ -557,6 +557,28 @@ describe('Business Reading source notes', () => {
     expect(screen.getAllByRole('img', { name: /^注\d$/ }).map((note) => note.textContent)).toEqual(['①', '②', '③'])
   })
 
+  it('labels the source only with logic points it contains verbatim, and leaves the source and the analysis intact', () => {
+    renderArticle()
+    const labels = [...document.querySelectorAll('.reading-material .reading-material__logic li')]
+    expect(labels.map((label) => label.textContent)).toEqual(['現状と課題'])
+    expect(labels[0]).toHaveAttribute('lang', 'ja')
+    expect(labels[0]!.closest('.reading-material__block')!.querySelector('p')!.textContent!.replace('①', '')).toContain('問い合わせへの回答に平均三日を要している。')
+    expect(sourceText()).toBe(sampleReadingItem.japaneseMaterial.text)
+    expect(triggers().map((trigger) => trigger.textContent)).toEqual(['問い合わせ①', '担当部署②', '安定させる③'])
+    expect([...document.querySelectorAll('.reading-logic h3')].map((heading) => heading.textContent)).toEqual(['現状と課題', '施策と効果'])
+  })
+
+  it('shows no source label for logic text that is repeated in the source', () => {
+    renderArticle({
+      ...sampleReadingItem,
+      japaneseMaterial: { kind: 'original', text: '回答時間を短縮する。\n\n回答時間を短縮する。' },
+      vocabulary: [],
+      logicAnalysis: [{ label: '効果', japaneseText: '回答時間を短縮する。', explanationJa: '同じ文が二度現れます。' }],
+    })
+    expect(document.querySelector('.reading-material__logic')).toBeNull()
+    expect(sourceText()).toBe('回答時間を短縮する。\n\n回答時間を短縮する。')
+  })
+
   it('leaves a term that is not in the source verbatim unmarked but still listed', () => {
     const [first, ...rest] = sampleReadingItem.vocabulary
     renderArticle({ ...sampleReadingItem, vocabulary: [{ ...first!, term: '問合せ' }, ...rest] })

@@ -161,6 +161,28 @@ describe('bounded layout and typography regressions', () => {
   })
 })
 
+describe('editorial source and explanation type', () => {
+  it('sets the home specimen explanation at body size beside its key phrase', () => {
+    withRules(['home.css'], (rules) => {
+      const explanation = declarations(rules, '.home-specimen__explanation > p:last-child')
+      expect(explanation.get('font-size')).toBe('var(--size-body)')
+      expect(explanation.get('line-height')).toBe('var(--leading-ja)')
+      expect(declarations(rules, '.home-specimen blockquote').get('font-size')).toBe('var(--size-material-key)')
+    })
+  })
+
+  it('keeps reading logic labels a wrapping caption that is not a marker', () => {
+    withRules(['reading.css'], (rules) => {
+      const label = declarations(rules, '.reading-material__logic')
+      expect(label.get('font-size')).toBe('var(--size-caption)')
+      expect(label.get('flex-wrap')).toBe('wrap')
+      expect(label.get('overflow-wrap')).toBe('anywhere')
+      expect(label.has('background')).toBe(false)
+      expect(label.has('background-color')).toBe(false)
+    })
+  })
+})
+
 describe('purchase CTA rows', () => {
   it('top-aligns CTA rows that hold a purchase CTA so its status note cannot push siblings down', () => {
     const shop = readStyle('shop.css')

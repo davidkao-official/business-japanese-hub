@@ -6,7 +6,7 @@ import { useStrings } from '../i18n/strings'
 import { useMembershipAccess } from '../lib/membership/MembershipAccessContext'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { ReaderDialog } from '../reader/ReaderDialog'
-import { annotateSource, noteMark } from '../reading/annotate'
+import { annotateSource, locateLogicLabels, noteMark } from '../reading/annotate'
 import { fetchReadingPayload } from '../reading/client'
 import { fetchReadingSave, removeReadingSave, saveReadingItem } from '../reading/savesClient'
 import type { ReadingSave, ReadingSaveError, ReadingSaveMutationResult, ReadingSaveResult } from '../reading/savesClient'
@@ -166,10 +166,10 @@ function ReadingMetadata({ entry }: { entry: ReadingCatalogEntry }) {
 
 function ReadingArticle({ item, saveControl }: { item: ReadingRuntimeItem; saveControl?: ReactNode }) {
   const strings = useStrings()
-  const source = useMemo(
-    () => annotateSource(splitParagraphs(item.japaneseMaterial.text), item.vocabulary.map((word) => word.term)),
-    [item],
-  )
+  const source = useMemo(() => {
+    const paragraphs = splitParagraphs(item.japaneseMaterial.text)
+    return { ...annotateSource(paragraphs, item.vocabulary.map((word) => word.term)), logicLabels: locateLogicLabels(paragraphs, item.logicAnalysis) }
+  }, [item])
   const [openNote, setOpenNote] = useState<number | null>(null)
   const closeNote = useCallback(() => setOpenNote(null), [])
   const openWord = openNote === null ? undefined : item.vocabulary[source.notes.indexOf(openNote)]
@@ -215,7 +215,13 @@ function ReadingArticle({ item, saveControl }: { item: ReadingRuntimeItem; saveC
         <section className="reading-material" aria-labelledby="reading-material-title">
           <h2 id="reading-material-title">{strings.reading.japaneseMaterial}</h2>
           {source.paragraphs.map((segments, index) => (
-            <p key={index} lang="ja">
+            <div className="reading-material__block" key={index}>
+            {source.logicLabels[index]!.length > 0 && (
+              <ul className="reading-material__logic" aria-label={strings.reading.logic}>
+                {source.logicLabels[index]!.map((label) => <li key={label} lang="ja">{label}</li>)}
+              </ul>
+            )}
+            <p lang="ja">
               {segments.map(({ text, note }, position) => note === undefined ? text : (
                 <button
                   key={position}
@@ -229,6 +235,7 @@ function ReadingArticle({ item, saveControl }: { item: ReadingRuntimeItem; saveC
                 </button>
               ))}
             </p>
+            </div>
           ))}
         </section>
 

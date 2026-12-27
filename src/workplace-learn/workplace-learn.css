@@ -85,6 +85,18 @@
 .workplace-learn__save { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); max-width: var(--workplace-content-width); margin: 0 0 var(--space-5); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); background: var(--color-surface-muted); }
 .workplace-learn__save-label { margin: 0; color: var(--color-text); font-size: var(--text-sm); font-weight: var(--weight-bold); }
 .workplace-learn__save [role='status'] { flex: 1 1 14rem; margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+/* Lesson tools (§7.5). Below the desktop width the rail dissolves: saving stays under the header, the outline is not shown, and related vocabulary follows the lesson. */
+.workplace-learn__article--lesson { display: flex; flex-direction: column; }
+.workplace-learn__rail { display: contents; }
+.workplace-learn__outline { display: none; }
+.workplace-learn__rail-vocabulary { order: 1; max-width: var(--workplace-content-width); margin-top: var(--space-6); border-top: 1px solid var(--color-border); padding-top: var(--space-4); }
+.workplace-learn__article--lesson > .workplace-learn__related { order: 2; }
+.workplace-learn__rail h2 { margin: 0 0 var(--space-2); }
+.workplace-learn__rail-vocabulary ul { display: grid; gap: var(--space-2); margin: 0; padding-left: 1.2em; }
+.workplace-learn__rail-vocabulary a { color: var(--role-text-link); font-weight: var(--weight-bold); text-underline-offset: .2em; }
+.workplace-learn__outline ol { display: grid; margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--color-border); }
+.workplace-learn__outline a { display: flex; align-items: center; min-height: var(--tap-min); padding: var(--space-1) var(--space-3); color: var(--color-text-muted); font-size: var(--text-sm); text-decoration: none; overflow-wrap: anywhere; }
+.workplace-learn__outline a:hover { color: var(--color-text); text-decoration: underline; text-underline-offset: .2em; }
 .my-learning-workplace-saves__list { display: grid; gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
 .my-learning-workplace-saves__list > li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
 .my-learning-workplace-saves__item { display: grid; gap: var(--space-1); min-width: 0; }
@@ -103,6 +115,23 @@
   }
   .workplace-learn__article > * { grid-column: 1; }
   .workplace-learn__article > .workplace-learn__save { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+  /* One rail for the lesson: save, outline, related vocabulary; it follows the reader below the site header. */
+  .workplace-learn__article--lesson { display: grid; }
+  .workplace-learn__article--lesson > .workplace-learn__rail {
+    display: grid;
+    gap: var(--space-5);
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--site-header-h) + var(--space-4));
+    max-height: calc(100dvh - var(--site-header-h) - var(--space-6));
+    overflow-y: auto;
+  }
+  .workplace-learn__rail .workplace-learn__save { margin: 0; }
+  .workplace-learn__rail h2 { color: var(--color-text-muted); font-size: var(--text-xs); font-weight: var(--weight-bold); }
+  .workplace-learn__outline { display: block; }
+  .workplace-learn__rail-vocabulary { margin-top: 0; border-top: 0; padding-top: 0; }
 }
 
 @media (max-width: 48rem) {
