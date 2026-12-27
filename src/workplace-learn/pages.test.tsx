@@ -285,9 +285,20 @@ describe('Workplace Learn routes and details', () => {
     expect(new Set(sections.map((section) => section.id)).size).toBe(sections.length)
     expect(container.querySelectorAll('nav[aria-label="このレッスンの構成"], .workplace-learn__outline')).toHaveLength(1)
 
-    const vocabulary = within(rail).getByRole('region', { name: getStrings('ja').workplaceLearn.relatedVocabulary })
-    expect(within(vocabulary).getByRole('link', { name: /見込み/ })).toHaveAttribute('href', '/learn/vocabulary/sample-mikomi-estimate')
+    // Related vocabulary follows the lesson in the document, so focus and reading order match the layout at every width.
+    const vocabulary = screen.getByRole('region', { name: getStrings('ja').workplaceLearn.relatedVocabulary })
+    const vocabularyLink = within(vocabulary).getByRole('link', { name: /見込み/ })
+    expect(vocabularyLink).toHaveAttribute('href', '/learn/vocabulary/sample-mikomi-estimate')
     expect(screen.getAllByRole('heading', { name: getStrings('ja').workplaceLearn.relatedVocabulary })).toHaveLength(1)
+    const follows = (earlier: Element, later: Element) => Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING)
+    const header = container.querySelector('.workplace-learn__detail-header')!
+    const body = container.querySelector('.workplace-learn__body')!
+    expect(follows(header, rail)).toBe(true)
+    expect(follows(rail, body)).toBe(true)
+    expect(rail.contains(body)).toBe(false)
+    expect(follows(container.querySelector('.workplace-learn__body textarea')!, vocabularyLink)).toBe(true)
+    expect(follows(body, vocabulary)).toBe(true)
+    expect(body.contains(vocabulary)).toBe(false)
   })
 
   it('shows no vocabulary block in the rail for a lesson without related vocabulary and keeps every outline link live', () => {

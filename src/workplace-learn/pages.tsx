@@ -491,17 +491,25 @@ function WorkplaceArticle({ item, catalogEntries, saveControl }: { item: Workpla
     <article className={item.kind === 'lesson' ? 'workplace-learn__article workplace-learn__article--lesson' : 'workplace-learn__article'}>
       <DetailPreview entry={{ schemaVersion: item.schemaVersion, kind: item.kind, id: item.id, slug: item.slug, title: item.title, titleLanguage: item.titleLanguage, lead: item.lead, leadLanguage: item.leadLanguage, category: item.category, tags: item.tags, access: item.access, ...(item.sampleLabel ? { sampleLabel: item.sampleLabel } : {}) }} strings={strings} />
       {item.kind === 'lesson'
-        ? <aside className="workplace-learn__rail" aria-label={strings.workplaceLearn.lessonTools}>
-            {saveControl}
-            <nav className="workplace-learn__outline" aria-labelledby="workplace-lesson-outline-title">
-              <h2 id="workplace-lesson-outline-title">{strings.workplaceLearn.lessonOutline}</h2>
-              <ol>{lessonSections(item, strings).map((section) => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}</ol>
-            </nav>
+        ? <>
+            <aside className="workplace-learn__rail" aria-label={strings.workplaceLearn.lessonTools}>
+              {saveControl}
+              <nav className="workplace-learn__outline" aria-labelledby="workplace-lesson-outline-title">
+                <h2 id="workplace-lesson-outline-title">{strings.workplaceLearn.lessonOutline}</h2>
+                <ol>{lessonSections(item, strings).map((section) => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}</ol>
+              </nav>
+            </aside>
+            <div className="workplace-learn__main">
+              {item.sampleLabel && <p className="workplace-learn__sample-note">{strings.workplaceLearn.sampleNote}</p>}
+              <LessonBody item={item} strings={strings} />
+            </div>
             {item.relatedVocabularyIds.length > 0 && <section className="workplace-learn__rail-vocabulary" aria-labelledby="workplace-lesson-vocabulary-title"><h2 id="workplace-lesson-vocabulary-title">{strings.workplaceLearn.relatedVocabulary}</h2><ul>{item.relatedVocabularyIds.map((id) => { const vocab = related(id); return <li key={id}>{vocab?.kind === 'vocabulary' ? <Link to={`/learn/vocabulary/${vocab.slug}`} lang={vocab.titleLanguage}>{vocab.title} →</Link> : <span className="workplace-learn__related-unavailable">{strings.workplaceLearn.relatedUnavailable}</span>}</li> })}</ul></section>}
-          </aside>
-        : saveControl}
-      {item.sampleLabel && <p className="workplace-learn__sample-note">{strings.workplaceLearn.sampleNote}</p>}
-      {item.kind === 'lesson' ? <LessonBody item={item} strings={strings} /> : <VocabularyBody item={item} catalogEntries={catalogEntries} strings={strings} />}
+          </>
+        : <>
+            {saveControl}
+            {item.sampleLabel && <p className="workplace-learn__sample-note">{strings.workplaceLearn.sampleNote}</p>}
+            <VocabularyBody item={item} catalogEntries={catalogEntries} strings={strings} />
+          </>}
       {links.length > 0 && <nav className="workplace-learn__related" aria-label={strings.workplaceLearn.related}><h2>{strings.workplaceLearn.related}</h2><ul>{links.map(({ link, href }) => <li key={`${link.kind}:${link.targetId}`}>{href ? <Link to={href} lang={link.labelLanguage}>{link.label} <span aria-hidden="true">→</span></Link> : <span className="workplace-learn__related-unavailable"><span lang={link.labelLanguage}>{link.label}</span> · {strings.workplaceLearn.relatedUnavailable}</span>}</li>)}</ul></nav>}
     </article>
   )
