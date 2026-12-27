@@ -207,6 +207,7 @@ button {
 }
 
 .career-game-login input {
+  min-width: 0;
   min-height: var(--control-min-h);
   padding: var(--space-2) var(--space-3);
   border: var(--stroke-thin) solid var(--game-rule);
