@@ -64,12 +64,44 @@
   display: grid;
   width: min(100%, var(--measure-reading));
   gap: var(--space-4);
-  padding: var(--space-5);
-  border: var(--stroke-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-elevated);
-  box-shadow: var(--shadow-md);
+  padding: var(--space-4);
+  border: var(--stroke-thin) solid var(--role-border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
   color: var(--color-text);
+}
+
+/* Only the anchored popup is elevated; a form in the page flow stays flat. */
+.account-control__panel > .auth-panel {
+  padding: var(--space-5);
+  box-shadow: var(--shadow-menu);
+}
+
+.book-access-notice .account-control__panel > .auth-panel {
+  padding: var(--space-4);
+  box-shadow: none;
+}
+
+.auth-panel__heading strong {
+  font-size: var(--size-title-3);
+  line-height: var(--leading-tight);
+}
+
+.auth-panel__error {
+  margin: 0;
+  color: var(--state-error-fg);
+  font-size: var(--size-ui);
+  line-height: var(--leading-relaxed);
+}
+
+.auth-panel .notice {
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+
+/* Mode switch and cancel are secondary: quieter than the submit action. */
+.auth-panel__actions .btn--ghost {
+  color: var(--role-text-secondary);
 }
 
 .auth-panel__heading,
@@ -102,6 +134,13 @@
     max-width: 100%;
     padding-inline: 0;
     font-size: var(--text-sm);
+    white-space: normal;
+    text-align: center;
+  }
+
+  .auth-panel,
+  .account-control__panel > .auth-panel {
+    padding: var(--space-3);
   }
 }
 

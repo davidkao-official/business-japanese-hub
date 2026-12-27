@@ -12,6 +12,15 @@ describe('Plus membership presentation styles', () => {
     expect(plusCss).not.toMatch(/#[0-9a-f]{3,8}/i)
   })
 
+  it('shows the billing status as a flat tag and keeps inline sign-in off a second card', () => {
+    const status = plusCss.match(/\.plus-price__status\s*\{([^}]*)\}/)?.[1] ?? ''
+    expect(status).toContain('background: var(--color-surface-muted)')
+    expect(status).not.toMatch(/border:|box-shadow|cursor/)
+    expect(plusCss).toMatch(/\.plus-price__status--open\s*\{[^}]*background:\s*var\(--color-accent-soft\)/)
+    expect(plusCss).toMatch(/\.plus-checkout \.auth-panel,\s*\.plus-access \.auth-panel\s*\{[^}]*border:\s*0;[^}]*background:\s*transparent/s)
+    expect(plusCss).not.toContain('box-shadow')
+  })
+
   it('keeps explicit mobile, focus, and reduced-motion contracts', () => {
     expect(plusCss).toContain('@media (max-width: 47.99rem)')
     expect(plusCss).toContain(':focus-visible')

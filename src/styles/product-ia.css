@@ -234,19 +234,35 @@
 
 .my-learning-reading-saves__list .btn { justify-self: end; }
 
-.my-learning-page__state {
-  padding-block: var(--space-6);
-  border-block: var(--stroke-thin) solid var(--color-border);
+/* StatePanel (design-system §6, §8): one solid inset panel per state. */
+.my-learning-page__state,
+.my-learning-page__next--empty {
+  padding: var(--space-5);
+  border: var(--stroke-thin) solid var(--role-border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-inset);
+}
+
+.my-learning-page__state h2,
+.my-learning-page__next--empty h2 {
+  font-size: var(--size-title-3);
+  line-height: var(--leading-tight);
 }
 
 .my-learning-page .btn {
   justify-self: start;
 }
 
-/* In the page flow the login form is a flat sheet, like every other card. */
+/* The state panel is the surface; the login form sits on it without a second card. */
 .my-learning-page__state > .auth-panel {
-  border-color: var(--role-border-subtle);
-  box-shadow: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* The panel title already says ログイン; the sign-up title stays visible. */
+.my-learning-page__state > .auth-panel[data-mode='sign-in'] > .auth-panel__heading {
+  display: none;
 }
 
 .my-learning-page__state > .page__action {
@@ -254,6 +270,17 @@
 }
 
 @media (max-width: 47.99rem) {
+  .my-learning-page__state,
+  .my-learning-page__next--empty {
+    padding: var(--space-4);
+  }
+
+  .my-learning-page__state .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
   .my-learning-page__review-list li,
   .my-learning-page__recent-list li,
   .my-learning-reading-saves__list li {

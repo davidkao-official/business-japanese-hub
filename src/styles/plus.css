@@ -44,8 +44,26 @@
   background: var(--color-surface);
 }
 
+/* Billing status is a fact about the price, not a control: a quiet flat tag. */
 .plus-price__status {
-  font-weight: var(--weight-bold);
+  justify-self: start;
+  margin-block-start: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-chip);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: var(--size-caption);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+}
+
+.plus-price__status--open {
+  background: var(--color-accent-soft);
+  color: var(--role-accent-foreground);
+}
+
+.plus-price__disclosure {
+  font-size: var(--size-ui);
 }
 
 .plus-price__amount {
@@ -115,6 +133,24 @@
 
 .plus-checkout .btn {
   justify-self: start;
+}
+
+.plus-checkout h3 {
+  font-size: var(--size-title-3);
+  line-height: var(--leading-tight);
+}
+
+.plus-checkout + .plus-checkout {
+  padding-block-start: var(--space-4);
+  border-top: var(--stroke-thin) solid var(--color-border);
+}
+
+/* Inline sign-in sits on its section or access card without a second card. */
+.plus-checkout .auth-panel,
+.plus-access .auth-panel {
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .plus-cancel__notice {
@@ -341,7 +377,22 @@
 
 @media (max-width: 47.99rem) {
   .plus-page {
-    gap: var(--space-7);
+    gap: var(--space-6);
+  }
+
+  .plus-hero {
+    gap: var(--space-5);
+  }
+
+  .plus-availability,
+  .plus-audience {
+    padding-block: var(--space-5);
+  }
+
+  .plus-checkout .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
   }
 
   .plus-price,
@@ -361,7 +412,6 @@
     padding-inline: var(--space-3);
   }
 
-  .plus-access .auth-panel,
   .plus-access .auth-panel__actions .btn {
     padding-inline: var(--space-2);
   }

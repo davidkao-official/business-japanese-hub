@@ -291,8 +291,8 @@ html[data-reader-theme] {
 }
 
 .reader-chapter-header__title {
-  font-size: 2em;
-  line-height: 1.3;
+  font-size: 1.6em;
+  line-height: 1.4;
   letter-spacing: normal;
   text-wrap: balance;
 }
@@ -326,12 +326,12 @@ html[data-reader-theme] {
 }
 
 .reader-blocks h2.reader-heading {
-  font-size: 1.4em;
+  font-size: 1.3em;
   line-height: 1.45;
 }
 
 .reader-blocks h3.reader-heading {
-  font-size: 1.18em;
+  font-size: 1.15em;
   line-height: 1.5;
 }
 

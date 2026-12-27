@@ -309,6 +309,32 @@ describe('Reader design contract', () => {
     expect(editorial).not.toMatch(/:root\[data-reader-theme=.*--reader-(?:bg|text|accent)/s)
   })
 
+  it('gives light and dark paper the app family values as literals, and keeps sepia its own', () => {
+    const paper = (name: string) => tokensCss.match(new RegExp(`--reader-${name}:\\s*(#[\\da-f]{6});`, 'i'))?.[1]
+    const pairs = [
+      ['bg', 'role-surface-content'], ['text', 'role-text-primary'], ['muted', 'role-text-secondary'],
+      ['border', 'role-border-subtle'], ['border-strong', 'role-border-control'],
+      ['accent', 'role-accent-foreground'], ['accent-soft', 'role-accent-background'],
+    ] as const
+    for (const theme of ['light', 'dark'] as const) {
+      for (const [reader, role] of pairs) {
+        expect(paper(`${theme}-${reader}`), `${theme} ${reader}`).toBe(themeRoleValue(role, theme))
+      }
+    }
+    expect(paper('sepia-bg')).toBe('#f1e7d3')
+    expect(paper('sepia-text')).toBe('#332f29')
+  })
+
+  it('keeps the chapter title near the app title scale with smaller subordinate headings', () => {
+    const em = (pattern: RegExp) => Number((tokensCss + readerCss).match(pattern)?.[1])
+    const title = em(/--reader-chapter-title-size:\s*([\d.]+)em/)
+    const h2 = em(/\.reader-blocks h2\.reader-heading\s*\{\s*font-size:\s*([\d.]+)em/)
+    const h3 = em(/\.reader-blocks h3\.reader-heading\s*\{\s*font-size:\s*([\d.]+)em/)
+    expect(title).toBeLessThanOrEqual(1.75)
+    expect(h2).toBeLessThan(title)
+    expect(h3).toBeLessThan(h2)
+  })
+
   it('keeps the Reader responsive geometry and avoids the §7 anti-patterns', () => {
     expect(readerCss).toContain('@media (min-width: 64rem)')
     expect(readerCss).toContain('@media (min-width: 80rem)')

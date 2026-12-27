@@ -68,6 +68,7 @@ export function AuthPanel({ onAuthenticated, onCancel, showPurchaseIntro = false
   return (
     <section
       className="auth-panel"
+      data-mode={mode}
       aria-busy={status === 'pending'}
       aria-label={mode === 'sign-in' ? strings.auth.signIn : strings.auth.createAccount}
     >
