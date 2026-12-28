@@ -85,7 +85,7 @@
 .workplace-learn__save { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); max-width: var(--workplace-content-width); margin: 0 0 var(--space-5); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); background: var(--color-surface-muted); }
 .workplace-learn__save-label { margin: 0; color: var(--color-text); font-size: var(--text-sm); font-weight: var(--weight-bold); }
 .workplace-learn__save [role='status'] { flex: 1 1 14rem; margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
-/* Lesson tools (§7.5). Source order is the reading order: saving under the header, then the lesson, then related vocabulary. Below the desktop width the outline is not shown. */
+/* Lesson tools (§7.5). Source order: header, saving, the lesson, related vocabulary. Below the desktop width the outline is not shown and saving is placed after the learning content. */
 .workplace-learn__outline { display: none; }
 .workplace-learn__rail-vocabulary { margin-top: var(--space-6); border-top: 1px solid var(--color-border); padding-top: var(--space-4); }
 .workplace-learn__rail h2,
@@ -127,6 +127,17 @@
   .workplace-learn__outline { display: block; }
 }
 
+/* Below the rail width the definition or lesson comes first; saving follows it, before the related links. */
+@media (max-width: 63.99rem) {
+  .workplace-learn__article { display: flex; flex-direction: column; }
+  .workplace-learn__article > .workplace-learn__save,
+  .workplace-learn__article > .workplace-learn__rail { order: 1; margin-block-start: var(--space-6); }
+  .workplace-learn__article > .workplace-learn__rail > .workplace-learn__save,
+  .workplace-learn__article > .workplace-learn__save { margin-block-end: 0; }
+  .workplace-learn__article > .workplace-learn__rail-vocabulary { order: 2; }
+  .workplace-learn__article > .workplace-learn__related { order: 3; }
+}
+
 @media (max-width: 48rem) {
   .workplace-learn__intro { margin-block-end: 0; }
   .workplace-learn__catalog { padding-block-start: var(--space-3); }
@@ -135,6 +146,8 @@
   .workplace-learn__browse-links { align-items: flex-start; flex-direction: column; }
   .workplace-learn__browse-links a + a { margin-left: 0; }
   .workplace-learn__vocabulary-body dl > div { grid-template-columns: 1fr; gap: var(--space-1); }
+  .workplace-learn__detail-header { margin-block-end: var(--space-4); }
+  .workplace-learn__sample-note { margin-block-end: var(--space-4); padding: var(--space-2) var(--space-3); font-size: var(--text-xs); }
   .workplace-learn__save { align-items: flex-start; flex-direction: column; }
   /* The desktop width basis must not become a 14rem height in a column. */
   .workplace-learn__save [role='status'] { flex: 0 1 auto; }

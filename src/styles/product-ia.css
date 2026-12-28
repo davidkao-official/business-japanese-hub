@@ -356,6 +356,59 @@
   gap: var(--space-1);
 }
 
+/* Legacy access states share the My Learning StatePanel: one inset surface,
+   one sign-in heading, and the public-materials link set apart from the form. */
+.legacy-access {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  max-inline-size: var(--measure-reading);
+  padding: var(--space-5);
+  border: var(--stroke-thin) solid var(--role-border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-inset);
+}
+
+.legacy-access > div {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.legacy-access h2 {
+  font-size: var(--size-title-3);
+  line-height: var(--leading-tight);
+}
+
+.legacy-access p {
+  color: var(--color-text-muted);
+}
+
+.legacy-access > .auth-panel {
+  justify-self: stretch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* The panel title already asks for ログイン; the sign-up title stays visible. */
+.legacy-access > .auth-panel[data-mode='sign-in'] > .auth-panel__heading {
+  display: none;
+}
+
+.legacy-access > .btn {
+  margin-block-start: var(--space-2);
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+@media (max-width: 47.99rem) {
+  .legacy-access {
+    padding: var(--space-4);
+  }
+}
+
 .learning-unit-page__sequence {
   padding-block: var(--space-4);
   border-block: var(--stroke-thin) solid var(--color-border);
@@ -606,18 +659,36 @@
   border: 0;
 }
 
+/* A compact guest notice: the first choice must stay above the action bar. */
 .web-test-hub__sample-notice {
   display: grid;
   min-inline-size: 0;
-  gap: var(--space-3);
-  padding: var(--space-5);
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
   border: var(--stroke-thin) solid var(--color-border);
   border-inline-start: var(--space-1) solid var(--color-accent);
   background: var(--color-surface-muted);
+  font-size: var(--size-ui);
+  line-height: var(--leading-ui);
+}
+
+.web-test-hub__sample-notice h2 {
+  font-size: var(--size-ui);
+  line-height: var(--leading-ui);
 }
 
 .web-test-hub__sample-notice p {
   color: var(--color-text-muted);
+}
+
+.web-test-hub__sample-auth[open] {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* The notice introduces the question below it, so the two sit closer than page sections. */
+.web-test-hub__sample-notice + .web-test-hub__runner {
+  margin-block-start: calc(var(--space-4) - var(--space-7));
 }
 
 .web-test-hub__sample-auth summary {
@@ -796,6 +867,11 @@
     background: var(--role-surface-chrome);
   }
 
+  /* One line at 390px, so the bar leaves room for a whole choice. */
+  .web-test-hub__actionbar > .web-test-hub__save-status {
+    font-size: var(--size-caption);
+  }
+
   /* An open sign-in form needs the page, not half of the screen. */
   .web-test-hub__actionbar:has(details[open]) {
     position: static;
@@ -946,6 +1022,7 @@
 
 @media (max-width: 63.99rem) {
   .web-test-hub__runner {
+    gap: var(--space-4);
     padding: var(--space-4);
   }
 }

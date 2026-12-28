@@ -894,12 +894,12 @@ function FreeSampleNotice({ noticeRef, signedIn, count, mixed = false }: { notic
       <p>{signedIn ? ui.webSampleSignedInBody(count, mixed) : ui.webSampleSignedOutBody(count, mixed)}</p>
       {signedIn
         ? <Link className="page__action btn btn--secondary" to="/my-learning">{ui.webSampleOpenMyLearning}</Link>
-        : <SignInDetails label={ui.webSampleSignInToSave} note={ui.webSampleSignInRestarts} />}
+        : <SignInDetails label={ui.webSampleSignInToSave} note={<>{ui.webSampleSignInBenefit}<br />{ui.webSampleSignInRestarts}</>} />}
     </section>
   )
 }
 
-function SignInDetails({ label, note, onAuthenticated }: { label: string; note?: string; onAuthenticated?: () => void }) {
+function SignInDetails({ label, note, onAuthenticated }: { label: string; note?: ReactNode; onAuthenticated?: () => void }) {
   const detailsRef = useRef<HTMLDetailsElement>(null)
   return <details
     ref={detailsRef}
