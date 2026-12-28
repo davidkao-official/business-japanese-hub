@@ -140,10 +140,47 @@ describe('Issue #72 About public contract', () => {
     expect(pageText).toContain('その後、MBAを取得するために日本へ留学しました。')
     expect(pageText).toContain('日本の四大会計事務所の一つでコンサルティングに携わるようになってからは')
     expect(pageText).toContain("N1に合格することと、日本で日本語を使って働けることの間には、まだ長い道のりがあります。")
+  })
 
-    expect(FOUNDER_PROFILE.heading).toBe('創辦人｜David Kao')
-    expect(COFOUNDER_PROFILE.heading).toBe('共同創辦人｜塔奇巧克力（TachikoChoko）')
-    expect(FOUNDER_PROFILE.credentials).toContain('於日本取得 MBA（工商管理碩士）')
-    expect(COFOUNDER_PROFILE.credentials).toContain('現居東京，並於東京的語言學校學習日文')
+  it('renders both profiles in Japanese with separately marked language names', () => {
+    renderAppAt('/about')
+
+    for (const profile of [FOUNDER_PROFILE, COFOUNDER_PROFILE]) {
+      const card = screen.getByRole('heading', { level: 3, name: profile.text.ja.heading }).closest('article')!
+      expect(card).toHaveAttribute('lang', 'ja')
+      expect(within(card).getAllByRole('listitem').map((item) => item.textContent)).toEqual(profile.text.ja.credentials)
+    }
+    const names = FOUNDER_PROFILE.languages!.map(({ label }) => screen.getByText(label))
+    expect(names.map((name) => [name.textContent, name.lang])).toEqual([
+      ['繁體中文', 'zh-TW'], ['日本語', 'ja'], ['English', 'en'],
+    ])
+  })
+
+  it('keeps the approved Traditional Chinese profiles verbatim', () => {
+    expect(FOUNDER_PROFILE.text['zh-TW']).toEqual({
+      heading: '創辦人｜David Kao',
+      credentials: [
+        '高中時期通過 JLPT N1',
+        '通過台灣國家考試，取得日語導遊、日語領隊資格',
+        '大學期間累積日文家教及中日口譯經驗',
+        '於日本取得 MBA（工商管理碩士）',
+        '四大日本法人 Business Consultant 經歷',
+        '透過日本高度人才制度取得日本永久居留資格',
+      ],
+    })
+    expect(COFOUNDER_PROFILE.text['zh-TW']).toEqual({
+      heading: '共同創辦人｜塔奇巧克力（TachikoChoko）',
+      credentials: [
+        '曾於直播平台「初樂（TrueLoveLive）」擔任後端工程師',
+        '曾於冰角工作室擔任後端 Lead，主要負責後端系統開發',
+        '長期關注資料庫效能優化、查詢速度與系統架構等後端工程議題',
+        '名字中的「塔奇」取自《攻殼機動隊》的塔奇克馬',
+        '現居東京，並於東京的語言學校學習日文',
+        '以工程師與日語學習者的雙重視角，參與 Business Japanese Hub 的產品與技術開發',
+      ],
+    })
+    for (const profile of [FOUNDER_PROFILE, COFOUNDER_PROFILE]) {
+      expect(profile.text.ja.credentials).toHaveLength(profile.text['zh-TW'].credentials.length)
+    }
   })
 })

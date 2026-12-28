@@ -26,3 +26,24 @@ describe('Workplace Learn save panel layout (#191)', () => {
     }
   })
 })
+
+describe('Workplace Learn alignment', () => {
+  it('starts the title, lead, categories and items on one edge', () => {
+    const style = document.createElement('style')
+    style.textContent = css
+    document.head.append(style)
+    try {
+      const rules = Array.from(style.sheet!.cssRules).filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule)
+      for (const selector of ['.workplace-learn__intro', '.workplace-learn__catalog', '.workplace-learn__detail-header', '.workplace-learn__article > *', '.workplace-learn__save']) {
+        const matching = rules.filter((rule) => rule.selectorText === selector)
+        expect(matching.length, selector).toBeGreaterThan(0)
+        for (const rule of matching) {
+          expect(rule.style.getPropertyValue('margin-left'), selector).not.toBe('auto')
+          expect(`${rule.style.getPropertyValue('margin')} ${rule.style.getPropertyValue('margin-inline')}`, selector).not.toContain('auto')
+        }
+      }
+    } finally {
+      style.remove()
+    }
+  })
+})

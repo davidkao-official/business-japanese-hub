@@ -60,6 +60,7 @@ export function SpiExplainerPage() {
         <p className="spi-explainer__eyebrow" lang={getActiveLocale()}>{ui.spiExplainerHeroEyebrow}</p>
         <h1 id="spi-explainer-title">{ui.spiExplainerHeroTitle}</h1>
         <p className="spi-explainer__dek">{ui.spiExplainerHeroDescription}</p>
+        <Link className="btn spi-explainer__sample-cta" to="/practice/web-test/spi">{ui.spiExplainerSampleCta}</Link>
         <p>{ui.spiExplainerCareerChangeIntroduction}</p>
         <DavidCallout accessibleName={ui.spiExplainerSelectionImpactAccessibleName}>
           <p>{ui.spiExplainerPreparationAnecdote}</p>

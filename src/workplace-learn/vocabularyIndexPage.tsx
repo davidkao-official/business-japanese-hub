@@ -13,7 +13,7 @@ export function WorkplaceVocabularyIndexPage({ catalogEntries = workplaceLearnCa
   return (
     <section className="page workplace-learn" aria-labelledby="workplace-vocabulary-index-title">
       <Link className="workplace-learn__back" to="/learn">← {strings.workplaceLearn.backToLearn}</Link>
-      <div className="workplace-learn__intro workplace-learn__intro--compact">
+      <div className="workplace-learn__intro">
         <p className="workplace-learn__eyebrow">{strings.workplaceLearn.vocabularyLabel}</p>
         <h1 className="page__title" id="workplace-vocabulary-index-title">{strings.workplaceLearn.vocabularyIndexTitle}</h1>
         <p className="page__lead">{strings.workplaceLearn.vocabularyIndexLead}</p>

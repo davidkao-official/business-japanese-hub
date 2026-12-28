@@ -32,7 +32,7 @@ export function LegacyLearningAccessNotice({ kind }: {
         : [ui.legacyNotOwnedTitle, ui.legacyNotOwnedBody]
 
   return (
-    <section aria-labelledby={headingId} aria-busy={kind === 'checking'} data-legacy-access={kind}>
+    <section className="legacy-access" aria-labelledby={headingId} aria-busy={kind === 'checking'} data-legacy-access={kind}>
       <div role={kind === 'unavailable' ? 'alert' : 'status'}>
         <h2 id={headingId}>{copy[0]}</h2>
         <p>{copy[1]}</p>

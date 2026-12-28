@@ -82,6 +82,7 @@ describe('My Learning page', () => {
     renderWithAppProviders(<MyLearningPage />)
 
     await waitFor(() => expect(screen.getByRole('heading', { name: "ログインして学習記録を確認" })).toBeInTheDocument())
+    expect(screen.getAllByText(/保存は.*完了を示すものではありません/)).toHaveLength(1)
     expect(screen.getByRole('link', { name: "Web テストを練習する" })).toHaveAttribute('href', '/practice/web-test')
   })
 

@@ -268,7 +268,7 @@ describe('dual-frontend build topology', () => {
     expect(builtAssetReferences(careerGameHtml)).toEqual(
       expect.arrayContaining([expect.stringMatching(/\.js$/), expect.stringMatching(/\.css$/)]),
     )
-    expect(libraryHtml).toContain('<title>ビジネス日本語ハブ</title>')
+    expect(libraryHtml).toContain('<title>Business Japanese Hub｜ビジネス日本語ハブ</title>')
     expect(careerGameHtml).toContain('<title>キャリアゲーム | Business Japanese Hub</title>')
     expectBuildIdentity(libraryOutput, libraryHtml, 'library')
     expectBuildIdentity(careerGameOutput, careerGameHtml, 'career-game')

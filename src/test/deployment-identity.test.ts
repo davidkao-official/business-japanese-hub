@@ -21,7 +21,7 @@ function libraryHtml(
 <html>
   <head>
     <meta name="bjh-build" content="library:${commitSha}" />
-    <title>ビジネス日本語ハブ</title>
+    <title>Business Japanese Hub｜ビジネス日本語ハブ</title>
     <link rel="stylesheet" href="${assetPath}/${assetPrefix}.css" />
   </head>
   <body>

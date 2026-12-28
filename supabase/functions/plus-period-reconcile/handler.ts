@@ -69,15 +69,15 @@ export async function handlePlusPeriodReconcile(
   let failed = 0;
   const startedAt = now().getTime();
 
-  const updateStatus = async (merchantTradeNo: string, status: string): Promise<void> => {
-    const result = await db.rpc('set_plus_ecpay_order_status', {
+  const endOrder = async (merchantTradeNo: string, expectedStatus: 'pending' | 'active'): Promise<void> => {
+    const result = await db.rpc('end_plus_ecpay_order_if_status', {
       p_merchant_trade_no: merchantTradeNo,
-      p_status: status,
+      p_expected_status: expectedStatus,
     });
     if (result.error) {
       failed++;
       log.error(
-        { merchantTradeNo, status, error: result.error.message },
+        { merchantTradeNo, expectedStatus, error: result.error.message },
         'plus period order status update failed',
       );
     }
@@ -111,7 +111,7 @@ export async function handlePlusPeriodReconcile(
     if (read.kind === 'failed') {
       failed++;
       if (stalePending && await stopPlusEcpayOrder({ env, db, log, transport, now }, order.merchant_trade_no)) {
-        await updateStatus(order.merchant_trade_no, 'ended');
+        await endOrder(order.merchant_trade_no, 'pending');
       }
       continue;
     }
@@ -142,7 +142,7 @@ export async function handlePlusPeriodReconcile(
         (read.authorizations === 0 || ['0', '2', '3'].includes(read.execStatus))
       ) {
         if (await stopPlusEcpayOrder({ env, db, log, transport, now }, order.merchant_trade_no)) {
-          await updateStatus(order.merchant_trade_no, 'ended');
+          await endOrder(order.merchant_trade_no, 'pending');
         } else failed++;
       }
       continue;
@@ -154,7 +154,7 @@ export async function handlePlusPeriodReconcile(
         failed++;
         continue;
       }
-      if (order.status === 'active') await updateStatus(order.merchant_trade_no, 'ended');
+      if (order.status === 'active') await endOrder(order.merchant_trade_no, 'active');
     }
   }
 

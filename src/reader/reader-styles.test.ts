@@ -3,8 +3,9 @@
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { build } from 'vite'
+import { initialReaderSettings } from './readerSettings'
 
 const readerCss = readFileSync(join(process.cwd(), 'src/styles/reader.css'), 'utf8')
 const tokensCss = readFileSync(join(process.cwd(), 'src/styles/tokens.css'), 'utf8')
@@ -69,6 +70,24 @@ describe('Reader/app theme cascade (B1)', () => {
     expect(appCascade).toContain('.reader-shell')
     expect(appCascade).toContain('.reader-topbar')
     expect(appCascade).toContain(':root[data-reader-theme=\'dark\']')
+  })
+
+  it('starts on the effective app theme instead of the system scheme', () => {
+    const root = document.documentElement
+    const previousTheme = root.getAttribute('data-theme')
+    const systemScheme = (dark: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: dark }))
+    try {
+      root.setAttribute('data-theme', 'light')
+      systemScheme(true)
+      expect(initialReaderSettings().theme).toBe('light')
+      root.setAttribute('data-theme', 'dark')
+      systemScheme(false)
+      expect(initialReaderSettings().theme).toBe('dark')
+    } finally {
+      vi.unstubAllGlobals()
+      if (previousTheme === null) root.removeAttribute('data-theme')
+      else root.setAttribute('data-theme', previousTheme)
+    }
   })
 
   for (const appTheme of ['system', 'light', 'dark']) {
@@ -222,9 +241,9 @@ describe('Reader design contract', () => {
     const fixture = document.createElement('div')
     fixture.innerHTML = `<h1 class="book-hero__title">本 <em lang="en">Book</em></h1>
       <h1 class="about-page__title">About <em lang="en">Story</em></h1>
-      <main class="concept-c-home"><h1>Home <em lang="zh-TW">首頁</em></h1></main>
+      <section class="home"><h1 class="home-hero__title">Home <em lang="zh-TW">首頁</em></h1></section>
       <section class="plus-audience"><h2>Plus <em lang="ko">유료</em></h2></section>
-      <h2 class="learning-modes__title">Learn <em lang="zh-CN">学习</em></h2>
+      <section class="home-section"><h2>Learn <em lang="zh-CN">学习</em></h2></section>
       <section class="reader-shell" data-reader-font="serif"><header class="reader-chapter-header">
         <span class="reader-chapter-header__label">第1章</span></header><article class="reader-main">
         <p>本文 <em lang="en">English</em></p></article><aside class="reader-marginalia">
@@ -232,11 +251,11 @@ describe('Reader design contract', () => {
     document.body.append(fixture)
     try {
       const cases = [
-        ['.book-hero__title', '.book-hero__title em', 'var(--font-serif)', 'var(--font-en)'],
-        ['.about-page__title', '.about-page__title em', 'var(--font-serif)', 'var(--font-en)'],
-        ['.concept-c-home', '.concept-c-home em', 'var(--font-sans)', 'var(--font-zh-hant)'],
-        ['.plus-audience h2', '.plus-audience em', 'var(--font-serif)', 'var(--font-ko)'],
-        ['.learning-modes__title', '.learning-modes__title em', 'var(--font-serif)', 'var(--font-zh-hans)'],
+        ['.book-hero__title', '.book-hero__title em', 'var(--font-sans)', 'var(--font-en)'],
+        ['.about-page__title', '.about-page__title em', 'var(--font-sans)', 'var(--font-en)'],
+        ['.home-hero__title', '.home-hero__title em', 'var(--font-sans)', 'var(--font-zh-hant)'],
+        ['.plus-audience h2', '.plus-audience em', 'var(--font-sans)', 'var(--font-ko)'],
+        ['.home-section h2', '.home-section h2 em', 'var(--font-sans)', 'var(--font-zh-hans)'],
         ['.reader-main', '.reader-main em', 'var(--font-reader-serif)', 'var(--font-en)'],
       ] as const
       for (const [roleSelector, boundarySelector, roleFont, languageFont] of cases) {
@@ -269,11 +288,65 @@ describe('Reader design contract', () => {
     expect(tokensCss).toContain('--reader-gutter-mobile: 1.125rem')
   })
 
+  it('keeps every chapter label readable at 13px whatever the Reader text size', () => {
+    const editorial = readFileSync(join(process.cwd(), 'src/styles/editorial-v2.css'), 'utf8')
+    // One owner: a later stylesheet must not shrink the label again.
+    expect(editorial).not.toContain('.reader-chapter-header__label')
+    const size = (selector: string) => readerCss
+      .match(new RegExp(`(?:^|\\n)\\${selector}\\s*\\{[^}]*?font-size:\\s*([^;]+);`))?.[1]
+    expect(size('.reader-chapter-header__label')).toBe('max(var(--size-caption), 0.8em)')
+    for (const selector of ['.reader-topbar__chapter', '.reader-toc__order', '.reader-marginalia__chapter']) {
+      expect(size(selector), selector).toBe('var(--size-caption)')
+    }
+    // Any other relative size below 0.85em falls under 13px at the small setting.
+    expect(readerCss).not.toMatch(/font-size:\s*0\.(?:[1-7]\d?|8[0-4]?)em/)
+  })
+
   it('keeps Reader palettes out of reader.css and editorial-v2.css', () => {
     expect(readerCss).not.toMatch(/--reader-(?:light|sepia|dark)-/)
     expect(readerCss).not.toMatch(/:root\[data-reader-theme=.*--reader-(?:bg|text|accent)/s)
     const editorial = readFileSync(join(process.cwd(), 'src/styles/editorial-v2.css'), 'utf8')
     expect(editorial).not.toMatch(/:root\[data-reader-theme=.*--reader-(?:bg|text|accent)/s)
+  })
+
+  it('gives light and dark paper the app family values as literals, and keeps sepia its own', () => {
+    const paper = (name: string) => tokensCss.match(new RegExp(`--reader-${name}:\\s*(#[\\da-f]{6});`, 'i'))?.[1]
+    const pairs = [
+      ['bg', 'role-surface-content'], ['text', 'role-text-primary'], ['muted', 'role-text-secondary'],
+      ['border', 'role-border-subtle'], ['border-strong', 'role-border-control'],
+      ['accent', 'role-accent-foreground'], ['accent-soft', 'role-accent-background'],
+    ] as const
+    for (const theme of ['light', 'dark'] as const) {
+      for (const [reader, role] of pairs) {
+        expect(paper(`${theme}-${reader}`), `${theme} ${reader}`).toBe(themeRoleValue(role, theme))
+      }
+    }
+    expect(paper('sepia-bg')).toBe('#f1e7d3')
+    expect(paper('sepia-text')).toBe('#332f29')
+  })
+
+  it('keeps the chapter title near the app title scale with smaller subordinate headings', () => {
+    const em = (pattern: RegExp) => Number((tokensCss + readerCss).match(pattern)?.[1])
+    const title = em(/--reader-chapter-title-size:\s*([\d.]+)em/)
+    const h2 = em(/\.reader-blocks h2\.reader-heading\s*\{\s*font-size:\s*([\d.]+)em/)
+    const h3 = em(/\.reader-blocks h3\.reader-heading\s*\{\s*font-size:\s*([\d.]+)em/)
+    expect(title).toBeLessThanOrEqual(1.75)
+    expect(h2).toBeLessThan(title)
+    expect(h3).toBeLessThan(h2)
+  })
+
+  it('gives the book and chapter their own row when large text leaves the bar too narrow', () => {
+    // Media-query rem follows the browser default font size: 320px at 20px is
+    // 16rem, while 320px and 390px at 16px stay on the compact single row.
+    const start = readerCss.indexOf('@media (max-width: 19.99rem)')
+    expect(start).toBeGreaterThan(-1)
+    const block = readerCss.slice(start, readerCss.indexOf('\n}\n', start))
+    expect(block).toMatch(/\.reader-shell\s*\{[^}]*--reader-topbar-h:/)
+    expect(block).toMatch(/\.reader-topbar__inner\s*\{[^}]*flex-wrap:\s*wrap/)
+    expect(block).toMatch(/\.reader-topbar__meta\s*\{[^}]*order:\s*1;[^}]*flex-basis:\s*100%/)
+    expect(block).not.toMatch(/font-size|min-(?:width|height)|display:\s*none/)
+    expect(tokensCss).toContain('--reader-topbar-h: 3.25rem')
+    expect(readerCss).toMatch(/\.reader-topbar__action\s*\{[^}]*min-width:\s*var\(--control-min-h\);[^}]*min-height:\s*var\(--control-min-h\)/)
   })
 
   it('keeps the Reader responsive geometry and avoids the §7 anti-patterns', () => {
