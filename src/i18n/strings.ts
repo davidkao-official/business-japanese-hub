@@ -90,6 +90,8 @@ export interface AppStrings {
   app: {
     name: string
     tagline: string
+    routeLoadFailed: string
+    reloadPage: string
   }
   nav: {
     main: string
@@ -552,6 +554,8 @@ const ja: AppStrings = {
   app: {
     name: 'Business Japanese Hub',
     tagline: 'ビジネス日本語を学ぶためのプラットフォーム',
+    routeLoadFailed: 'ページを読み込めませんでした。',
+    reloadPage: 'ページを再読み込み',
   },
   nav: {
     main: 'メインナビゲーション',
@@ -1033,6 +1037,8 @@ const en: AppStrings = {
   app: {
     name: 'Business Japanese Hub',
     tagline: 'A platform for learning business Japanese',
+    routeLoadFailed: 'This page could not be loaded.',
+    reloadPage: 'Reload page',
   },
   nav: {
     main: 'Main navigation',
@@ -1514,6 +1520,8 @@ const zhTW: AppStrings = {
   app: {
     name: '商務日語中心',
     tagline: '學習商務日語的平台',
+    routeLoadFailed: '無法載入此頁面。',
+    reloadPage: '重新載入頁面',
   },
   nav: {
     main: '主導覽',
@@ -2001,7 +2009,12 @@ const zhCN: AppStrings = {
     saveSaved: '已保存这篇文章。', saveStale: '先前保存的版本已不再公开。', saveUnavailable: '目前无法确认保存状态。',
     saveRetry: '再试一次', saveAction: '保存文章', removeSave: '取消保存', saveCurrentVersion: '保存当前版本', saveWorking: '处理中…',
   },
-  app: { name: '商务日语中心', tagline: '学习商务日语的平台' },
+  app: {
+    name: '商务日语中心',
+    tagline: '学习商务日语的平台',
+    routeLoadFailed: '无法加载此页面。',
+    reloadPage: '重新加载页面',
+  },
   nav: {
     main: '主导航', home: '首页', library: '我的书库', plus: 'Plus',
     plusName: 'Business Japanese Hub Plus', skipToContent: '跳到主要内容',
