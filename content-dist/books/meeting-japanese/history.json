@@ -29,6 +29,16 @@
       "status": "published",
       "releasedAt": "2026-08-20",
       "createdAt": "2026-11-22T05:22:15.667Z"
+    },
+    {
+      "id": "meeting-japanese@e1-r6-201d630659c3",
+      "slug": "meeting-japanese",
+      "editionNumber": 1,
+      "revision": 6,
+      "contentHash": "201d630659c3c6f099a46f2a3818d503d66f32f2bbb13dad386e60608786eabe",
+      "status": "published",
+      "releasedAt": "2026-08-20",
+      "createdAt": "2026-12-04T14:21:13.018Z"
     }
   ]
 }
