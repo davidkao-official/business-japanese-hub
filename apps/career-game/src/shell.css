@@ -676,6 +676,7 @@ button {
 }
 
 .case-progress {
+  display: grid;
   padding-block-end: var(--space-3);
   overflow-x: auto;
   border-block-end: var(--stroke-thin) solid var(--game-rule);
@@ -683,7 +684,12 @@ button {
   scroll-snap-type: inline mandatory;
 }
 
+/* Stays in place while the steps scroll. The rail is a grid so that this
+ * label's area spans every step, which gives sticky room to hold. */
 .case-progress__label {
+  position: sticky;
+  inset-inline-start: 0;
+  justify-self: start;
   margin: 0 0 var(--space-3);
   color: var(--game-ink-muted);
 }
@@ -1295,6 +1301,7 @@ button {
   }
 
   .case-progress {
+    display: block;
     position: sticky;
     inset-block-start: var(--space-5);
     padding-block-end: 0;

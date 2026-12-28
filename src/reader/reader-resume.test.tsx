@@ -5,7 +5,7 @@
  * deliberate navigation request and must not be overridden by saved state.
  */
 
-import { act, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { Suspense, type ReactElement, type ReactNode } from 'react'
 import { AuthProvider } from '@business-japanese-hub/platform-auth'
 import type { SessionUser } from '@business-japanese-hub/platform-auth'
@@ -24,11 +24,6 @@ import type { ReadingState } from '../lib/persistence/types'
 import type { Book } from '../content/types'
 import { Layout } from '../components/Layout'
 import { ReaderPage } from './ReaderPage'
-
-// These tests chain several full-page renders, so on a busy host one step can
-// outlast the 1s default wait. Only the limits change; passing runs do not slow down.
-configure({ asyncUtilTimeout: 10_000 })
-vi.setConfig({ testTimeout: 30_000 })
 
 const user = { id: 'resume-user', email: 'reader@example.com' }
 const maybeMeetingBook = getBookBySlug('meeting-japanese')

@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom/vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { StrictMode } from 'react'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -744,6 +746,23 @@ describe('Career Game playable slice', () => {
     } finally {
       vi.restoreAllMocks()
     }
+  })
+
+  it('pins the rail label while its steps scroll, and leaves the desktop rail a plain block', () => {
+    const shellCss = readFileSync(join(process.cwd(), 'apps/career-game/src/shell.css'), 'utf8')
+    const [mobile, desktop] = shellCss.split('@media (min-width: 64rem)') as [string, string]
+    const rule = (css: string, selector: string) =>
+      css.match(new RegExp(`\\n\\s*\\${selector} \\{([^}]*)\\}`))?.[1] ?? ''
+
+    // Grid gives the label an area as wide as all the steps; in block layout it
+    // would be only as wide as the viewport and have no room to stick.
+    expect(rule(mobile, '.case-progress')).toMatch(/display:\s*grid/)
+    expect(rule(mobile, '.case-progress')).toMatch(/overflow-x:\s*auto/)
+    const label = rule(mobile, '.case-progress__label')
+    expect(label).toMatch(/position:\s*sticky/)
+    expect(label).toMatch(/inset-inline-start:\s*0/)
+    expect(label).toMatch(/justify-self:\s*start/)
+    expect(rule(desktop, '.case-progress')).toMatch(/display:\s*block/)
   })
 
   it('shows strong, mixed and risky outcomes with their own label and one neutral presentation', async () => {
