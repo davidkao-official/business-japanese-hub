@@ -10,7 +10,7 @@ vi.mock('../lib/persistence/useBookState', async (importOriginal) => {
   return { ...actual, useBookOwned: vi.fn(() => ({ owned: false, loading: false })) }
 })
 
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WorkplaceLearnCatalogEntry, WorkplaceLearnRuntimeItem } from './types'
@@ -145,6 +145,73 @@ describe('Workplace Learn routes and details', () => {
       { initialEntries: ['/learn/vocabulary'] },
     )
     expect(screen.getByText('公開中の職場語彙はありません。')).toBeInTheDocument()
+  })
+
+  function renderLanding(catalogEntries?: readonly WorkplaceLearnCatalogEntry[]) {
+    renderWithAppProviders(
+      <Routes><Route path="/learn" element={<WorkplaceLearnLandingPage catalogEntries={catalogEntries} />} /></Routes>,
+      { initialEntries: ['/learn'] },
+    )
+    return within(screen.getByRole('group', { name: 'カテゴリーで絞り込む' }))
+  }
+  const itemTitles = () => [...document.querySelectorAll('.workplace-learn__item h3')].map((heading) => heading.textContent)
+
+  it('shows real counts before selection and lists categories with material first', () => {
+    const filters = renderLanding()
+    expect(filters.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'すべて 2件', '職場コミュニケーション 1件', '日本の職場語彙 1件',
+      '思考と問題解決 0件', '文書・資料作成 0件', '会議とプロジェクト 0件',
+    ])
+    fireEvent.click(filters.getByRole('button', { name: '日本の職場語彙 1件' }))
+    expect(filters.getByRole('button', { name: '日本の職場語彙 1件' })).toHaveAttribute('aria-pressed', 'true')
+    expect(itemTitles()).toEqual([sampleWorkplaceVocabularyItem.title])
+  })
+
+  it('returns from an empty category to all material and keeps keyboard focus on the filters', () => {
+    const filters = renderLanding()
+    fireEvent.click(filters.getByRole('button', { name: '思考と問題解決 0件' }))
+    expect(screen.getByRole('status')).toHaveTextContent('このテーマの教材は準備中です。')
+    expect(itemTitles()).toEqual([])
+    const showAll = screen.getByRole('button', { name: 'すべて表示する' })
+    showAll.focus()
+    fireEvent.click(showAll)
+    expect(itemTitles()).toHaveLength(2)
+    expect(filters.getByRole('button', { name: 'すべて 2件' })).toHaveFocus()
+    expect(showAll).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['one item', workplaceLearnCatalog.slice(0, 1), 'すべて 1件', '職場コミュニケーション 1件'],
+    ['several items in one category', [
+      ...workplaceLearnCatalog,
+      { ...workplaceLearnCatalog[0]!, id: 'second-lesson', slug: 'second-lesson', title: '二つ目のレッスン' },
+    ], 'すべて 3件', '職場コミュニケーション 2件'],
+  ] as const)('derives counts from a catalog with %s', (_label, entries, all, communication) => {
+    const filters = renderLanding(entries)
+    expect(filters.getByRole('button', { name: all })).toHaveAttribute('aria-pressed', 'true')
+    expect(itemTitles()).toHaveLength(entries.length)
+    expect(filters.getByRole('button', { name: communication })).toBeInTheDocument()
+  })
+
+  it('states that nothing is published when the whole catalog is empty', () => {
+    const filters = renderLanding([])
+    expect(filters.getAllByRole('button').every((button) => button.textContent?.endsWith(' 0件'))).toBe(true)
+    expect(screen.getByRole('status')).toHaveTextContent('公開中の教材はまだありません。')
+    expect(screen.queryByRole('button', { name: 'すべて表示する' })).not.toBeInTheDocument()
+    expect(itemTitles()).toEqual([])
+  })
+
+  it('offers one vocabulary entry point and links lessons and vocabulary both ways', async () => {
+    window.history.replaceState(null, '', '/learn')
+    render(<App />)
+    const index = within(screen.getByRole('main')).getAllByRole('link').filter((link) => link.getAttribute('href') === '/learn/vocabulary')
+    expect(index).toHaveLength(1)
+    fireEvent.click(index[0]!)
+    expect(await screen.findByRole('link', { name: /学ぶへ戻る/ })).toHaveAttribute('href', '/learn')
+    fireEvent.click(screen.getByRole('link', { name: '見込み' }))
+    fireEvent.click(await screen.findByRole('link', { name: /報告時に事実と次の対応/ }))
+    expect(await screen.findByRole('heading', { level: 1, name: sampleWorkplaceLearnItem.title })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /見込み/ })).toHaveAttribute('href', `/learn/vocabulary/${sampleWorkplaceVocabularyItem.slug}`)
   })
 
   it('does not render an injected Free item when its runtime metadata differs from the catalog', () => {

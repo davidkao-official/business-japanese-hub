@@ -34,19 +34,16 @@
   color: var(--color-text-muted);
   font-size: var(--text-xs);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--editorial-kicker-tracking);
   line-height: var(--leading-tight);
-  text-transform: uppercase;
 }
 
 .spi-explainer__hero h1 {
-  max-width: 15ch;
+  max-width: 28ch;
   margin-block: var(--space-4) var(--space-5);
-  font-family: var(--font-serif);
-  font-size: clamp(2.35rem, 6vw, 4.6rem);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--editorial-feature-title-leading);
-  letter-spacing: var(--editorial-display-tracking);
+  font-family: var(--font-sans);
+  font-size: var(--size-title-1);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-title);
   overflow-wrap: anywhere;
 }
 
@@ -54,8 +51,12 @@
   max-width: 48rem !important;
   margin-bottom: var(--space-5);
   color: var(--color-text) !important;
-  font-family: var(--font-serif);
-  font-size: clamp(var(--text-lg), 3vw, var(--text-2xl)) !important;
+  font-family: var(--font-sans);
+  font-size: var(--size-title-3) !important;
+}
+
+.spi-explainer__sample-cta {
+  margin-block-end: var(--space-5);
 }
 
 .spi-explainer__david {
@@ -118,11 +119,10 @@
 .spi-explainer__sources h2 {
   max-width: 30ch;
   margin-block: 0 var(--space-5);
-  font-family: var(--font-serif);
-  font-size: clamp(var(--text-2xl), 4vw, 3rem);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--editorial-feature-tracking);
+  font-family: var(--font-sans);
+  font-size: var(--size-title-2);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-title);
   overflow-wrap: anywhere;
 }
 
@@ -170,9 +170,9 @@
 .spi-explainer__closing {
   max-width: 52rem !important;
   color: var(--color-text) !important;
-  font-family: var(--font-serif);
-  font-size: clamp(var(--text-lg), 2.5vw, var(--text-2xl)) !important;
-  line-height: var(--leading-relaxed) !important;
+  font-family: var(--font-sans);
+  font-size: var(--size-title-3) !important;
+  line-height: var(--leading-ja) !important;
 }
 
 .spi-explainer__warning {
@@ -256,7 +256,6 @@
 
 .spi-explainer__cta h2 {
   margin-block: var(--space-3) var(--space-5);
-  font-size: clamp(var(--text-xl), 3vw, var(--text-3xl));
 }
 
 /* The shared button never wraps; the Japanese CTA label is longer than a
@@ -271,10 +270,6 @@
   max-width: var(--spi-explainer-content-max-width);
   padding-top: var(--space-5);
   border-top: var(--stroke-thin) solid var(--color-border);
-}
-
-.spi-explainer__sources h2 {
-  font-size: var(--text-xl);
 }
 
 .spi-explainer__sources ul {

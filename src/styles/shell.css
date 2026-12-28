@@ -1,0 +1,505 @@
+/* =====================================================================
+ * Site shell — header, bottom tab bar, その他 menu, footer (S3)
+ * docs/design-system.md §4.7, §5. Loaded after surface styles so the
+ * chrome has one owner. Breakpoints: 37.5rem / 64rem / 80rem; 22.5rem is the
+ * glyph-only reflow step.
+ * ===================================================================== */
+
+/* ---------------------------------------------------------------------
+ * Brand — family glyph + wordmark
+ * --------------------------------------------------------------------- */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: var(--tap-min);
+  min-block-size: var(--tap-min);
+  color: var(--role-text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand__word {
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+}
+
+/* ---------------------------------------------------------------------
+ * Header
+ * --------------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  border-bottom: var(--stroke-thin) solid var(--role-border-subtle);
+  background: var(--chrome-head);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: var(--container-max-width);
+  min-height: var(--header-h);
+  margin-inline: auto;
+  padding-inline: var(--container-padding);
+}
+
+/* The wordmark gives way first; the account entry never does (D29). */
+.site-header__brand {
+  flex: 0 1 auto;
+}
+
+.site-header__tools {
+  display: flex;
+  flex: 1 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.site-nav,
+.site-header__tools .site-nav__link--membership,
+.site-header__tools > .appearance-preference,
+.site-menu-toggle {
+  display: none;
+}
+
+.site-nav__list {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+}
+
+.site-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--tap-min);
+  min-block-size: var(--header-h);
+  padding-inline: var(--space-3);
+  color: var(--role-text-secondary);
+  font-size: var(--size-ui);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-nav__link:hover {
+  color: var(--role-text-primary);
+}
+
+.site-nav__link[aria-current='page'] {
+  color: var(--role-accent-foreground);
+  font-weight: var(--weight-bold);
+}
+
+.site-nav__link[aria-current='page']::after {
+  position: absolute;
+  inset-inline: var(--space-3);
+  inset-block-end: 0;
+  block-size: var(--stroke-medium);
+  background: var(--role-selection-active-border);
+  content: '';
+}
+
+/* Small secondary buttons: 36px visual, 44px target (D28). */
+.site-menu-toggle,
+.site-header .account-control--compact > .btn {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--tap-min);
+  min-block-size: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  border: var(--stroke-thin) solid var(--role-border-control);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
+  color: var(--role-text-primary);
+  font-size: var(--size-ui);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.site-menu-toggle::after,
+.site-header .account-control--compact > .btn::after,
+.site-header__tools .site-nav__link--membership::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: var(--tap-min);
+  transform: translateY(-50%);
+  content: '';
+}
+
+.site-header__tools .site-nav__link--membership[aria-current='page'] {
+  border-color: var(--role-selection-active-border);
+}
+
+.site-menu-toggle:hover,
+.site-header .account-control--compact > .btn:hover {
+  background: var(--role-surface-inset);
+}
+
+.site-menu-toggle:active,
+.site-header .account-control--compact > .btn:active {
+  background: var(--recipe-secondary-pressed);
+}
+
+.site-header .account-control--compact > .btn:disabled {
+  border-color: var(--role-border-subtle);
+  background: var(--role-surface-inset);
+  color: var(--state-disabled-fg);
+}
+
+/* The panel hangs just below the sticky header and scrolls inside the viewport. */
+.site-header .account-control__panel {
+  inset-block-start: calc(100% + ((var(--header-h) - var(--control-h-sm)) / 2) + var(--space-1));
+}
+
+.site-header .account-control__panel > .auth-panel {
+  max-block-size: calc(100dvh - var(--site-header-h) - var(--shell-bottom-bar) - var(--space-4));
+  overflow-y: auto;
+  background: var(--role-surface-content);
+}
+
+.site-header .account-control__panel .account-control__identity {
+  max-width: 100%;
+}
+
+.site-header .account-control__panel:has(.account-control__identity) {
+  inline-size: min(20rem, calc(100vw - (var(--container-padding) * 2)));
+}
+
+/* ---------------------------------------------------------------------
+ * Bottom tab bar (< 64rem)
+ * --------------------------------------------------------------------- */
+.site-tabbar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: calc(var(--z-header) - 1);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  min-block-size: var(--shell-bottom-bar);
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  border-top: var(--stroke-thin) solid var(--role-border-subtle);
+  background: var(--role-surface-chrome);
+}
+
+.site-tabbar__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-block-size: var(--tap-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--role-text-secondary);
+  font-size: var(--size-caption);
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* Tabs meet edge to edge, so the ring is drawn inside each one. */
+.site-tabbar__item:focus-visible {
+  outline-offset: calc(var(--focus-ring-width) * -1);
+}
+
+.site-tabbar__item svg {
+  inline-size: 22px;
+  block-size: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.site-tabbar__item .site-tabbar__more-icon {
+  fill: currentColor;
+  stroke: none;
+}
+
+.site-tabbar__item[aria-current] {
+  color: var(--role-accent-foreground);
+  font-weight: var(--weight-bold);
+}
+
+.site-tabbar__item[aria-current]::before {
+  position: absolute;
+  inset-inline: 28%;
+  inset-block-start: calc(var(--stroke-thin) * -1);
+  block-size: var(--stroke-medium);
+  background: var(--role-selection-active-border);
+  content: '';
+}
+
+.app-shell {
+  padding-block-end: var(--shell-bottom-bar);
+}
+
+/* ---------------------------------------------------------------------
+ * その他 — bottom sheet, side drawer from 64rem
+ * --------------------------------------------------------------------- */
+.shell-menu {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-header) + 1);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.shell-menu__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--state-scrim);
+}
+
+.shell-menu__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-block-size: 85dvh;
+  border: var(--stroke-thin) solid var(--role-border-subtle);
+  border-radius: var(--radius-overlay) var(--radius-overlay) 0 0;
+  background: var(--role-surface-content);
+  color: var(--role-text-primary);
+  box-shadow: var(--shadow-overlay);
+}
+
+.shell-menu__top {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-bottom: var(--stroke-thin) solid var(--role-border-subtle);
+}
+
+.shell-menu__title {
+  font-family: var(--font-sans);
+  font-size: var(--size-title-2);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-title);
+}
+
+.shell-menu__close {
+  inline-size: var(--tap-min);
+  block-size: var(--tap-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-size: var(--text-xl);
+  line-height: 1;
+}
+
+.shell-menu__close:hover {
+  background: var(--role-surface-inset);
+}
+
+.shell-menu__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: var(--space-4) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+}
+
+.shell-menu__body .appearance-control {
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+}
+
+.shell-menu__rows a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  min-block-size: var(--tap-min);
+  padding-block: var(--space-2);
+  border-bottom: var(--stroke-thin) solid var(--role-border-subtle);
+  font-size: var(--size-ui);
+  text-decoration: none;
+}
+
+.shell-menu__rows a:hover {
+  background: var(--role-surface-inset);
+}
+
+.shell-menu__rows a[aria-current='page'] {
+  color: var(--role-accent-foreground);
+  font-weight: var(--weight-bold);
+  box-shadow: inset 0 calc(var(--stroke-medium) * -1) 0 var(--role-selection-active-border);
+}
+
+.shell-menu__hint,
+.shell-menu__label {
+  color: var(--role-text-secondary);
+  font-size: var(--size-caption);
+  font-weight: var(--weight-regular);
+}
+
+.shell-menu__label {
+  margin-block-end: var(--space-2);
+  font-family: var(--font-sans);
+}
+
+/* ---------------------------------------------------------------------
+ * Footer
+ * --------------------------------------------------------------------- */
+.site-footer {
+  border-top: var(--stroke-thin) solid var(--role-border-subtle);
+}
+
+.site-footer__inner {
+  display: grid;
+  gap: var(--space-5);
+  max-width: var(--container-max-width);
+  margin-inline: auto;
+  padding: var(--space-7) var(--container-padding);
+  color: var(--role-text-secondary);
+  font-size: var(--size-ui);
+}
+
+.site-footer__top {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.site-footer__brand {
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+/* Columns, so short labels with a 44px target still line up. */
+.site-footer__nav-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), max-content));
+  gap: var(--space-1) var(--space-5);
+}
+
+.site-footer__nav-list > li:last-child {
+  grid-column: 1 / -1;
+}
+
+.site-footer__nav-list a,
+.site-footer__legal-list a {
+  text-decoration: none;
+}
+
+.site-footer__nav-list a:hover,
+.site-footer__legal-list a:hover {
+  text-decoration: underline;
+}
+
+.site-footer__nav-list a {
+  color: var(--role-text-primary);
+}
+
+.site-footer__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  padding-block-start: var(--space-4);
+  border-top: var(--stroke-thin) solid var(--role-border-subtle);
+}
+
+/* ---------------------------------------------------------------------
+ * Narrow widths
+ * --------------------------------------------------------------------- */
+@media (max-width: 37.49rem) {
+  .site-header .brand__word {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 22.49rem) {
+  .site-header .brand__word {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------
+ * Header navigation replaces the tab bar
+ * --------------------------------------------------------------------- */
+@media (min-width: 64rem) {
+  .site-header__inner {
+    gap: var(--space-5);
+  }
+
+  .site-header__brand {
+    flex: 0 0 auto;
+  }
+
+  .site-header__tools {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .site-nav {
+    display: block;
+    flex: 0 0 auto;
+    margin-inline-end: auto;
+  }
+
+  .site-header__tools .site-nav__link--membership,
+  .site-menu-toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+  }
+
+  .site-tabbar {
+    display: none;
+  }
+
+  .shell-menu {
+    align-items: stretch;
+  }
+
+  .shell-menu__panel {
+    inline-size: min(440px, 100%);
+    max-block-size: none;
+    border-block: 0;
+    border-inline-end: 0;
+    border-radius: 0;
+  }
+
+  .site-footer__top {
+    grid-template-columns: minmax(16rem, 1fr) repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  .site-header__tools > .appearance-preference {
+    display: flex;
+    flex: 0 0 auto;
+  }
+
+  .site-menu-toggle {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .site-nav__link[aria-current='page']::after,
+  .site-tabbar__item[aria-current]::before {
+    background: Highlight;
+  }
+}

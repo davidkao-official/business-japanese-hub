@@ -4,83 +4,12 @@
  * with their bounded contexts.
  * --------------------------------------------------------------------- */
 
-.learning-modes {
-  width: 100%;
-  margin-top: var(--lp-section-gap);
-  border-block: var(--stroke-thin) solid var(--color-border);
-}
-
-/* The storefront masthead already owns the opening editorial spacing. */
-.storefront-page > .learning-modes {
-  margin-top: 0;
-}
-
-.learning-modes__intro {
-  display: grid;
-  gap: var(--space-3);
-  max-width: var(--measure-reading);
-  padding-block: var(--space-6);
-}
-
-.learning-modes__label,
 .product-mode-page__eyebrow {
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-wide);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
-  text-transform: uppercase;
-}
-
-.learning-modes__title,
-.product-mode-page__capability h2,
-.product-mode-page__next h2 {
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-}
-
-.learning-modes__list {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-top: var(--stroke-thin) solid var(--color-border);
-}
-
-.learning-modes__item {
-  min-width: 0;
-}
-
-.learning-modes__item + .learning-modes__item {
-  border-inline-start: var(--stroke-thin) solid var(--color-border);
-}
-
-.learning-modes__link {
-  display: grid;
-  align-content: start;
-  gap: var(--space-3);
-  height: 100%;
-  padding: var(--space-5) var(--space-4) var(--space-6);
-  text-decoration: none;
-}
-
-.learning-modes__link:hover {
-  background: var(--color-surface-muted);
-}
-
-.learning-modes__link-label {
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-  white-space: nowrap;
-}
-
-.learning-modes__link-summary {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
 }
 
 .product-mode-page {
@@ -93,11 +22,6 @@
   gap: var(--space-3);
 }
 
-.product-mode-page__intro .page__title {
-  font-family: var(--font-serif);
-  font-weight: var(--font-weight-medium);
-}
-
 .product-mode-page__capability {
   display: grid;
   gap: var(--space-3);
@@ -107,6 +31,10 @@
 
 .product-mode-page__capability p {
   color: var(--color-text-muted);
+}
+
+.product-mode-page__capability .btn {
+  justify-self: start;
 }
 
 .product-mode-page__actions {
@@ -130,6 +58,11 @@
   display: grid;
   gap: var(--space-1);
   padding: var(--space-3) 0;
+  text-decoration: none;
+}
+
+.product-mode-page__next a:hover span:first-child {
+  text-decoration: underline;
 }
 
 .product-mode-page__next a span:first-child {
@@ -163,15 +96,6 @@
   border-block: var(--stroke-medium) solid var(--color-accent);
 }
 
-.my-learning-page__next h2,
-.my-learning-page__section h2,
-.my-learning-page__state h2 {
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-}
-
 .my-learning-page__next p,
 .my-learning-page__section > div p:last-child,
 .my-learning-page__section > p,
@@ -190,12 +114,10 @@
 
 .my-learning-page__section-label {
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-wide);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
-  text-transform: uppercase;
 }
 
 .my-learning-page__review-list,
@@ -226,18 +148,6 @@
   font-size: var(--text-sm);
 }
 
-.my-learning-page__review-list a {
-  min-block-size: var(--control-min-h);
-  padding: var(--space-2) var(--space-3);
-  border: var(--stroke-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  text-decoration: none;
-}
-
-.my-learning-page__review-list a:hover {
-  background: var(--color-surface-muted);
-}
-
 .my-learning-page__recent-list li {
   grid-template-columns: minmax(0, 1fr) auto auto;
 }
@@ -259,10 +169,11 @@
 
 .my-learning-reading-saves__item a {
   color: var(--color-text);
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-md);
   text-decoration-thickness: var(--stroke-thin);
   text-underline-offset: 0.2em;
+  font-weight: var(--weight-medium);
 }
 
 .my-learning-reading-saves__item span,
@@ -282,6 +193,16 @@
   justify-self: start;
 }
 
+/* In the page flow the login form is a flat sheet, like every other card. */
+.my-learning-page__state > .auth-panel {
+  border-color: var(--role-border-subtle);
+  box-shadow: none;
+}
+
+.my-learning-page__state > .page__action {
+  margin-block-start: var(--space-3);
+}
+
 @media (max-width: 47.99rem) {
   .my-learning-page__review-list li,
   .my-learning-page__recent-list li,
@@ -290,7 +211,6 @@
     align-items: start;
   }
 
-  .my-learning-page__review-list a,
   .my-learning-page .btn {
     justify-self: stretch;
     text-align: center;
@@ -321,20 +241,18 @@
 }
 
 .learning-module-link > span:first-child {
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-sans);
+  font-size: var(--size-title-3);
+  font-weight: var(--weight-bold);
 }
 
 .learning-module-link > span:nth-child(2),
 .learning-unit-page__label,
 .practice-activity-card__label {
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-weight: var(--weight-bold);
 }
 
 .learning-module-link > span:last-child {
@@ -365,9 +283,8 @@
   padding-block: var(--space-4);
   border-block: var(--stroke-thin) solid var(--color-border);
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
-  letter-spacing: var(--tracking-wide);
 }
 
 .learning-unit-flow {
@@ -385,21 +302,13 @@
 
 .learning-unit-flow__number {
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
 }
 
 .learning-unit-flow li div {
   display: grid;
   gap: var(--space-2);
-}
-
-.learning-unit-flow h2,
-.learning-unit-page__note h2,
-.practice-activity-card h2 {
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-medium);
 }
 
 .learning-unit-flow p,
@@ -424,7 +333,10 @@
 }
 
 .web-test-hub {
+  grid-template-columns: minmax(0, 1fr);
   max-width: var(--measure-reading);
+  /* Phrase-kept headings must not widen a 320px page at enlarged text sizes. */
+  overflow-wrap: anywhere;
   gap: var(--space-7);
 }
 
@@ -432,17 +344,11 @@
   display: grid;
   min-inline-size: 0;
   gap: var(--space-2);
-  padding: var(--space-4);
+  padding: var(--space-5);
   border: var(--stroke-thin) solid var(--role-border-subtle);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: var(--role-surface-inset);
   color: var(--role-text-primary);
-}
-
-.web-test-hub__review h2 {
-  font-size: var(--size-title-2);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
 }
 
 .web-test-hub__review p {
@@ -463,32 +369,72 @@
 
 .web-test-hub__intro,
 .web-test-hub__families,
-.web-test-hub__category,
 .web-test-hub__runner-handoff {
   display: grid;
   gap: var(--space-3);
 }
 
-.web-test-hub__families > h2,
-.web-test-hub__category h3,
-.web-test-hub__runner-handoff h2 {
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
+/* Labels stay on one line until the text itself is wider than the page. */
+.web-test-hub .btn {
+  flex-shrink: 1;
+  max-inline-size: 100%;
+  white-space: normal;
 }
 
-.web-test-hub__families > ul {
+.web-test-hub--picker {
+  max-width: none;
+}
+
+.web-test-hub__families > p,
+.web-test-hub__domain > p,
+.web-test-hub__unit p:not(.web-test-hub__unit-title) {
+  color: var(--role-text-secondary);
+  font-size: var(--size-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.web-test-hub__families > .web-test-hub__inventory-note {
+  max-width: var(--measure-ja);
+}
+
+.web-test-hub__domains {
   display: grid;
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--space-6) var(--space-7);
+  margin-block: var(--space-3);
+}
+
+.web-test-hub__domain {
+  min-inline-size: 0;
+}
+
+.web-test-hub__families > ul,
+.web-test-hub__domain > ul {
+  margin-block-start: var(--space-3);
+  border-block-start: var(--stroke-thin) solid var(--role-border-subtle);
+}
+
+.web-test-hub__unit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-3);
+  border-block-end: var(--stroke-thin) solid var(--role-border-subtle);
+}
+
+.web-test-hub__unit-title {
+  font-size: var(--size-body);
+  font-weight: var(--weight-bold);
 }
 
 .web-test-hub__family-link,
-.web-test-hub__category,
 .web-test-hub__runner-handoff {
   min-inline-size: 0;
   padding: var(--space-5);
   border: var(--stroke-thin) solid var(--color-border);
+  border-radius: var(--radius-control);
   background: var(--color-surface);
 }
 
@@ -503,34 +449,21 @@
 }
 
 .web-test-hub__family-title {
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-sans);
+  font-size: var(--size-title-3);
+  font-weight: var(--weight-bold);
 }
 
 .web-test-hub__family-link span:not(.web-test-hub__family-title),
-.web-test-hub__category p,
 .web-test-hub__runner-handoff p,
 .web-test-hub__disclaimer {
   color: var(--color-text-muted);
-}
-
-.web-test-hub__category > p {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
 }
 
 .web-test-hub__mode-list {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-}
-
-.web-test-hub__mode-list a {
-  display: inline-flex;
-  padding: var(--space-2) var(--space-3);
-  border: var(--stroke-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
 }
 
 .web-test-hub__disclaimer {
@@ -572,8 +505,10 @@
   gap: var(--space-3);
 }
 
-.practice-activity-card__choices label {
-  overflow-wrap: anywhere;
+.practice-activity-card__choices {
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
 }
 
 @media (min-width: 48rem) {
@@ -582,41 +517,6 @@
   }
 }
 
-@media (max-width: 63.99rem) {
-  .learning-modes__list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .learning-modes__item:nth-child(4) {
-    border-inline-start: 0;
-    border-top: var(--stroke-thin) solid var(--color-border);
-  }
-
-  .learning-modes__item:nth-child(n + 5) {
-    border-top: var(--stroke-thin) solid var(--color-border);
-  }
-}
-
-@media (max-width: 47.99rem) {
-  .learning-modes {
-    margin-top: var(--space-8);
-  }
-
-  .learning-modes__list {
-    grid-template-columns: 1fr;
-  }
-
-  .learning-modes__item + .learning-modes__item,
-  .learning-modes__item:nth-child(4),
-  .learning-modes__item:nth-child(n + 5) {
-    border-inline-start: 0;
-    border-top: var(--stroke-thin) solid var(--color-border);
-  }
-
-  .learning-modes__link {
-    padding-inline: 0;
-  }
-}
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -639,19 +539,14 @@
   background: var(--color-surface-muted);
 }
 
-.web-test-hub__sample-notice h2 {
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-tight);
-}
-
 .web-test-hub__sample-notice p {
   color: var(--color-text-muted);
 }
 
 .web-test-hub__sample-auth summary {
   cursor: pointer;
+  color: var(--role-text-link);
+  text-decoration: underline;
   min-block-size: 2.75rem;
   display: flex;
   align-items: center;
@@ -664,10 +559,12 @@
 
 /* Prompts can carry multi-line conditions or a reading passage. */
 .web-test-hub__prompt {
-  font-size: var(--text-md);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-ja);
+  font-size: var(--size-material);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-material);
   white-space: pre-line;
+  font-family: var(--font-material);
+  max-width: var(--measure-material);
 }
 
 .web-test-hub__runner {
@@ -678,16 +575,170 @@
   padding: var(--space-5);
   border: var(--stroke-thin) solid var(--color-border);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-control);
 }
 
 .web-test-hub__runner fieldset {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-inline-size: 0;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+}
+
+.web-test-hub__runner fieldset > legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  color: var(--role-text-secondary);
+  font-size: var(--size-caption);
+}
+
+/* ---------------------------------------------------------------
+ * Focus mode (docs/design-system.md §5.4). The shell tokens follow the
+ * focus bar, so the site's scroll padding clears it without a second rule.
+ * --------------------------------------------------------------- */
+:root:has(.web-test-focusbar) {
+  --header-h: 56px;
+  --shell-bottom-bar: 0px;
+}
+
+.app-shell:has(.web-test-focusbar) {
+  padding-block-start: var(--header-h);
+}
+
+.app-shell:has(.web-test-focusbar) > .site-header,
+.app-shell:has(.web-test-focusbar) > .site-tabbar,
+.app-shell:has(.web-test-focusbar) > .site-footer {
+  display: none;
+}
+
+.web-test-focusbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-header);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-block-size: var(--header-h);
+  background: var(--role-surface-chrome);
+}
+
+.web-test-focusbar__inner {
+  display: flex;
+  align-items: center;
   gap: var(--space-3);
-  padding: var(--space-4);
-  border: var(--stroke-thin) solid var(--color-border);
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: var(--container-max-width);
+  margin-inline: auto;
+  padding-inline: var(--container-padding);
+  font-size: var(--size-ui);
+  line-height: 1.2;
+}
+
+/* The bar stays one line; paragraphs reset wrapping for themselves. */
+.web-test-focusbar__inner > * {
+  white-space: nowrap;
+}
+
+.web-test-focusbar__exit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: var(--tap-min);
+  min-block-size: var(--tap-min);
+  color: var(--role-text-primary);
+  text-decoration: none;
+}
+
+.web-test-focusbar__context {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--role-text-secondary);
+  text-overflow: ellipsis;
+}
+
+.web-test-focusbar__position {
+  flex: none;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.web-test-focusbar__progress {
+  block-size: 3px;
+  background: var(--role-border-subtle);
+}
+
+.web-test-focusbar__progress > span {
+  display: block;
+  block-size: 100%;
+  background: var(--role-action-primary-background);
+}
+
+.web-test-hub__actionbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding-block-start: var(--space-4);
+  border-block-start: var(--stroke-thin) solid var(--role-border-subtle);
+}
+
+.web-test-hub__save-status {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+  color: var(--role-text-secondary);
+  font-size: var(--size-ui);
+}
+
+@media (max-width: 63.99rem) {
+  html:has(.web-test-focusbar) {
+    scroll-padding-bottom: min(50dvh, 12rem);
+  }
+
+  /* The native input is a point inside its row; keep the whole row in view. */
+  .web-test-hub__runner .choice-row__input {
+    scroll-margin-block: calc(var(--choice-min) / 2 + var(--space-5));
+  }
+
+  .web-test-hub__actionbar {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    max-block-size: 50dvh;
+    margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
+    padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    background: var(--role-surface-chrome);
+  }
+
+  /* An open sign-in form needs the page, not half of the screen. */
+  .web-test-hub__actionbar:has(details[open]) {
+    position: static;
+    max-block-size: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .web-test-focusbar {
+    border-block-end: var(--stroke-thin) solid CanvasText;
+  }
+
+  .web-test-focusbar__progress > span {
+    background: Highlight;
+  }
+}
+
+/* Ordering rows hold the same height as the other answer rows. */
+.web-test-hub__runner fieldset > ol > li {
+  min-block-size: var(--choice-min);
 }
 
 .web-test-hub__explanation-layer {
@@ -713,6 +764,7 @@
 }
 
 .web-test-hub__notice-action > span {
+  flex: 1 1 8rem; /* stays beside the status glyph; the button wraps instead */
   min-width: 0;
 }
 
@@ -726,27 +778,6 @@
 
 .web-test-hub__runner li {
   padding-inline-start: var(--space-2);
-}
-
-.web-test-hub__runner button {
-  min-block-size: 2.75rem;
-  padding: var(--space-2) var(--space-4);
-  border: var(--stroke-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-  color: var(--color-text);
-}
-
-.web-test-hub__runner button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.web-test-hub__runner button:focus-visible,
-.web-test-hub__runner input:focus-visible,
-.web-test-hub__runner [tabindex='-1']:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-offset);
 }
 
 .web-test-hub__runner figure {
@@ -836,11 +867,13 @@
   line-height: var(--leading-relaxed);
 }
 
-@media (max-width: 47.99rem) {
+@media (max-width: 63.99rem) {
   .web-test-hub__runner {
     padding: var(--space-4);
   }
+}
 
+@media (max-width: 47.99rem) {
   .web-test-hub__runner ol {
     padding-inline-start: var(--space-5);
   }

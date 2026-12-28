@@ -3,7 +3,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const tokensCss = readFileSync(join(process.cwd(), 'src/styles/tokens.css'), 'utf8')
-const conceptHomeCss = readFileSync(join(process.cwd(), 'src/styles/home-concept-c.css'), 'utf8')
+const globalCss = readFileSync(join(process.cwd(), 'src/styles/global.css'), 'utf8')
+const homeCss = readFileSync(join(process.cwd(), 'src/styles/home.css'), 'utf8')
 
 describe('landing-page token extensions', () => {
   it('keeps the LP-specific values scoped beside the shared foundation', () => {
@@ -21,7 +22,10 @@ describe('landing-page token extensions', () => {
   })
 
   it('uses the shared focus gap token for the landing-page focus ring', () => {
-    expect(conceptHomeCss).toMatch(/\.concept-c-home a:focus-visible,[\s\S]*?\{[^}]*outline-offset:\s*var\(--focus-gap\)/s)
+    // The homepage relies on the global ring and must not redefine it.
+    expect(globalCss).toMatch(/:focus-visible\s*\{[^}]*outline-offset:\s*var\(--focus-ring-offset\)/s)
+    expect(tokensCss).toContain('--focus-ring-offset: var(--focus-gap)')
+    expect(homeCss).not.toContain('outline')
     expect(tokensCss).toContain('--focus-gap: 2px')
   })
 })
