@@ -17,6 +17,23 @@ export type ValidationAnalyticsEvent =
       scenarioId: string
       direction: 'career_game_to_library'
     }
+  | {
+      event: 'library_funnel_step'
+      step: LibraryFunnelStep
+    }
+
+/** The bounded acquisition path of the main site, in the order a visitor meets it. */
+export const LIBRARY_FUNNEL_STEPS = [
+  'home_viewed',
+  'spi_viewed',
+  'spi_sample_started',
+  'spi_sample_completed',
+  'plus_viewed',
+  'plus_launch_notice_registered',
+  'plus_checkout_started',
+] as const
+
+export type LibraryFunnelStep = (typeof LIBRARY_FUNNEL_STEPS)[number]
 
 export type RecordedValidationAnalyticsEvent = ValidationAnalyticsEvent & {
   eventId: string
@@ -54,6 +71,12 @@ function parseEventWithPrefix(
   prefixKeys: readonly string[],
 ): ValidationAnalyticsEvent | null {
   if (!isRecord(value)) return null
+  if (value.event === 'library_funnel_step') {
+    const step = LIBRARY_FUNNEL_STEPS.find((candidate) => candidate === value.step)
+    return step && hasExactKeys(value, [...prefixKeys, 'event', 'step'])
+      ? { event: value.event, step }
+      : null
+  }
   if (value.event === 'cross_product_link_clicked') {
     if (value.direction === 'library_to_career_game') {
       return hasExactKeys(value, [...prefixKeys, 'event', 'direction'])

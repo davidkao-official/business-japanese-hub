@@ -14,9 +14,6 @@
  * Section titles
  * --------------------------------------------------------------- */
 .section-title {
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-tight);
   margin-block: var(--space-6) var(--space-4);
 }
 
@@ -34,69 +31,6 @@
  * controls by their top edge so sibling buttons stay level with it. */
 .cta-row:has(> .purchase-cta) {
   align-items: flex-start;
-}
-
-.btn {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--control-min-h);
-  padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-sm);
-  border: var(--stroke-thin) solid transparent;
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  text-decoration: none;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
-}
-
-.btn:hover {
-  text-decoration: none;
-}
-
-.btn--primary {
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-}
-
-.btn--primary:hover {
-  background: var(--color-accent-hover);
-}
-
-.btn--secondary {
-  background: var(--color-surface);
-  color: var(--color-text);
-  border-color: var(--color-border-strong);
-}
-
-.btn--secondary:hover {
-  border-color: var(--color-text-muted);
-}
-
-.btn--ghost {
-  background: transparent;
-  color: var(--color-text);
-  border-color: var(--color-border);
-}
-
-.btn--ghost:hover {
-  border-color: var(--color-text-muted);
-}
-
-.btn--pending {
-  background: var(--color-surface-muted);
-  color: var(--color-text-muted);
-}
-
-.btn:disabled {
-  cursor: not-allowed;
-  border-color: var(--color-border);
-  background: var(--color-surface-muted);
-  color: var(--color-text-muted);
 }
 
 /* ---------------------------------------------------------------
@@ -139,40 +73,14 @@
 }
 
 .auth-panel__heading,
-.auth-panel__form,
-.auth-panel__field {
+.auth-panel__form {
   display: grid;
   gap: var(--space-2);
 }
 
-.auth-panel__intro,
-.auth-panel__message {
+.auth-panel__intro {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
-}
-
-.auth-panel__message--error {
-  color: var(--color-danger);
-}
-
-.auth-panel__field {
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-medium);
-}
-
-.auth-panel__field input {
-  width: 100%;
-  min-height: var(--control-min-h);
-  padding: var(--space-2) var(--space-3);
-  border: var(--stroke-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.auth-panel__field input:focus {
-  border-color: var(--color-focus);
 }
 
 .auth-panel__actions {
@@ -227,7 +135,6 @@
 .entitlement-label {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
-  letter-spacing: var(--tracking-wide);
   white-space: nowrap;
 }
 
@@ -239,13 +146,6 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
-}
-
-/* Keep the protected disabled recipe above the editorial primary/hover styles. */
-.purchase-cta .btn.btn--primary:disabled {
-  border-color: var(--role-border-subtle);
-  background: var(--role-surface-inset);
-  color: var(--state-disabled-fg);
 }
 
 .purchase-cta__note {
@@ -285,13 +185,12 @@
 
 .featured-book__kicker {
   font-size: var(--text-sm);
-  letter-spacing: var(--tracking-wide);
   color: var(--color-text-muted);
   margin-bottom: var(--space-2);
 }
 
 .featured-book__title {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-2xl);
   line-height: var(--leading-tight);
   margin-bottom: var(--space-2);
@@ -366,11 +265,10 @@
   color: var(--color-text-muted);
   font-size: var(--text-xs);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-wide);
 }
 
 .career-game-callout h2 {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-lg);
   line-height: var(--leading-tight);
 }
@@ -428,8 +326,8 @@
 }
 
 .book-card__title {
-  font-family: var(--font-serif);
-  font-weight: var(--font-weight-bold);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
 }
 
@@ -479,16 +377,10 @@
 }
 
 .book-hero__title {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-2xl);
   line-height: var(--leading-tight);
   margin-bottom: var(--space-2);
-}
-
-@media (min-width: 64rem) {
-  .book-hero__title {
-    font-size: var(--text-3xl);
-  }
 }
 
 .book-hero__subtitle {
@@ -697,8 +589,8 @@
 
 .continue-reading__title {
   display: block;
-  font-family: var(--font-serif);
-  font-weight: var(--font-weight-bold);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
 }
 
@@ -760,8 +652,8 @@
 }
 
 .library-book__title {
-  font-family: var(--font-serif);
-  font-weight: var(--font-weight-bold);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
 }
 
@@ -809,11 +701,10 @@
 .reader-gate__kicker {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
-  letter-spacing: var(--tracking-wide);
 }
 
 .reader-gate__title {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-2xl);
   line-height: var(--leading-tight);
 }
@@ -866,8 +757,8 @@
 }
 
 .receipt__title {
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
+  font-family: var(--font-sans);
+  font-size: var(--size-title-2);
 }
 
 .receipt__rows {

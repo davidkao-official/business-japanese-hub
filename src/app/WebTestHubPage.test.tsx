@@ -22,6 +22,14 @@ const hookLearningUiOverrides = vi.hoisted(() => ({
 }))
 const fetchPracticePayloadMock = vi.hoisted(() => vi.fn().mockResolvedValue({ kind: 'signed-out' }))
 const submitPracticeAttemptMock = vi.hoisted(() => vi.fn().mockResolvedValue({ kind: 'ok' }))
+const trackMock = vi.hoisted(() => vi.fn())
+vi.mock('../lib/analytics/funnel', async () => {
+  const { useEffect } = await import('react')
+  return {
+    trackFunnelStep: trackMock,
+    useFunnelStep: (step: string, reached = true) => useEffect(() => { if (reached) trackMock(step) }, [step, reached]),
+  }
+})
 vi.mock('../practice-web-test/client', () => ({ fetchPracticePayload: fetchPracticePayloadMock, submitPracticeAttempt: submitPracticeAttemptMock }))
 vi.mock('../i18n/strings', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../i18n/strings')>()
@@ -41,6 +49,7 @@ afterEach(() => {
   hookLearningUiOverrides.current = null
   setLocalePreference(null)
   submitPracticeAttemptMock.mockClear()
+  trackMock.mockClear()
   document.querySelector('meta[data-test-web-test-description]')?.remove()
   vi.unstubAllGlobals()
 })
@@ -68,8 +77,9 @@ async function completeSampleUnit() {
     await screen.findByText(`${index + 1}／2 問目`)
     fireEvent.click(screen.getAllByRole('radio')[0]!)
     fireEvent.click(screen.getByRole('button', { name: '解答する' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: '次の問題へ' })).toBeEnabled())
-    fireEvent.click(screen.getByRole('button', { name: '次の問題へ' }))
+    const action = index === 1 ? '結果を見る' : '次の問題へ'
+    await waitFor(() => expect(screen.getByRole('button', { name: action })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: action }))
   }
   return screen.getByRole('heading', { name: '練習が終わりました' }).closest('section')!
 }
@@ -287,8 +297,8 @@ describe('Web Test discovery and runner-entry routes', () => {
     await screen.findByRole('heading', { name: '会員向けの問題' })
     fireEvent.click(screen.getAllByRole('radio')[0]!)
     fireEvent.click(screen.getByRole('button', { name: '解答する' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: '次の問題へ' })).toBeEnabled())
-    fireEvent.click(screen.getByRole('button', { name: '次の問題へ' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: '結果を見る' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: '結果を見る' }))
 
     const completion = screen.getByRole('heading', { name: '練習が終わりました' }).closest('section')!
     expect(within(completion).getByRole('link', { name: '次の単元：推論（条件と順序）' })).toHaveAttribute(
@@ -304,12 +314,28 @@ describe('Web Test discovery and runner-entry routes', () => {
     await screen.findByRole('heading', { name: /鉛筆：文房具/ })
     fireEvent.click(screen.getAllByRole('radio')[0]!)
     fireEvent.click(screen.getByRole('button', { name: '解答する' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: '次の問題へ' })).toBeEnabled())
-    fireEvent.click(screen.getByRole('button', { name: '次の問題へ' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: '結果を見る' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: '結果を見る' }))
 
     const completion = screen.getByRole('heading', { name: '練習が終わりました' }).closest('section')!
     expect(within(completion).getByRole('link', { name: /^次の単元：/ })).toBeInTheDocument()
     expect(within(completion).queryByRole('link', { name: /次の無料サンプル/ })).not.toBeInTheDocument()
+  })
+
+  it('counts the free sample as started at the first answer and completed at the result', async () => {
+    renderWebTestAt('/practice/web-test/spi/verbal/vocabulary-in-context?mode=untimed-learning')
+    await screen.findByText('1／2 問目')
+    expect(trackMock).not.toHaveBeenCalled()
+    fireEvent.click(screen.getAllByRole('radio')[0]!)
+    fireEvent.click(screen.getByRole('button', { name: '解答する' }))
+    expect(new Set(trackMock.mock.calls.flat())).toEqual(new Set(['spi_sample_started']))
+    fireEvent.click(await screen.findByRole('button', { name: '次の問題へ' }))
+    await screen.findByText('2／2 問目')
+    fireEvent.click(screen.getAllByRole('radio')[0]!)
+    fireEvent.click(screen.getByRole('button', { name: '解答する' }))
+    expect(trackMock).not.toHaveBeenCalledWith('spi_sample_completed')
+    fireEvent.click(await screen.findByRole('button', { name: '結果を見る' }))
+    await waitFor(() => expect(trackMock).toHaveBeenCalledWith('spi_sample_completed'))
   })
 
   it('omits the next-unit link when no other free sample unit is available', async () => {
@@ -388,8 +414,7 @@ describe('Web Test discovery and runner-entry routes', () => {
       'href',
       '/practice/web-test/about-spi',
     )
-    const families = screen.getByRole('region', { name: "テストを選ぶ" })
-    expect(within(families).getByRole('link', { name: /SPI/ })).toHaveAttribute('href', '/practice/web-test/spi')
+    expect(screen.getByRole('region', { name: 'SPI の単元を選ぶ' })).toBeInTheDocument()
     expect(screen.queryByText('玉手箱', { selector: '.web-test-hub__family-title' })).not.toBeInTheDocument()
 
     cleanup()
@@ -473,7 +498,7 @@ describe('Web Test discovery and runner-entry routes', () => {
     await waitFor(() => expect(screen.getByText('解答を保存しました。')).toBeInTheDocument())
     expect(submitPracticeAttemptMock.mock.calls[2]![0]).toEqual(originalQ2Attempt)
     expect(screen.getByText(/全体の仕事量を 6 と 12 の最小公倍数/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: '次の問題へ' }))
+    fireEvent.click(screen.getByRole('button', { name: '結果を見る' }))
     await waitFor(() => expect(screen.getByText(/正解 1／2 問/)).toBeInTheDocument())
     fetchPracticePayloadMock.mockResolvedValue({ kind: 'signed-out' })
   })
@@ -637,8 +662,8 @@ describe('Web Test discovery and runner-entry routes', () => {
     expectLabelledExplanation(second)
     expect(screen.queryByText('請選擇第二個選項。')).not.toBeInTheDocument()
     await waitFor(() => expect(screen.getByText("解答を保存しました。")).toBeInTheDocument())
-    fireEvent.click(screen.getByRole('button', { name: "次の問題へ" }))
-    expect(screen.getByText('正解 2／2 問（正答率 100%） · 解答を保存しました。')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '結果を見る' }))
+    expect(screen.getByText('正解 2／2 問 · 解答を保存しました。')).toBeInTheDocument()
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: "練習が終わりました" }))
     expect(screen.getByText("文脈と語句の意味：2／2")).toBeInTheDocument()
     expect(screen.getByText('確認問題の不正解：0／2')).toBeInTheDocument()
@@ -674,7 +699,7 @@ describe('Web Test discovery and runner-entry routes', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent("解答が保存されたか確認できません。"))
     expect(screen.getByRole('alert')).toHaveClass('web-test-hub__notice-action')
     expect(screen.queryByText("解答を保存しました。")).not.toBeInTheDocument()
-    const nextButton = screen.getByRole('button', { name: "次の問題へ" })
+    const nextButton = screen.getByRole('button', { name: '結果を見る' })
     expect(nextButton).toBeDisabled()
     fireEvent.click(nextButton)
     expect(screen.getByRole('heading', { name: "解答と解説" })).toBeInTheDocument()
@@ -682,7 +707,7 @@ describe('Web Test discovery and runner-entry routes', () => {
     await waitFor(() => expect(screen.getByText("解答を保存しました。")).toBeInTheDocument())
     expect(submitPracticeAttemptMock).toHaveBeenCalledTimes(2)
     expect(submitPracticeAttemptMock.mock.calls[1]![0]).toEqual(submitPracticeAttemptMock.mock.calls[0]![0])
-    fireEvent.click(screen.getByRole('button', { name: "次の問題へ" }))
+    fireEvent.click(screen.getByRole('button', { name: '結果を見る' }))
     expect(screen.getByRole('heading', { name: "練習が終わりました" })).toBeInTheDocument()
   })
 
@@ -765,14 +790,14 @@ describe('Web Test discovery and runner-entry routes', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent("問題が更新されたため、解答は保存されていません。"))
     expect(screen.getByRole('alert')).toHaveClass('web-test-hub__notice-action')
     expect(screen.queryByRole('button', { name: "保存を再試行" })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: "次の問題へ" })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '結果を見る' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: "最新の問題を読み込む" }))
     expect(reload).toHaveBeenCalledOnce()
     expect(screen.getByRole('link', { name: "単元一覧へ" })).toBeInTheDocument()
   })
 
   it.each([
-    ['signed-out', "ログインの有効期限が切れたため、保存を確認できません。画面上部から再ログインし、保存を再試行してください。", true],
+    ['signed-out', "ログインの有効期限が切れたため、保存を確認できません。ここで再ログインし、保存を再試行してください。", true],
     ['forbidden', "現在、このアカウントでは Plus の練習を利用できず、保存を確認できません。", true],
     ['missing', "問題を取得できないため、解答は保存されていません。", false],
   ] as const)('keeps a %s attempt result terminal and truthful', async (kind, message, retryable) => {
@@ -791,7 +816,7 @@ describe('Web Test discovery and runner-entry routes', () => {
     }
     if (retryable) expect(screen.getByRole('button', { name: "保存を再試行" })).toBeInTheDocument()
     else expect(screen.queryByRole('button', { name: "保存を再試行" })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: "次の問題へ" })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '結果を見る' })).toBeDisabled()
     expect(screen.queryByText("解答を保存しました。")).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: "単元一覧へ" })).toBeInTheDocument()
     if (kind === 'missing') expect(screen.getByRole('button', { name: "最新の問題を読み込む" })).toBeInTheDocument()
@@ -816,7 +841,7 @@ describe('Web Test discovery and runner-entry routes', () => {
     }
     if (retryable) expect(screen.getByRole('button', { name: "保存を再試行" })).toBeInTheDocument()
     else expect(screen.queryByRole('button', { name: "保存を再試行" })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: "次の問題へ" })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '結果を見る' })).toBeDisabled()
     expect(screen.queryByText("解答を保存しました。")).not.toBeInTheDocument()
   })
 
@@ -834,7 +859,7 @@ describe('Web Test discovery and runner-entry routes', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent("解答時間が記録可能な範囲を超えたため、保存できません。"))
     expect(submitPracticeAttemptMock.mock.calls[0]![0]).toEqual(expect.objectContaining({ responseTimeMs: 3_600_001 }))
     expect(screen.queryByRole('button', { name: "保存を再試行" })).not.toBeInTheDocument()
-    const nextButton = screen.getByRole('button', { name: "次の問題へ" })
+    const nextButton = screen.getByRole('button', { name: '結果を見る' })
     expect(nextButton).toBeEnabled()
     fireEvent.click(nextButton)
     expect(screen.getByRole('heading', { name: "練習が終わりました" })).toBeInTheDocument()
@@ -863,8 +888,8 @@ describe('Web Test discovery and runner-entry routes', () => {
     fireEvent.click(screen.getByRole('radio', { name: '二番' }))
     fireEvent.click(screen.getByRole('button', { name: "解答する" }))
     await waitFor(() => expect(screen.getByText("解答を保存しました。")).toBeInTheDocument())
-    fireEvent.click(screen.getByRole('button', { name: "次の問題へ" }))
-    expect(screen.getByText('正解 2／2 問（正答率 100%） · 解答時間が記録可能な範囲を超えたため、一部の解答は保存されていません。')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '結果を見る' }))
+    expect(screen.getByText('正解 2／2 問 · 解答時間が記録可能な範囲を超えたため、一部の解答は保存されていません。')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '学習記録で復習する' })).toHaveAttribute('href', '/my-learning')
     expect(screen.queryByText('結果只保留在目前頁面')).not.toBeInTheDocument()
     nowSpy.mockRestore()
@@ -908,7 +933,7 @@ describe('Web Test discovery and runner-entry routes', () => {
     await waitFor(() => expect(screen.getByRole('heading', { name: '重新登入前の題幹' })).toBeInTheDocument())
     fireEvent.click(screen.getByRole('radio', { name: '二番' }))
     fireEvent.click(screen.getByRole('button', { name: "解答する" }))
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent("ログインの有効期限が切れたため、保存を確認できません。画面上部から再ログインし、保存を再試行してください。"))
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent("ログインの有効期限が切れたため、保存を確認できません。ここで再ログインし、保存を再試行してください。"))
     const firstAttempt = submitPracticeAttemptMock.mock.calls[0]![0]
 
     act(() => rendered.authClient.emitAuthStateChange(null))
@@ -961,7 +986,7 @@ describe('Web Test discovery and runner-entry routes', () => {
     await waitFor(() => expect(screen.getByRole('heading', { name: '換帳號前の題幹' })).toBeInTheDocument())
     fireEvent.click(screen.getByRole('radio', { name: '二番' }))
     fireEvent.click(screen.getByRole('button', { name: "解答する" }))
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent("ログインの有効期限が切れたため、保存を確認できません。画面上部から再ログインし、保存を再試行してください。"))
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent("ログインの有効期限が切れたため、保存を確認できません。ここで再ログインし、保存を再試行してください。"))
 
     act(() => rendered.authClient.emitAuthStateChange(null))
     act(() => rendered.authClient.emitAuthStateChange({ id: 'member-b' }))
@@ -1063,9 +1088,9 @@ describe('Web Test discovery and runner-entry routes', () => {
     fireEvent.change(screen.getByLabelText('数値を入力'), { target: { value: '3' } })
     fireEvent.click(screen.getByRole('button', { name: '確認問題に解答する' }))
     await waitFor(() => expect(screen.getByText('解答を保存しました。')).toBeInTheDocument())
-    fireEvent.click(screen.getByRole('button', { name: '次の問題へ' }))
+    fireEvent.click(screen.getByRole('button', { name: '結果を見る' }))
 
-    expect(screen.getByText('正解 2／3 問（正答率 67%） · 解答を保存しました。')).toBeInTheDocument()
+    expect(screen.getByText('正解 2／3 問 · 解答を保存しました。')).toBeInTheDocument()
     expect(screen.getByText('文脈と語句の意味：2／3')).toBeInTheDocument()
     expect(screen.getByText('確認問題の不正解：1／4')).toBeInTheDocument()
     expect(submitPracticeAttemptMock).toHaveBeenCalledTimes(4)
@@ -1111,8 +1136,8 @@ describe('Web Test discovery and runner-entry routes', () => {
     fireEvent.click(screen.getByRole('radio', { name: '二番' }))
     fireEvent.click(screen.getByRole('button', { name: '解答する' }))
     await waitFor(() => expect(screen.getByText('解答を保存しました。')).toBeInTheDocument())
-    fireEvent.click(screen.getByRole('button', { name: '次の問題へ' }))
-    expect(screen.getByText('正解 3／3 問（正答率 100%） · 解答時間が記録可能な範囲を超えたため、一部の解答は保存されていません。')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '結果を見る' }))
+    expect(screen.getByText('正解 3／3 問 · 解答時間が記録可能な範囲を超えたため、一部の解答は保存されていません。')).toBeInTheDocument()
     expect(screen.getByText('文脈と語句の意味：3／3')).toBeInTheDocument()
     expect(submitPracticeAttemptMock).toHaveBeenCalledTimes(4)
     nowSpy.mockRestore()
@@ -1265,8 +1290,8 @@ describe('Web Test discovery and runner-entry routes', () => {
     fireEvent.click(screen.getByRole('radio', { name: '二番' }))
     fireEvent.click(screen.getByRole('button', { name: '解答する' }))
     await waitFor(() => expect(screen.getByText('解答を保存しました。')).toBeInTheDocument())
-    fireEvent.click(screen.getByRole('button', { name: '次の問題へ' }))
-    expect(screen.getByText('正解 3／3 問（正答率 100%） · 解答を保存しました。')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '結果を見る' }))
+    expect(screen.getByText('正解 3／3 問 · 解答を保存しました。')).toBeInTheDocument()
     expect(screen.getByText('文脈と語句の意味：3／3')).toBeInTheDocument()
     expect(screen.getByText('確認問題の不正解：0／1')).toBeInTheDocument()
     expect(submitPracticeAttemptMock).toHaveBeenCalledTimes(5)
@@ -1466,8 +1491,9 @@ describe('SPI mixed practice (#204)', () => {
       await screen.findByText(`${index + 1}／3 問目`)
       fireEvent.click(screen.getAllByRole('radio')[0]!)
       fireEvent.click(screen.getByRole('button', { name: '解答する' }))
-      await waitFor(() => expect(screen.getByRole('button', { name: '次の問題へ' })).toBeEnabled())
-      fireEvent.click(screen.getByRole('button', { name: '次の問題へ' }))
+      const action = index === 2 ? '結果を見る' : '次の問題へ'
+      await waitFor(() => expect(screen.getByRole('button', { name: action })).toBeEnabled())
+      fireEvent.click(screen.getByRole('button', { name: action }))
     }
 
     const completion = screen.getByRole('heading', { name: '練習が終わりました' }).closest('section')!
@@ -1537,8 +1563,9 @@ describe('SPI mixed practice (#204)', () => {
       await screen.findByText(`${index + 1}／3 問目`)
       fireEvent.click(screen.getAllByRole('radio')[0]!)
       fireEvent.click(screen.getByRole('button', { name: '解答する' }))
-      await waitFor(() => expect(screen.getByRole('button', { name: '次の問題へ' })).toBeEnabled())
-      fireEvent.click(screen.getByRole('button', { name: '次の問題へ' }))
+      const action = index === 2 ? '結果を見る' : '次の問題へ'
+      await waitFor(() => expect(screen.getByRole('button', { name: action })).toBeEnabled())
+      fireEvent.click(screen.getByRole('button', { name: action }))
     }
 
     const completion = screen.getByRole('heading', { name: '練習が終わりました' }).closest('section')!
@@ -1547,5 +1574,239 @@ describe('SPI mixed practice (#204)', () => {
     fireEvent.click(within(completion).getByRole('button', { name: 'もう一度解く' }))
     await screen.findByText('1／3 問目')
     await waitFor(() => expect(selectSpy.mock.calls.length).toBeGreaterThan(drawsBeforeRestart))
+  })
+})
+
+describe('S5 trial path, focus mode and result actions', () => {
+  const VERBAL_UNIT = '/practice/web-test/spi/verbal/vocabulary-in-context?mode=untimed-learning'
+  const SAMPLE_UNIT = '/practice/web-test/spi/nonverbal/rate-and-work?mode=untimed-learning'
+
+  function answerFirstChoice() {
+    fireEvent.click(screen.getAllByRole('radio')[0]!)
+    fireEvent.click(screen.getByRole('button', { name: '解答する' }))
+  }
+
+  function answerCheckpoint() {
+    fireEvent.change(screen.getByLabelText('数値を入力'), { target: { value: '3' } })
+    fireEvent.click(screen.getByRole('button', { name: '確認問題に解答する' }))
+  }
+
+  it.each(['/practice/web-test', '/practice/web-test/spi'])('starts any released unit straight from %s', (path) => {
+    renderWebTestAt(path)
+
+    const units = [
+      ['非言語', '推論（条件と順序）', 'nonverbal/conditions-and-ordering'],
+      ['非言語', '割合と損益', 'nonverbal/percentage-profit-loss'],
+      ['非言語', '速さと仕事算', 'nonverbal/rate-and-work'],
+      ['非言語', '集合と場合の数', 'nonverbal/sets-and-counting'],
+      ['言語', '長文の推論', 'verbal/reading-inference'],
+      ['言語', '二語の関係', 'verbal/semantic-relation'],
+      ['言語', '文の論理', 'verbal/sentence-logic'],
+      ['言語', '文脈と語句の意味', 'verbal/vocabulary-in-context'],
+    ]
+    for (const [domain, unit, slug] of units) {
+      const region = within(screen.getByRole('region', { name: domain }))
+      expect(region.getByRole('link', { name: `時間を計らず練習 ${unit}` }))
+        .toHaveAttribute('href', `/practice/web-test/spi/${slug}?mode=untimed-learning`)
+    }
+    expect(within(screen.getByRole('region', { name: '言語' })).getAllByText('5 問収録 · 無料サンプル 2 問')).toHaveLength(4)
+    expect(screen.getByText('「収録」は Plus 会員向けの問題数です。「無料サンプル」は別の問題で、ログインなしで解けます。')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /総合練習/ })).toHaveAttribute('href', '/practice/web-test/spi/mixed')
+    expect(screen.getByRole('link', { name: 'SPI を初めて受ける方へ' })).toHaveAttribute('href', '/practice/web-test/about-spi')
+  })
+
+  it('names the last action after the results for a single question', async () => {
+    fetchPracticePayloadMock.mockReset().mockResolvedValue({ kind: 'ok', payload: syntheticRuntimePayload('一問だけの練習') })
+    submitPracticeAttemptMock.mockReset().mockResolvedValue({ kind: 'ok' })
+    renderWebTestAt(VERBAL_UNIT, { session: { id: 's5-single' } })
+    await screen.findByRole('heading', { name: '一問だけの練習' })
+    answerFirstChoice()
+    await waitFor(() => expect(screen.getByRole('button', { name: '結果を見る' })).toBeEnabled())
+    expect(screen.queryByRole('button', { name: '次の問題へ' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '結果を見る' }))
+    expect(screen.getByRole('heading', { name: '練習が終わりました' })).toHaveFocus()
+    expect(screen.getByText('確認問題：なし')).toBeInTheDocument()
+  })
+
+  it('moves to the next question first and to the results last in a two-question sample, including after a restart', async () => {
+    renderWebTestAt(SAMPLE_UNIT)
+    for (const run of [1, 2]) {
+      await screen.findByText('1／2 問目')
+      answerFirstChoice()
+      expect(screen.queryByRole('button', { name: '結果を見る' })).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: '次の問題へ' }))
+      expect(screen.getByText('2／2 問目')).toBeInTheDocument()
+      answerFirstChoice()
+      expect(screen.queryByRole('button', { name: '次の問題へ' })).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: '結果を見る' }))
+      expect(screen.getByRole('heading', { name: '練習が終わりました' })).toBeInTheDocument()
+      if (run === 1) fireEvent.click(screen.getByRole('button', { name: 'もう一度解く' }))
+    }
+  })
+
+  it('names the action after each checkpoint by what follows it', async () => {
+    const { payload } = syntheticIssue212Payload([['s5-q1-check'], [], ['s5-q3-check-1', 's5-q3-check-2']])
+    fetchPracticePayloadMock.mockReset().mockResolvedValue({ kind: 'ok', payload })
+    submitPracticeAttemptMock.mockReset().mockResolvedValue({ kind: 'ok' })
+    renderWebTestAt(VERBAL_UNIT, { session: { id: 's5-checkpoints' } })
+    await screen.findByText('1／3 問目')
+
+    answerFirstChoice()
+    expect(screen.getByText('確認問題まで解答すると、このアカウントに保存されます。')).toBeInTheDocument()
+    answerCheckpoint()
+    await waitFor(() => expect(screen.getByRole('button', { name: '次の問題へ' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: '次の問題へ' }))
+    answerFirstChoice()
+    await waitFor(() => expect(screen.getByRole('button', { name: '次の問題へ' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: '次の問題へ' }))
+
+    answerFirstChoice()
+    answerCheckpoint()
+    expect(screen.queryByRole('button', { name: '結果を見る' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '次の確認問題へ' }))
+    answerCheckpoint()
+    await waitFor(() => expect(screen.getByRole('button', { name: '結果を見る' })).toBeEnabled())
+    expect(screen.queryByRole('button', { name: '次の問題へ' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '結果を見る' }))
+    expect(screen.getByText('確認問題の不正解：0／3')).toBeInTheDocument()
+  })
+
+  it('names the last action of a mixed set after the results', async () => {
+    fetchPracticePayloadMock.mockReset().mockResolvedValue({ kind: 'ok', payload: syntheticMixedPayload() })
+    submitPracticeAttemptMock.mockReset().mockResolvedValue({ kind: 'ok' })
+    renderWebTestAt('/practice/web-test/spi/mixed', { session: { id: 's5-mixed' } })
+    for (const [position, action] of [[1, '次の問題へ'], [2, '次の問題へ'], [3, '結果を見る']] as const) {
+      await screen.findByText(`${position}／3 問目`)
+      answerFirstChoice()
+      await waitFor(() => expect(screen.getByRole('button', { name: action })).toBeEnabled())
+      fireEvent.click(screen.getByRole('button', { name: action }))
+    }
+    expect(screen.getByRole('heading', { name: '練習が終わりました' })).toBeInTheDocument()
+  })
+
+  it('blocks the results until a failed last save succeeds and keeps focus on the save status', async () => {
+    fetchPracticePayloadMock.mockReset().mockResolvedValue({ kind: 'ok', payload: syntheticRuntimePayload('最後の保存に失敗') })
+    submitPracticeAttemptMock.mockReset().mockResolvedValueOnce({ kind: 'unavailable' }).mockResolvedValue({ kind: 'ok' })
+    renderWebTestAt(VERBAL_UNIT, { session: { id: 's5-retry' } })
+    await screen.findByRole('heading', { name: '最後の保存に失敗' })
+    answerFirstChoice()
+    const retry = await screen.findByRole('button', { name: '保存を再試行' })
+    expect(screen.getByRole('button', { name: '結果を見る' })).toBeDisabled()
+    retry.focus()
+    fireEvent.click(retry)
+    await waitFor(() => expect(screen.getByRole('button', { name: '結果を見る' })).toBeEnabled())
+    expect(document.activeElement).toContainElement(screen.getByText('解答を保存しました。'))
+    expect(document.activeElement).not.toBe(document.body)
+  })
+
+  it('focuses the whole free sample notice on entry, on Shift+Tab return, and the first question on restart', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+    renderWebTestAt(SAMPLE_UNIT)
+    const notice = await screen.findByRole('region', { name: '無料サンプル問題' })
+    await waitFor(() => expect(notice).toHaveFocus())
+    expect(scrolled.mock.contexts).toContain(notice)
+    expect(scrolled).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' })
+
+    const firstChoice = screen.getAllByRole('radio')[0]!
+    const signIn = within(notice).getByText('ログインして解答を保存する')
+    act(() => firstChoice.focus())
+    scrolled.mockClear()
+    fireEvent.focusIn(signIn, { relatedTarget: firstChoice })
+    expect(scrolled.mock.contexts[0]).toBe(notice)
+    expect(scrolled.mock.contexts.at(-1)).toBe(signIn)
+    expect(scrolled).toHaveBeenLastCalledWith({ block: 'nearest', behavior: 'instant' })
+
+    await completeSampleUnit()
+    scrolled.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'もう一度解く' }))
+    await waitFor(() => expect(screen.getByRole('heading', { name: /分速 80m で歩くと/ })).toHaveFocus())
+    expect(scrolled.mock.contexts).not.toContain(screen.getByRole('region', { name: '無料サンプル問題' }))
+    expect(scrolled.mock.contexts).toContain(screen.getByRole('heading', { name: /分速 80m で歩くと/ }))
+  })
+
+  it('keeps progress, exit and save status on screen while answering, then returns the site chrome', async () => {
+    renderWebTestAt(SAMPLE_UNIT)
+    await screen.findByText('1／2 問目')
+    const bar = document.querySelector<HTMLElement>('.web-test-focusbar')!
+    expect(within(bar).getByRole('link', { name: '練習を終了' })).toHaveAttribute('href', '/practice/web-test/spi/nonverbal')
+    expect(within(bar).getByRole('progressbar', { name: '進み具合' })).toHaveAttribute('aria-valuenow', '1')
+    expect(within(bar).getByText('1／2 問目')).toBeInTheDocument()
+    const actions = () => document.querySelector<HTMLElement>('.web-test-hub__actionbar')!
+    expect(within(actions()).getByText('ログインしていないため、この解答は保存されません。')).toBeInTheDocument()
+    expect(within(actions()).getByRole('button', { name: '解答する' })).toBeInTheDocument()
+
+    answerFirstChoice()
+    expect(within(actions()).getByRole('status')).toHaveTextContent('ログインしていないため、この解答は保存されません。')
+    fireEvent.click(within(actions()).getByRole('button', { name: '次の問題へ' }))
+    expect(within(bar).getByRole('progressbar', { name: '進み具合' })).toHaveAttribute('aria-valuenow', '2')
+    answerFirstChoice()
+    fireEvent.click(within(actions()).getByRole('button', { name: '結果を見る' }))
+    expect(document.querySelector('.web-test-focusbar')).toBeNull()
+  })
+
+  it('signs in again next to an expired save and retries the same answer without leaving the question', async () => {
+    fetchPracticePayloadMock.mockReset().mockResolvedValue({ kind: 'ok', payload: syntheticRuntimePayload('期限切れの問題') })
+    submitPracticeAttemptMock.mockReset().mockResolvedValueOnce({ kind: 'signed-out' }).mockResolvedValue({ kind: 'ok' })
+    const auth = getStrings('ja').auth
+    renderWebTestAt(VERBAL_UNIT, { session: { id: 'u-1' } })
+    await screen.findByRole('heading', { name: '期限切れの問題' })
+    answerFirstChoice()
+    await screen.findByRole('alert')
+    const actions = within(document.querySelector<HTMLElement>('.web-test-hub__actionbar')!)
+    const signIn = actions.getByText('ログインして保存')
+    fireEvent.click(signIn)
+    fireEvent.change(actions.getByLabelText(auth.email), { target: { value: 'reader@example.com' } })
+    fireEvent.change(actions.getByLabelText(auth.password), { target: { value: 'password' } })
+    fireEvent.click(actions.getByRole('button', { name: auth.submitSignIn }))
+    await waitFor(() => expect(signIn.closest('details')).not.toHaveAttribute('open'))
+    expect(screen.getByRole('heading', { name: '解答と解説' })).toBeInTheDocument()
+    expect(document.activeElement).toContainElement(screen.getByRole('alert'))
+    expect(fetchPracticePayloadMock).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(actions.getByRole('button', { name: '保存を再試行' }))
+    await waitFor(() => expect(screen.getByText('解答を保存しました。')).toBeInTheDocument())
+    expect(submitPracticeAttemptMock.mock.calls[1]![0]).toEqual(submitPracticeAttemptMock.mock.calls[0]![0])
+  })
+
+  it('says the held answer is still unsaved and offers sign-in in place when the session disappears', async () => {
+    fetchPracticePayloadMock.mockReset().mockResolvedValue({ kind: 'ok', payload: syntheticRuntimePayload('保留中の問題') })
+    submitPracticeAttemptMock.mockReset().mockResolvedValue({ kind: 'signed-out' })
+    const rendered = renderWebTestAt(VERBAL_UNIT, { session: { id: 'u-1' } })
+    await screen.findByRole('heading', { name: '保留中の問題' })
+    answerFirstChoice()
+    await screen.findByRole('alert')
+    act(() => rendered.authClient.emitAuthStateChange(null))
+
+    const panel = screen.getByRole('heading', { name: 'ログインが必要です' }).closest('section')!
+    expect(await within(panel).findByText('前回の解答はまだ保存されていません。同じアカウントでログインすると、解答に戻って保存を再試行できます。')).toBeInTheDocument()
+    expect(within(panel).getByRole('button', { name: getStrings('ja').auth.submitSignIn })).toBeInTheDocument()
+    expect(document.querySelector('.web-test-focusbar')).toBeNull()
+  })
+
+  it('keeps keyboard focus on an ordering control that reaches the end of the list', async () => {
+    const payload = syntheticRuntimePayload('順番の問題')
+    const question = payload.questionBank.questions[0]!
+    fetchPracticePayloadMock.mockReset().mockResolvedValue({
+      kind: 'ok',
+      payload: { ...payload, questionBank: { ...payload.questionBank, questions: [{
+        ...question,
+        answer: {
+          input: { kind: 'ordering' as const, choices: [{ id: 'one', textJa: '一番' }, { id: 'two', textJa: '二番' }] },
+          expectedAnswer: { kind: 'ordering' as const, choiceIds: ['two', 'one'] },
+          scoring: { kind: 'exact-order' as const },
+        },
+      }] } },
+    })
+    renderWebTestAt(VERBAL_UNIT, { session: { id: 's5-ordering' } })
+    const up = await screen.findByRole('button', { name: '二番を上へ' })
+    up.focus()
+    fireEvent.click(up)
+    expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('二番')
+    // A natively disabled button would drop focus to the document in browsers.
+    expect(up).toBeEnabled()
+    expect(up).toHaveAttribute('aria-disabled', 'true')
+    expect(up).toHaveFocus()
+    fireEvent.click(up)
+    expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('二番')
   })
 })

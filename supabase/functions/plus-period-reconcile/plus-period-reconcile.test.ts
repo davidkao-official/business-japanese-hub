@@ -51,7 +51,7 @@ function setup(options: { orders?: unknown[]; post?: ReturnType<typeof vi.fn> } 
     'rpc:record_plus_membership_event': { data: 'applied' },
     'rpc:set_plus_ecpay_receipt_result': { data: null },
     'rpc:resolve_plus_membership_access': { data: { access_status: 'active' } },
-    'rpc:set_plus_ecpay_order_status': { data: null },
+    'rpc:end_plus_ecpay_order_if_status': { data: null },
   });
   const post = options.post ?? vi.fn().mockResolvedValue({ status: 200, body: oneCharge });
   const transport = { post } as unknown as EcpayTransport;
@@ -83,7 +83,7 @@ describe('plus-period-reconcile', () => {
       post: vi.fn().mockRejectedValue(new Error('provider unavailable')) });
     expect(JSON.parse((await handle()).body)).toEqual({ checked: 1, ingested: 0, failed: 1 });
     expect(mock.rpcCalls('complete_plus_ecpay_cancel_readback')).toHaveLength(0);
-    expect(mock.rpcCalls('set_plus_ecpay_order_status')).toHaveLength(0);
+    expect(mock.rpcCalls('end_plus_ecpay_order_if_status')).toHaveLength(0);
   });
 
   it('recovers an interrupted customer cancel with durable stop evidence', async () => {
@@ -99,6 +99,28 @@ describe('plus-period-reconcile', () => {
     expect(mock.rpcCalls('record_plus_membership_event')).toHaveLength(0);
   });
 
+  it('preserves cancellation requested after the active order was claimed', async () => {
+    let storedStatus = 'active';
+    const stopped = { status: 200, body: JSON.stringify({
+      MerchantTradeNo: activeOrder.merchant_trade_no, RtnCode: 1, ExecStatus: '0', ExecLog: [],
+    }) };
+    const post = vi.fn().mockImplementationOnce(() => {
+      storedStatus = 'cancel_requested';
+      return stopped;
+    }).mockResolvedValueOnce(await cancelResponse());
+    const { mock, handle } = setup({ post });
+    const rpc = mock.db.rpc;
+    vi.spyOn(mock.db, 'rpc').mockImplementation(async (fn, args) => {
+      if (fn === 'set_plus_ecpay_order_status' && args.p_status === 'ended') storedStatus = 'ended';
+      if (fn === 'end_plus_ecpay_order_if_status' && args.p_expected_status === storedStatus) storedStatus = 'ended';
+      return rpc(fn, args);
+    });
+
+    await handle();
+
+    expect(storedStatus).toBe('cancel_requested');
+  });
+
   it('uses the durable claim queue, including retries that remain open', async () => {
     const { mock, handle } = setup({ post: vi.fn().mockRejectedValue(new Error('timeout')) });
     await handle();
@@ -107,8 +129,9 @@ describe('plus-period-reconcile', () => {
   });
 
   it('reaches a paying order beyond 1,000 retained failed checkouts on the next run', async () => {
+    const createdAt = NOW.toISOString();
     const abandoned = Array.from({ length: 1000 }, (_, i) => ({
-      ...activeOrder, merchant_trade_no: `abandoned-${i}`, status: 'pending',
+      ...activeOrder, merchant_trade_no: `abandoned-${i}`, status: 'pending', created_at: createdAt,
     }));
     const post = vi.fn(async (_url: string, fields: Record<string, string>) => {
       if (fields.MerchantTradeNo.startsWith('abandoned-')) throw new Error('provider unavailable');
@@ -155,9 +178,9 @@ describe('plus-period-reconcile', () => {
     const { mock, post, handle } = setup({ post: vi.fn().mockResolvedValueOnce({ status: 200, body }).mockResolvedValueOnce(await cancelResponse()) });
     expect((await handle()).status).toBe(200);
     expect(post).toHaveBeenLastCalledWith(ECPAY_URLS.stage.creditCardPeriodAction, expect.objectContaining({ Action: 'Cancel' }), 15_000);
-    expect(mock.rpcCalls('set_plus_ecpay_order_status')[0].args[0]).toEqual({
+    expect(mock.rpcCalls('end_plus_ecpay_order_if_status')[0].args[0]).toEqual({
       p_merchant_trade_no: activeOrder.merchant_trade_no,
-      p_status: 'ended',
+      p_expected_status: 'active',
     });
   });
 
@@ -182,7 +205,7 @@ describe('plus-period-reconcile', () => {
     mock.setRoute('rpc:record_plus_ecpay_authorization', { error: 'write failed' });
     const result = await handle();
     expect(JSON.parse(result.body)).toEqual({ checked: 1, ingested: 0, failed: 1 });
-    expect(mock.rpcCalls('set_plus_ecpay_order_status')).toHaveLength(0);
+    expect(mock.rpcCalls('end_plus_ecpay_order_if_status')).toHaveLength(0);
   });
 
   it.each(['1', '90100149'])('ends a stale unqueryable pending order only after verified Cancel %s', async (code) => {
@@ -198,9 +221,9 @@ describe('plus-period-reconcile', () => {
     const result = await handle();
     expect(JSON.parse(result.body)).toEqual({ checked: 1, ingested: 0, failed: 1 });
     expect(post).toHaveBeenCalledTimes(2);
-    expect(mock.rpcCalls('set_plus_ecpay_order_status')[0].args[0]).toEqual({
+    expect(mock.rpcCalls('end_plus_ecpay_order_if_status')[0].args[0]).toEqual({
       p_merchant_trade_no: activeOrder.merchant_trade_no,
-      p_status: 'ended',
+      p_expected_status: 'pending',
     });
   });
 
@@ -214,7 +237,7 @@ describe('plus-period-reconcile', () => {
     post.mockResolvedValueOnce({ status: 200, body: 'RtnCode=1' }); // unsigned success is insufficient
     const { mock, log, handle } = setup({ orders: [{ ...activeOrder, status: 'pending' }], post });
     await handle();
-    expect(mock.rpcCalls('set_plus_ecpay_order_status')).toHaveLength(0);
+    expect(mock.rpcCalls('end_plus_ecpay_order_if_status')).toHaveLength(0);
     expect(log.error).toHaveBeenCalled();
   });
 
@@ -233,7 +256,7 @@ describe('plus-period-reconcile', () => {
     });
     const result = await handle();
     expect(JSON.parse(result.body)).toEqual({ checked: 1, ingested: 1, failed: 0 });
-    expect(mock.rpcCalls('set_plus_ecpay_order_status')).toHaveLength(0);
+    expect(mock.rpcCalls('end_plus_ecpay_order_if_status')).toHaveLength(0);
   });
 
   it('queries a pending order that is only an hour old', async () => {
@@ -249,7 +272,7 @@ describe('plus-period-reconcile', () => {
     const result = await handle();
     expect(JSON.parse(result.body)).toEqual({ checked: 1, ingested: 0, failed: 1 });
     expect(post).toHaveBeenCalledTimes(1);
-    expect(mock.rpcCalls('set_plus_ecpay_order_status')).toHaveLength(0);
+    expect(mock.rpcCalls('end_plus_ecpay_order_if_status')).toHaveLength(0);
   });
 
   it('counts a failed provider query without aborting the run', async () => {

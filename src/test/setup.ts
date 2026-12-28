@@ -18,6 +18,7 @@ Object.defineProperty(window.navigator, 'languages', {
 // calls it on push/replace. A silent no-op keeps tests deterministic and quiet;
 // scroll behavior is asserted via spies in App.test.tsx.
 window.scrollTo = () => {}
+Element.prototype.scrollIntoView = () => {}
 
 beforeEach(() => {
   // Every test renders a fresh "document": Layout's boot entry is unhandled.

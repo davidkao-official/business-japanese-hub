@@ -61,3 +61,15 @@ describe('SPI explainer route description', () => {
     expect(document.querySelector('meta[name="description"]')).toBeNull()
   })
 })
+
+describe('SPI explainer practice entry', () => {
+  it('offers the free sample units before the long-form sections and keeps the closing link', () => {
+    renderSpiExplainerRoute()
+
+    const early = screen.getByRole('link', { name: 'SPI の無料サンプルを選ぶ' })
+    expect(early).toHaveAttribute('href', '/practice/web-test/spi')
+    const firstSection = screen.getByRole('heading', { name: 'SPI 3とは？' })
+    expect(early.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByRole('link', { name: '就職・転職向けWebテストを練習する' })).toHaveAttribute('href', '/practice/web-test')
+  })
+})

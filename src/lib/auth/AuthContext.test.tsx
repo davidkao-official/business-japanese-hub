@@ -161,6 +161,25 @@ describe('AuthProvider', () => {
     expect(result.current.user).toEqual({ id: 'u-2', email: 'other@example.com' });
   });
 
+  it('keeps the same user object when an event repeats the current session', async () => {
+    const session = { id: 'u-1', email: 'reader@example.com', sessionId: 's-1' };
+    const { authClient, listeners } = createMockAuthClient(session);
+    const { result } = renderAuth(authClient);
+    await waitFor(() => expect(result.current.user).toEqual(session));
+    const { user, sessionVersion } = result.current;
+
+    act(() => listeners.forEach((listener) => listener({ ...session })));
+    expect(result.current.user).toBe(user);
+    expect(result.current.sessionVersion).toBe(sessionVersion);
+
+    act(() => listeners.forEach((listener) => listener({ ...session, email: 'new@example.com' })));
+    expect(result.current.user?.email).toBe('new@example.com');
+    expect(result.current.sessionVersion).toBe(sessionVersion);
+
+    act(() => listeners.forEach((listener) => listener({ ...session, sessionId: 's-2' })));
+    expect(result.current.sessionVersion).toBe(sessionVersion + 1);
+  });
+
   it('does not let a delayed session restore overwrite a newer sign-in event', async () => {
     // Regression: an auth-state event that fires before the async getSession
     // resolves must win over the (stale) restored session.

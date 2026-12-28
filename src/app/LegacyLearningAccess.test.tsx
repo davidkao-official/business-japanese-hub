@@ -51,6 +51,16 @@ describe.each(routes)('legacy %s access', (_kind, path, element) => {
     expectHiddenBody()
   })
 
+  it('keeps the body closed for an active Plus member who does not own the book', async () => {
+    renderRoute({
+      session: user,
+      repository: createMockRepository(),
+      membershipAccessRepository: { getAccess: vi.fn(async () => ({ access: 'active' as const, subscription: undefined })) },
+    })
+    expect(await screen.findByRole('heading', { name: 'この教材は現在利用できません' })).toBeInTheDocument()
+    expectHiddenBody()
+  })
+
   it('keeps a pending entitlement visibly pending and denies the body', async () => {
     const repository = createMockRepository()
     vi.mocked(repository.getEntitlement).mockImplementation(() => new Promise(() => {}))
