@@ -99,11 +99,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Mode switch and cancel are secondary: quieter than the submit action. */
-.auth-panel__actions .btn--ghost {
-  color: var(--role-text-secondary);
-}
-
 .auth-panel__heading,
 .auth-panel__form {
   display: grid;
