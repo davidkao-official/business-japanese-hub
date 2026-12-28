@@ -238,8 +238,26 @@ describe('Web Test discovery and runner-entry routes', () => {
     expect(document.title).toBe(title)
   })
 
-  it('does not count an unknown test family as a viewed SPI unit list', () => {
-    renderWebTestAt('/practice/web-test/unknown')
+  it.each([
+    ['verbal', '二語の関係'],
+    ['nonverbal', '集合と場合の数'],
+  ])('counts a directly opened SPI %s unit list as viewed once, also after a rerender', (domain, unit) => {
+    renderWebTestAt(`/practice/web-test/spi/${domain}`)
+    expect(screen.getByRole('heading', { name: unit })).toBeVisible()
+    expect(trackMock.mock.calls).toEqual([['spi_viewed']])
+
+    act(() => setLocalePreference('zh-TW'))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(getStrings('zh-TW').learningUi[domain === 'verbal' ? 'webVerbal' : 'webNonverbal'])
+    expect(trackMock.mock.calls).toEqual([['spi_viewed']])
+  })
+
+  it.each([
+    '/practice/web-test/unknown',
+    '/practice/web-test/unknown/verbal',
+    '/practice/web-test/spi/unknown',
+  ])('does not count the unknown route %s as a viewed SPI unit list', (path) => {
+    renderWebTestAt(path)
+    expect(screen.getByRole('heading', { name: 'ページが見つかりません' })).toBeInTheDocument()
     expect(trackMock).not.toHaveBeenCalled()
   })
 

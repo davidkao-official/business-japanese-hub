@@ -27,6 +27,39 @@ describe('Workplace Learn save panel layout (#191)', () => {
   })
 })
 
+describe('Workplace Learn lesson layout (§7.5)', () => {
+  it('places the rail beside the lesson only at the desktop width and never reorders it visually', () => {
+    const style = document.createElement('style')
+    style.textContent = css
+    document.head.append(style)
+    try {
+      const rules = Array.from(style.sheet!.cssRules)
+      const media = rules.filter((rule): rule is CSSMediaRule => rule instanceof CSSMediaRule)
+      const desktop = media.find((rule) => rule.conditionText === '(min-width: 64rem)')!
+      const value = (selector: string, property: string) => Array.from(desktop.cssRules)
+        .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule && rule.selectorText === selector)
+        .map((rule) => rule.style.getPropertyValue(property)).filter(Boolean).at(-1)
+      const lesson = '.workplace-learn__article--lesson > .workplace-learn__'
+      expect(value('.workplace-learn__article > *', 'grid-column')).toBe('1')
+      expect(value(`${lesson}rail`, 'grid-column')).toBe('2')
+      expect(value(`${lesson}rail`, 'grid-row')).toBe('1 / span 2')
+      expect(value(`${lesson}main`, 'grid-row')).toBe('2 / span 2')
+      expect(value(`${lesson}rail-vocabulary`, 'grid-column')).toBe('2')
+      expect(value(`${lesson}rail-vocabulary`, 'grid-row')).toBe('3')
+
+      // Narrower layouts follow the source, so nothing outside the desktop rule may place or reorder a block.
+      const everyRule = [...rules, ...media.flatMap((rule) => Array.from(rule.cssRules))]
+        .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule)
+      for (const rule of everyRule) {
+        expect(rule.style.getPropertyValue('order'), rule.selectorText).toBe('')
+        if (rule.parentRule !== desktop) expect(rule.style.getPropertyValue('grid-row'), rule.selectorText).toBe('')
+      }
+    } finally {
+      style.remove()
+    }
+  })
+})
+
 describe('Workplace Learn alignment', () => {
   it('starts the title, lead, categories and items on one edge', () => {
     const style = document.createElement('style')

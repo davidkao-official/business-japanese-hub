@@ -252,6 +252,7 @@ export function WebTestCategoryPage() {
       ? titleFor((domain.domain === 'verbal' ? ui.webVerbal : ui.webNonverbal), labelForFamily(family.testFamily), ui.webTitle)
       : ui.pageNotFound,
   )
+  useFunnelStep('spi_viewed', Boolean(family && domain))
   if (!catalog || !family || !domain) return <CatalogUnavailable />
 
   return (

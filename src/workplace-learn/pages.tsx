@@ -492,10 +492,6 @@ function WorkplaceArticle({ item, catalogEntries, saveControl }: { item: Workpla
       <DetailPreview entry={{ schemaVersion: item.schemaVersion, kind: item.kind, id: item.id, slug: item.slug, title: item.title, titleLanguage: item.titleLanguage, lead: item.lead, leadLanguage: item.leadLanguage, category: item.category, tags: item.tags, access: item.access, ...(item.sampleLabel ? { sampleLabel: item.sampleLabel } : {}) }} strings={strings} />
       {item.kind === 'lesson'
         ? <>
-            <div className="workplace-learn__main">
-              {item.sampleLabel && <p className="workplace-learn__sample-note">{strings.workplaceLearn.sampleNote}</p>}
-              <LessonBody item={item} strings={strings} />
-            </div>
             <aside className="workplace-learn__rail" aria-label={strings.workplaceLearn.lessonTools}>
               {saveControl}
               <nav className="workplace-learn__outline" aria-labelledby="workplace-lesson-outline-title">
@@ -503,6 +499,10 @@ function WorkplaceArticle({ item, catalogEntries, saveControl }: { item: Workpla
                 <ol>{lessonSections(item, strings).map((section) => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}</ol>
               </nav>
             </aside>
+            <div className="workplace-learn__main">
+              {item.sampleLabel && <p className="workplace-learn__sample-note">{strings.workplaceLearn.sampleNote}</p>}
+              <LessonBody item={item} strings={strings} />
+            </div>
             {item.relatedVocabularyIds.length > 0 && <section className="workplace-learn__rail-vocabulary" aria-labelledby="workplace-lesson-vocabulary-title"><h2 id="workplace-lesson-vocabulary-title">{strings.workplaceLearn.relatedVocabulary}</h2><ul>{item.relatedVocabularyIds.map((id) => { const vocab = related(id); return <li key={id}>{vocab?.kind === 'vocabulary' ? <Link to={`/learn/vocabulary/${vocab.slug}`} lang={vocab.titleLanguage}>{vocab.title} →</Link> : <span className="workplace-learn__related-unavailable">{strings.workplaceLearn.relatedUnavailable}</span>}</li> })}</ul></section>}
           </>
         : <>
