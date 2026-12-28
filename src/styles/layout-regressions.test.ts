@@ -161,6 +161,37 @@ describe('bounded layout and typography regressions', () => {
   })
 })
 
+describe('active control and choice styles', () => {
+  it('paints the selected Appearance on its visible segment and rings it on keyboard focus', () => {
+    withRules(['global.css', 'standalone-controls.css'], (rules) => {
+      const active = declarations(rules, '.appearance-control__option--active .appearance-control__label')
+      expect(active.get('background')).toBe('var(--role-accent-background)')
+      expect(active.get('color')).toBe('var(--role-accent-foreground)')
+      expect(active.has('outline')).toBe(false)
+      const focus = declarations(rules, '.appearance-control__input:focus-visible + .appearance-control__label')
+      expect(focus.get('outline')).toBe('var(--focus-ring-width) solid var(--focus-ring-color)')
+    })
+  })
+
+  it('wraps long choice content in a shrinkable column beside its key', () => {
+    withRules(['components.css'], (rules) => {
+      const row = declarations(rules, '.choice-row')
+      expect(row.get('display')).toBe('grid')
+      expect(row.get('grid-template-columns')).toMatch(/^auto minmax\(0(?:px)?, 1fr\)$/)
+      expect(row.get('overflow-wrap')).toBe('anywhere')
+      expect(declarations(rules, '.choice-row__content').get('min-inline-size')).toMatch(/^0(?:px)?$/)
+    })
+  })
+
+  it('fills the selected choice key with the primary action pair', () => {
+    withRules(['components.css'], (rules) => {
+      const key = declarations(rules, '.choice-row__input:checked + .choice-row__key')
+      expect(key.get('background')).toBe('var(--role-action-primary-background)')
+      expect(key.get('color')).toBe('var(--role-action-primary-foreground)')
+    })
+  })
+})
+
 describe('purchase CTA rows', () => {
   it('top-aligns CTA rows that hold a purchase CTA so its status note cannot push siblings down', () => {
     const shop = readStyle('shop.css')
