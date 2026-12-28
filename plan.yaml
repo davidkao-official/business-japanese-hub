@@ -141,6 +141,7 @@ workstreams:
     context:
       - 2026-11-01 JST收據：briefs 1–7及解約按鈕已合併；新migration／functions尚未部署Supabase，checkout不得據此啟用。
       - 2026-11-22 JST pre-deploy review：BLOCKER #275（CheckMacValue，draft PR #277已驗收）與#270須隨backend一起出貨；majors在#276，M1期間計算已由lead決定（錨定扣款日＋2日結算緩衝）。
+      - "2026-12-24 JST：#306（reconcile後續修正，migration 20261204090000）與#312（Plus開放通知登記，migration 20261224090000及plus-launch-notice function）已合併；合併不等於backend部署，部署仍依COMMERCE-DEPLOY另行核准。"
     references:
       - {label: 最新付款與外部gate清單, url: "https://github.com/davidkao-official/business-japanese-hub/issues/111#issuecomment-6449954643"}
       - {label: Recurring contract, url: "https://github.com/davidkao-official/business-japanese-hub/issues/107"}
@@ -204,7 +205,7 @@ workstreams:
       - {label: Japanese-first UI, url: "https://github.com/davidkao-official/business-japanese-hub/issues/194"}
       - {label: 日文解説重建方向, url: "https://github.com/davidkao-official/business-japanese-hub/issues/195#issuecomment-6697928342"}
     context:
-      - "#284 zh-TW UI為Post-V1 Priority 1；#290創辦人profile日文主文案已核准用於V1 ja，zh-TW原文保留未來zh-TW locale。 https://github.com/davidkao-official/business-japanese-hub/issues/166#issuecomment-7413518272"
+      - "#284 zh-TW UI為Post-V1 Priority 1；#290創辦人profile日文主文案已核准用於V1 ja，zh-TW原文保留未來zh-TW locale；日文profile已隨#311合併（2026-12-24 JST）。 https://github.com/davidkao-official/business-japanese-hub/issues/166#issuecomment-7413518272"
     criteria:
       - id: JAPANESE-UI
         requirement: 練習分類及使用者介面文案走ja i18n，V1固定ja且無language selector；沒有raw key或未完成locale可進入。
@@ -224,9 +225,10 @@ workstreams:
     lead: BJH lead / Design Owner
     phases: [{id: foundation, title: S0–S2基礎}, {id: shell, title: S3 Shell}, {id: primitives, title: S4 Primitives}, {id: surfaces, title: 後續surface驗收}]
     current_phase: shell
-    next_step: 調和D-DESIGN-READY後先做S3a appearance錯誤通知及跨tab穩定，再續S3／S4。
+    next_step: 依D-DESIGN-READY已核准的S3→S4→S5→S6順序，由Design Owner在桌面及320px逐項驗收已合併的實作，缺口再續做。
     context:
       - 2026-11-22 JST於25c9273的稽核只判斷source；S0／S2 code DONE，S1／S3／S4 PARTIAL，視覺驗收與release權限另計。
+      - "2026-12-24 JST：#311已合併，含#286的S3a（appearance錯誤通知及跨tab穩定）、S3 shell、共用controls及Practice／Home／Plus畫面；合併不等於視覺驗收。 https://github.com/davidkao-official/business-japanese-hub/pull/311"
     references:
       - {label: Stage audit, url: "https://github.com/davidkao-official/business-japanese-hub/issues/190#issuecomment-7071186757"}
       - {label: 視覺權威, url: "https://github.com/davidkao-official/business-japanese-hub/blob/25c9273/docs/design-system.md"}
@@ -244,13 +246,13 @@ workstreams:
         requirement: S3 header／位置標示、appearance失敗通知與跨tab穩定、320px account control、tab bar／その他Dialog、focus bar與footer符合設計規範。
         judge: Design Owner在桌面及320px實際操作、鍵盤走訪，依design-system的S3逐項驗收
         status: PENDING
-        status_detail: S3部分完成；Ready待D-DESIGN-READY調和。
+        status_detail: D-DESIGN-READY已核准；S3a與S3 shell實作已隨PR 311合併，待Design Owner逐項驗收。
         watch: [src/components/**, src/styles/**, src/i18n/**]
       - id: DESIGN-PRIMITIVES
         requirement: S4 Button／Field／Tabs／Notice／ListRow／Dialog、ChoiceRow／OutcomeVerdict／AnswerInput／Representation在實際surface呈現正確狀態與focus。
         judge: Design Owner依design-system檢查實際消費頁面及鍵盤／手機操作
         status: PENDING
-        status_detail: S4部分完成；S0／S2 code PASS不代表S3／S4或全站視覺PASS。
+        status_detail: 共用controls已隨PR 311合併，S4各元件是否齊備待Design Owner逐項驗收；S0／S2 code PASS不代表S3／S4或全站視覺PASS。
         watch: [src/components/**, src/styles/**, apps/career-game/**]
   - id: EXPANSION
     title: Business Reading（Engagement）與 Work in Japan（Retention）
