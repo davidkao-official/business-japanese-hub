@@ -497,14 +497,44 @@
     margin-bottom: var(--space-7);
   }
 
-  .featured-book__copy,
-  .book-hero__copy {
+  .featured-book__copy {
     padding-block: var(--space-7);
   }
 
-  .featured-book__cover,
-  .book-hero__cover {
+  .featured-book__cover {
     padding: var(--space-7) var(--space-5);
+  }
+
+  /* Book detail: a compact cover at its own ratio, so the title, the
+     description and the first reading action share the first screen. */
+  .book-hero__cover {
+    padding: var(--space-3);
+  }
+
+  .book-hero__cover .book-cover {
+    width: min(30%, 7rem);
+  }
+
+  .book-hero__copy {
+    padding-block: var(--space-4) var(--space-5);
+  }
+
+  .book-hero__title,
+  .book-hero__subtitle {
+    margin-bottom: var(--space-2);
+  }
+
+  .book-hero__proposition {
+    margin-block: var(--space-3);
+  }
+
+  /* The access line keeps its reserved height; only the spacing around it tightens. */
+  .book-hero__access {
+    margin-block: var(--space-2);
+  }
+
+  .book-hero__actions {
+    margin-top: var(--space-3);
   }
 
   .featured-book__title {

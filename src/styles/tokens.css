@@ -331,22 +331,25 @@
   --reader-gutter-desktop: 2rem; /* 32px */
   --reader-topbar-h: 3.25rem; /* 52px touch-safe reader chrome */
   --control-min-h: 2.75rem; /* 44px house touch target */
-  --reader-chapter-title-size: 2.4em;
-  --reader-chapter-title-leading: 1.28;
+  --reader-chapter-title-size: 1.6em; /* ≈ title-1 at the standard text size */
+  --reader-chapter-title-leading: 1.4;
   --reader-chapter-subtitle-size: 1.15em;
   --reader-chapter-summary-size: 1.06em;
   --reader-quote-size: 1.18em;
 
   /* Reader palettes — one definition; only the paper and its legible document
-     ink follow this preference. App chrome consumes --role-* directly. */
-  --reader-light-bg: #f8f4ea;
-  --reader-light-text: #1d1d1a;
-  --reader-light-muted: #716c62;
-  --reader-light-border: #d8d0c2;
-  --reader-light-border-strong: #b8ae9d;
-  --reader-light-accent: #5f6f63;
-  --reader-light-accent-soft: #e7e9e3;
-  --reader-light-accent-ink: #f8f4ea;
+     ink follow this preference. App chrome consumes --role-* directly.
+     Light and dark restate the app's light and dark sheet, ink, rule and
+     accent values as literals so the chosen paper keeps its own family when
+     the app appearance differs; sepia stays its own warm paper. */
+  --reader-light-bg: #ffffff;
+  --reader-light-text: #252735;
+  --reader-light-muted: #646879;
+  --reader-light-border: #dfe2ea;
+  --reader-light-border-strong: #818798;
+  --reader-light-accent: #5542b5;
+  --reader-light-accent-soft: #f0edfd;
+  --reader-light-accent-ink: #ffffff;
 
   --reader-sepia-bg: #f1e7d3;
   --reader-sepia-text: #332f29;
@@ -357,14 +360,14 @@
   --reader-sepia-accent-soft: #e5dcc8;
   --reader-sepia-accent-ink: #f1e7d3;
 
-  --reader-dark-bg: #171816;
-  --reader-dark-text: #eeeae0;
-  --reader-dark-muted: #aaa69b;
-  --reader-dark-border: #34352f;
-  --reader-dark-border-strong: #4d4e46;
-  --reader-dark-accent: #aebcaf;
-  --reader-dark-accent-soft: #252b26;
-  --reader-dark-accent-ink: #171816;
+  --reader-dark-bg: #1b1c24;
+  --reader-dark-text: #ececf3;
+  --reader-dark-muted: #a0a3b5;
+  --reader-dark-border: #2e303c;
+  --reader-dark-border-strong: #737891;
+  --reader-dark-accent: #c2b9ff;
+  --reader-dark-accent-soft: #25213f;
+  --reader-dark-accent-ink: #1b1c24;
   --reader-bg: var(--reader-light-bg);
   --reader-surface: var(--role-surface-content);
   --reader-text: var(--reader-light-text);

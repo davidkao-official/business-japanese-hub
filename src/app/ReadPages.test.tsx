@@ -87,6 +87,7 @@ describe('Business Reading surfaces', () => {
     expect(screen.queryByRole('link', { name: '書籍一覧を見る' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('link').some((link) => link.getAttribute('href')?.startsWith('/books/'))).toBe(true)
     expect(screen.getAllByRole('link').some((link) => link.getAttribute('href')?.endsWith('/read'))).toBe(true)
+    fireEvent.click(screen.getByText('その他の分類'))
     fireEvent.click(screen.getByRole('button', { name: 'ビジネスニュース 0件' }))
     expect(screen.getByRole('status')).toHaveTextContent('この分類の記事はまだ公開されていません。')
     expect(screen.queryByRole('link', { name: new RegExp(sampleReadingItem.title) })).not.toBeInTheDocument()
@@ -501,8 +502,22 @@ describe('Business Reading discovery', () => {
     return within(screen.getByRole('group', { name: '資料の種類' }))
   }
 
-  it('shows which categories have articles before selection and returns from an empty one', () => {
+  it('shows every category with articles before any action, collapses only empty ones, and returns from an empty one', () => {
     const filters = renderLanding()
+    const more = filters.getByText('その他の分類')
+    const collapsed = more.closest('details')!
+    expect(collapsed).not.toHaveAttribute('open')
+    for (const name of ['すべて 1件', 'ビジネス文書 1件']) {
+      expect(filters.getByRole('button', { name })).toBeVisible()
+    }
+    const collapsedButtons = within(collapsed).getAllByRole('button', { hidden: true })
+    expect(collapsedButtons.map((button) => button.textContent)).toEqual([
+      'ビジネスニュース 0件', '企業・IR 0件', '業界レポート 0件', '政府資料 0件',
+    ])
+    for (const button of collapsedButtons) expect(button).not.toBeVisible()
+    fireEvent.click(more)
+    expect(collapsed).toHaveAttribute('open')
+    for (const button of collapsedButtons) expect(button).toBeVisible()
     expect(filters.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'すべて 1件', 'ビジネス文書 1件', 'ビジネスニュース 0件', '企業・IR 0件', '業界レポート 0件', '政府資料 0件',
     ])
@@ -523,8 +538,8 @@ describe('Business Reading discovery', () => {
 
   it('counts several articles and names title, summary, source and access on each row', () => {
     const filters = renderLanding([...readingCatalog, { ...plusEntry, category: 'company-ir' }])
-    expect(filters.getByRole('button', { name: 'すべて 2件' })).toBeInTheDocument()
-    expect(filters.getByRole('button', { name: '企業・IR 1件' })).toBeInTheDocument()
+    expect(filters.getByRole('button', { name: 'すべて 2件' })).toBeVisible()
+    expect(filters.getByRole('button', { name: '企業・IR 1件' })).toBeVisible()
     expect(screen.queryByRole('heading', { name: 'Plus の記事' })).not.toBeInTheDocument()
     const rows = screen.getAllByRole('article')
     expect(rows).toHaveLength(2)
@@ -550,6 +565,28 @@ describe('Business Reading source notes', () => {
       .toEqual(['問い合わせ（注1）', '担当部署（注2）', '安定させる（注3）'])
     expect(triggers().map((trigger) => trigger.textContent)).toEqual(['問い合わせ①', '担当部署②', '安定させる③'])
     expect(screen.getAllByRole('img', { name: /^注\d$/ }).map((note) => note.textContent)).toEqual(['①', '②', '③'])
+  })
+
+  it('labels the source only with logic points it contains verbatim, and leaves the source and the analysis intact', () => {
+    renderArticle()
+    const labels = [...document.querySelectorAll('.reading-material .reading-material__logic li')]
+    expect(labels.map((label) => label.textContent)).toEqual(['現状と課題'])
+    expect(labels[0]).toHaveAttribute('lang', 'ja')
+    expect(labels[0]!.closest('.reading-material__block')!.querySelector('p')!.textContent!.replace('①', '')).toContain('問い合わせへの回答に平均三日を要している。')
+    expect(sourceText()).toBe(sampleReadingItem.japaneseMaterial.text)
+    expect(triggers().map((trigger) => trigger.textContent)).toEqual(['問い合わせ①', '担当部署②', '安定させる③'])
+    expect([...document.querySelectorAll('.reading-logic h3')].map((heading) => heading.textContent)).toEqual(['現状と課題', '施策と効果'])
+  })
+
+  it('shows no source label for logic text that is repeated in the source', () => {
+    renderArticle({
+      ...sampleReadingItem,
+      japaneseMaterial: { kind: 'original', text: '回答時間を短縮する。\n\n回答時間を短縮する。' },
+      vocabulary: [],
+      logicAnalysis: [{ label: '効果', japaneseText: '回答時間を短縮する。', explanationJa: '同じ文が二度現れます。' }],
+    })
+    expect(document.querySelector('.reading-material__logic')).toBeNull()
+    expect(sourceText()).toBe('回答時間を短縮する。\n\n回答時間を短縮する。')
   })
 
   it('leaves a term that is not in the source verbatim unmarked but still listed', () => {

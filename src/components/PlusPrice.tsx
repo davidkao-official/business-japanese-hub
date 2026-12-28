@@ -11,7 +11,7 @@ export function PlusPrice({ checkoutOpen }: { checkoutOpen: boolean }) {
         <span className="price">{plus.priceAmount}</span>
         <span className="plus-price__period">{plus.pricePeriod}</span>
       </p>
-      <p className="plus-price__status">{checkoutOpen ? plus.priceStatus.open : plus.priceStatus.closed}</p>
+      <p className={checkoutOpen ? 'plus-price__status plus-price__status--open' : 'plus-price__status'}>{checkoutOpen ? plus.priceStatus.open : plus.priceStatus.closed}</p>
       <p className="plus-price__disclosure">{plus.priceDisclosure}</p>
     </div>
   )

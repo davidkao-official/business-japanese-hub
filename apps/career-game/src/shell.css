@@ -207,6 +207,7 @@ button {
 }
 
 .career-game-login input {
+  min-width: 0;
   min-height: var(--control-min-h);
   padding: var(--space-2) var(--space-3);
   border: var(--stroke-thin) solid var(--game-rule);
@@ -675,6 +676,7 @@ button {
 }
 
 .case-progress {
+  display: grid;
   padding-block-end: var(--space-3);
   overflow-x: auto;
   border-block-end: var(--stroke-thin) solid var(--game-rule);
@@ -682,7 +684,12 @@ button {
   scroll-snap-type: inline mandatory;
 }
 
+/* Stays in place while the steps scroll. The rail is a grid so that this
+ * label's area spans every step, which gives sticky room to hold. */
 .case-progress__label {
+  position: sticky;
+  inset-inline-start: 0;
+  justify-self: start;
   margin: 0 0 var(--space-3);
   color: var(--game-ink-muted);
 }
@@ -703,6 +710,8 @@ button {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
+  /* A long title is ellipsized rather than making its step wider than the rail. */
+  max-inline-size: calc(100vw - 2 * var(--container-padding));
   padding: var(--space-2) var(--space-3);
   border-inline-start: var(--stroke-medium) solid var(--game-rule-soft);
   color: var(--game-ink-muted);
@@ -1094,40 +1103,58 @@ button {
   color: var(--game-ink-muted);
 }
 
-/* Until the one-row header fits: brand and return link share a row; the account
- * control gets its own. */
+/* Keep the way home, account and glyph together. The cover already
+ * explains free guest access and device-only progress next to the start. */
 @media (max-width: 47.99rem) {
-  .career-game-header {
-    padding-block: var(--space-3);
-  }
-
+  .career-game-header,
   .career-game-header__actions {
-    display: contents;
+    gap: var(--space-2);
   }
 
-  .career-game-account-control {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-  }
-
-  .career-game-account {
-    width: 100%;
-  }
-}
-
-/* Below 360px the product name outranks the glyph, and labels at enlarged text
- * sizes wrap inside their button instead of widening the page. */
-@media (max-width: 22.49rem) {
-  .career-game-brand .brand__glyph {
+  .career-game-header .header-context,
+  .career-game-status,
+  .case-cover__registry,
+  .case-cover__stamp {
     display: none;
   }
 
   .career-game-header .product-switch a,
   .career-game-header .career-game-account-control__toggle {
+    padding-inline: var(--space-2);
     white-space: normal;
+  }
+
+  .career-game-account {
+    width: 100%;
+  }
+
+  .career-game-main {
+    padding-block-start: var(--space-4);
+  }
+
+  .case-cover {
+    min-height: auto;
+    grid-template-rows: auto;
+  }
+
+  .case-cover__content {
+    padding: var(--space-4);
+  }
+
+  .case-cover__summary,
+  .case-facts,
+  .case-cover__actions {
+    margin-block-start: var(--space-4);
+  }
+}
+
+@media (max-width: 22.49rem) {
+  .career-game-brand__name {
+    display: none;
+  }
+
+  .case-facts div {
+    grid-template-columns: auto 1fr;
   }
 }
 
@@ -1274,6 +1301,7 @@ button {
   }
 
   .case-progress {
+    display: block;
     position: sticky;
     inset-block-start: var(--space-5);
     padding-block-end: 0;

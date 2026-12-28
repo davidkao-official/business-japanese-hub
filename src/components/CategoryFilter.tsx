@@ -23,9 +23,20 @@ export function CategoryFilter<T extends string>({
 }) {
   const strings = useStrings().catalogFilter
   const allRef = useRef<HTMLButtonElement>(null)
-  const options = categories
-    .map((category) => ({ ...category, count: entries.filter((entry) => entry.category === category.id).length }))
-    .sort((left, right) => Number(right.count > 0) - Number(left.count > 0))
+  const options = categories.map((category) => ({
+    ...category,
+    count: entries.filter((entry) => entry.category === category.id).length,
+  }))
+  const empty = options.filter((option) => option.count === 0)
+
+  function categoryButton(option: typeof options[number]) {
+    return (
+      <button className="btn" type="button" key={option.id} aria-pressed={selected === option.id} onClick={() => onSelect(option.id)}>
+        {option.label} <span className="category-filter__count">{strings.count(option.count)}</span>
+      </button>
+    )
+  }
+
   const selectedCount = selected === 'all' ? entries.length : options.find((option) => option.id === selected)?.count ?? 0
 
   return (
@@ -34,11 +45,13 @@ export function CategoryFilter<T extends string>({
         <button className="btn" type="button" ref={allRef} aria-pressed={selected === 'all'} onClick={() => onSelect('all')}>
           {allLabel} <span className="category-filter__count">{strings.count(entries.length)}</span>
         </button>
-        {options.map((option) => (
-          <button className="btn" type="button" key={option.id} aria-pressed={selected === option.id} onClick={() => onSelect(option.id)}>
-            {option.label} <span className="category-filter__count">{strings.count(option.count)}</span>
-          </button>
-        ))}
+        {options.filter((option) => option.count > 0).map(categoryButton)}
+        {empty.length > 0 && (
+          <details className="category-filter__more">
+            <summary>{strings.more}</summary>
+            <div>{empty.map(categoryButton)}</div>
+          </details>
+        )}
       </div>
       {selectedCount > 0 ? children : (
         <div className="category-empty">

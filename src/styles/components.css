@@ -329,10 +329,43 @@ textarea.field__control {
   margin-block-end: var(--space-5);
 }
 
+.category-filter__more summary {
+  min-block-size: var(--tap-min);
+  padding: var(--space-3) var(--space-2);
+  color: var(--role-text-link);
+  font-size: var(--size-ui);
+  cursor: pointer;
+}
+
+.category-filter__more[open] {
+  flex-basis: 100%;
+}
+
+.category-filter__more > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .category-filter__count {
   margin-inline-start: var(--space-2);
   font-size: var(--size-caption);
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 37.49rem) {
+  .category-filter {
+    margin-block-end: var(--space-3);
+  }
+
+  .category-filter .btn {
+    padding-inline: var(--space-2);
+  }
+
+  .category-filter__more summary {
+    padding: var(--space-2) var(--space-1);
+    line-height: var(--leading-ui);
+  }
 }
 
 .category-empty {

@@ -126,12 +126,16 @@ function withReviewEntry(signedIn: boolean, pickers: ReactElement[]) {
 
 export function WebTestHubPage() {
   const ui = useStrings().learningUi
-  // Saved mistakes lead for a member; a visitor's first step is a unit.
-  const { user } = useAuth()
-
   useDocumentTitle(ui.webDocumentTitle)
-  useFunnelStep('spi_viewed')
   useWebTestDescription()
+  return <WebTestCatalog />
+}
+
+/** The SPI unit list behind both /practice and /practice/web-test, so it counts the view for either route. */
+export function WebTestCatalog({ practiceEntry = false }: { practiceEntry?: boolean }) {
+  const ui = useStrings().learningUi
+  const { user } = useAuth()
+  useFunnelStep('spi_viewed')
   if (!catalog) return <CatalogUnavailable />
 
   return (
@@ -140,7 +144,7 @@ export function WebTestHubPage() {
         <p className="product-mode-page__eyebrow" lang={getActiveLocale()}>{ui.webEyebrow}</p>
         <h1 className="page__title" id="web-test-hub-title">{ui.webTitle}</h1>
         <p className="page__lead">
-          {ui.webLead}</p>
+          {practiceEntry ? ui.practiceModeBody : ui.webLead}</p>
         <p className="web-test-hub__explainer-hint">
           <Link to="/practice/web-test/about-spi">{ui.webExplainerLink}</Link>
         </p>
@@ -150,6 +154,7 @@ export function WebTestHubPage() {
         <UnitPicker key={family.testFamily} family={family} title={ui.webChooseFamilyUnit(labelForFamily(family.testFamily))} />
       )))}
 
+      {practiceEntry && <Link className="page__action" to="/practice/web-test">{ui.webOpenPractice}</Link>}
       <p className="web-test-hub__disclaimer">
         {ui.webDisclaimer}</p>
     </section>
@@ -247,6 +252,7 @@ export function WebTestCategoryPage() {
       ? titleFor((domain.domain === 'verbal' ? ui.webVerbal : ui.webNonverbal), labelForFamily(family.testFamily), ui.webTitle)
       : ui.pageNotFound,
   )
+  useFunnelStep('spi_viewed', Boolean(family && domain))
   if (!catalog || !family || !domain) return <CatalogUnavailable />
 
   return (
@@ -890,12 +896,12 @@ function FreeSampleNotice({ noticeRef, signedIn, count, mixed = false }: { notic
       <p>{signedIn ? ui.webSampleSignedInBody(count, mixed) : ui.webSampleSignedOutBody(count, mixed)}</p>
       {signedIn
         ? <Link className="page__action btn btn--secondary" to="/my-learning">{ui.webSampleOpenMyLearning}</Link>
-        : <SignInDetails label={ui.webSampleSignInToSave} note={ui.webSampleSignInRestarts} />}
+        : <SignInDetails label={ui.webSampleSignInToSave} note={<>{ui.webSampleSignInBenefit}<br />{ui.webSampleSignInRestarts}</>} />}
     </section>
   )
 }
 
-function SignInDetails({ label, note, onAuthenticated }: { label: string; note?: string; onAuthenticated?: () => void }) {
+function SignInDetails({ label, note, onAuthenticated }: { label: string; note?: ReactNode; onAuthenticated?: () => void }) {
   const detailsRef = useRef<HTMLDetailsElement>(null)
   return <details
     ref={detailsRef}

@@ -488,11 +488,28 @@ function WorkplaceArticle({ item, catalogEntries, saveControl }: { item: Workpla
   const related = (id: string) => catalogEntries.find((entry) => entry.id === id)
   const links = item.relatedLinks.map((link) => ({ link, href: resolveRelatedHref(link, catalogEntries) }))
   return (
-    <article className="workplace-learn__article">
+    <article className={item.kind === 'lesson' ? 'workplace-learn__article workplace-learn__article--lesson' : 'workplace-learn__article'}>
       <DetailPreview entry={{ schemaVersion: item.schemaVersion, kind: item.kind, id: item.id, slug: item.slug, title: item.title, titleLanguage: item.titleLanguage, lead: item.lead, leadLanguage: item.leadLanguage, category: item.category, tags: item.tags, access: item.access, ...(item.sampleLabel ? { sampleLabel: item.sampleLabel } : {}) }} strings={strings} />
-      {saveControl}
-      {item.sampleLabel && <p className="workplace-learn__sample-note">{strings.workplaceLearn.sampleNote}</p>}
-      {item.kind === 'lesson' ? <LessonBody item={item} related={related} strings={strings} /> : <VocabularyBody item={item} catalogEntries={catalogEntries} strings={strings} />}
+      {item.kind === 'lesson'
+        ? <>
+            <aside className="workplace-learn__rail" aria-label={strings.workplaceLearn.lessonTools}>
+              {saveControl}
+              <nav className="workplace-learn__outline" aria-labelledby="workplace-lesson-outline-title">
+                <h2 id="workplace-lesson-outline-title">{strings.workplaceLearn.lessonOutline}</h2>
+                <ol>{lessonSections(item, strings).map((section) => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}</ol>
+              </nav>
+            </aside>
+            <div className="workplace-learn__main">
+              {item.sampleLabel && <p className="workplace-learn__sample-note">{strings.workplaceLearn.sampleNote}</p>}
+              <LessonBody item={item} strings={strings} />
+            </div>
+            {item.relatedVocabularyIds.length > 0 && <section className="workplace-learn__rail-vocabulary" aria-labelledby="workplace-lesson-vocabulary-title"><h2 id="workplace-lesson-vocabulary-title">{strings.workplaceLearn.relatedVocabulary}</h2><ul>{item.relatedVocabularyIds.map((id) => { const vocab = related(id); return <li key={id}>{vocab?.kind === 'vocabulary' ? <Link to={`/learn/vocabulary/${vocab.slug}`} lang={vocab.titleLanguage}>{vocab.title} →</Link> : <span className="workplace-learn__related-unavailable">{strings.workplaceLearn.relatedUnavailable}</span>}</li> })}</ul></section>}
+          </>
+        : <>
+            {item.sampleLabel && <p className="workplace-learn__sample-note">{strings.workplaceLearn.sampleNote}</p>}
+            <VocabularyBody item={item} catalogEntries={catalogEntries} strings={strings} />
+            {saveControl}
+          </>}
       {links.length > 0 && <nav className="workplace-learn__related" aria-label={strings.workplaceLearn.related}><h2>{strings.workplaceLearn.related}</h2><ul>{links.map(({ link, href }) => <li key={`${link.kind}:${link.targetId}`}>{href ? <Link to={href} lang={link.labelLanguage}>{link.label} <span aria-hidden="true">→</span></Link> : <span className="workplace-learn__related-unavailable"><span lang={link.labelLanguage}>{link.label}</span> · {strings.workplaceLearn.relatedUnavailable}</span>}</li>)}</ul></nav>}
     </article>
   )
@@ -504,17 +521,36 @@ function currentWorkplaceEntryMatches(entry: WorkplaceLearnCatalogEntry, save: W
   return entry.releaseReference?.contentId === entry.id && entry.releaseReference.revision === save.revision
 }
 
-function LessonBody({ item, related, strings }: { item: Extract<WorkplaceLearnRuntimeItem, { kind: 'lesson' }>; related: (id: string) => WorkplaceLearnCatalogEntry | undefined; strings: ReturnType<typeof useStrings> }) {
+type LessonItem = Extract<WorkplaceLearnRuntimeItem, { kind: 'lesson' }>
+
+/** The sections this lesson actually renders, in order; the outline and the section ids both come from here. */
+function lessonSections(item: LessonItem, strings: ReturnType<typeof useStrings>): { id: string; title: string }[] {
+  const labels = strings.workplaceLearn
+  return [
+    { id: 'lesson-situation', title: labels.situation },
+    { id: 'lesson-meaning', title: labels.meaning },
+    { id: 'lesson-objective', title: labels.objective },
+    { id: 'lesson-what-to-do', title: labels.whatToDo },
+    { id: 'lesson-what-to-say', title: labels.whatToSay },
+    ...(item.examples.length > 0 ? [{ id: 'lesson-examples', title: labels.examples }] : []),
+    { id: 'lesson-caution', title: labels.caution },
+    ...(item.practiceTypes.includes('rewrite') ? [{ id: 'lesson-self-practice', title: labels.selfPracticeTitle }] : []),
+  ]
+}
+
+function LessonBody({ item, strings }: { item: LessonItem; strings: ReturnType<typeof useStrings> }) {
+  const content: Record<string, { className?: string; body: ReactNode }> = {
+    'lesson-situation': { body: <p lang="ja">{item.situation}</p> },
+    'lesson-meaning': { body: <p lang="ja">{item.meaningInContextJa}</p> },
+    'lesson-objective': { body: <><p lang="ja">{item.learningObjective}</p><p lang="ja">{item.coreJudgment}</p></> },
+    'lesson-what-to-do': { body: <p lang="ja">{item.whatToDo}</p> },
+    'lesson-what-to-say': { body: <><blockquote className="workplace-learn__key" lang="ja">{item.whatToSayJapanese}</blockquote><p lang="ja">{item.whyItWorksJa}</p></> },
+    'lesson-examples': { body: item.examples.map((example, index) => <div className="workplace-learn__example" key={`${example.context}-${index}`}><p className="workplace-learn__example-context" lang="ja">{example.context}</p><blockquote lang="ja">{example.japanese}</blockquote><p lang="ja">{example.explanationJa}</p></div>) },
+    'lesson-caution': { className: 'workplace-learn__caution', body: <><p lang="ja">{item.cautionJa}</p>{item.relationshipContext && <p lang="ja">{item.relationshipContext}</p>}</> },
+    'lesson-self-practice': { className: 'workplace-learn__self-practice', body: <><p>{strings.workplaceLearn.selfPracticePrompt}</p><label htmlFor={`${item.id}-rewrite`}>{strings.workplaceLearn.selfPracticeLabel}</label><textarea className="field__control" id={`${item.id}-rewrite`} lang="ja" rows={4} /><p className="workplace-learn__self-practice-note">{strings.workplaceLearn.selfPracticeNoSave}</p></> },
+  }
   return <div className="workplace-learn__body">
-    <section><h2>{strings.workplaceLearn.situation}</h2><p lang="ja">{item.situation}</p></section>
-    <section><h2>{strings.workplaceLearn.meaning}</h2><p lang="ja">{item.meaningInContextJa}</p></section>
-    <section><h2>{strings.workplaceLearn.objective}</h2><p lang="ja">{item.learningObjective}</p><p lang="ja">{item.coreJudgment}</p></section>
-    <section><h2>{strings.workplaceLearn.whatToDo}</h2><p lang="ja">{item.whatToDo}</p></section>
-    <section><h2>{strings.workplaceLearn.whatToSay}</h2><blockquote lang="ja">{item.whatToSayJapanese}</blockquote><p lang="ja">{item.whyItWorksJa}</p></section>
-    {item.examples.length > 0 && <section><h2>{strings.workplaceLearn.examples}</h2>{item.examples.map((example, index) => <div className="workplace-learn__example" key={`${example.context}-${index}`}><p className="workplace-learn__example-context" lang="ja">{example.context}</p><blockquote lang="ja">{example.japanese}</blockquote><p lang="ja">{example.explanationJa}</p></div>)}</section>}
-    <section className="workplace-learn__caution"><h2>{strings.workplaceLearn.caution}</h2><p lang="ja">{item.cautionJa}</p>{item.relationshipContext && <p lang="ja">{item.relationshipContext}</p>}</section>
-    {item.relatedVocabularyIds.length > 0 && <section><h2>{strings.workplaceLearn.relatedVocabulary}</h2><ul>{item.relatedVocabularyIds.map((id) => { const vocab = related(id); return <li key={id}>{vocab?.kind === 'vocabulary' ? <Link to={`/learn/vocabulary/${vocab.slug}`} lang={vocab.titleLanguage}>{vocab.title} →</Link> : <span className="workplace-learn__related-unavailable">{strings.workplaceLearn.relatedUnavailable}</span>}</li> })}</ul></section>}
-    {item.practiceTypes.includes('rewrite') && <section className="workplace-learn__self-practice"><h2>{strings.workplaceLearn.selfPracticeTitle}</h2><p>{strings.workplaceLearn.selfPracticePrompt}</p><label htmlFor={`${item.id}-rewrite`}>{strings.workplaceLearn.selfPracticeLabel}</label><textarea className="field__control" id={`${item.id}-rewrite`} lang="ja" rows={4} /><p className="workplace-learn__self-practice-note">{strings.workplaceLearn.selfPracticeNoSave}</p></section>}
+    {lessonSections(item, strings).map(({ id, title }) => <section key={id} id={id} className={content[id]!.className}><h2>{title}</h2>{content[id]!.body}</section>)}
     <p className="workplace-learn__takeaway" lang="ja">{item.transferTakeaway}</p>
   </div>
 }

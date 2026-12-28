@@ -58,6 +58,12 @@
   margin-block-start: var(--space-4);
 }
 
+@media (max-width: 48rem) {
+  .reading-masthead { padding-block-end: var(--space-4); }
+  .reading-discovery { padding-block-start: 0; }
+  .reading-section-heading .reading-kicker { display: none; }
+}
+
 .reading-section-heading {
   display: flex;
   align-items: end;
@@ -337,9 +343,23 @@
   max-width: var(--measure-material);
 }
 
-.reading-material p + p,
+.reading-material__block + .reading-material__block,
 .reading-article__body p + p {
   margin-block-start: var(--space-3);
+}
+
+/* Logic labels the source contains verbatim: a quiet caption over its paragraph (§7.8). */
+.reading-material__logic {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-1);
+  padding: 0;
+  list-style: none;
+  color: var(--role-text-secondary);
+  font-size: var(--size-caption);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .reading-article__body {

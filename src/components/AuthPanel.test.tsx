@@ -5,6 +5,9 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { AuthError, SupabaseAuthClient } from '@business-japanese-hub/platform-auth'
 import { renderWithAppProviders } from '../test/appProviders'
 import { AuthPanel } from './AuthPanel'
+import { getStrings } from '../i18n/strings'
+
+const strings = getStrings()
 
 const initialUrl = window.location.href
 
@@ -13,6 +16,17 @@ afterEach(() => {
 })
 
 describe('AuthPanel', () => {
+  it('exposes its mode for scoped styling and keeps the name and visible title in both modes', () => {
+    renderWithAppProviders(<AuthPanel />)
+    const panel = screen.getByRole('region', { name: 'ログイン' })
+    expect(panel).toHaveAttribute('data-mode', 'sign-in')
+    expect(panel.querySelector('.auth-panel__heading strong')).toHaveTextContent('ログイン')
+    fireEvent.click(screen.getByRole('button', { name: strings.auth.switchToSignUp }))
+    expect(panel).toHaveAttribute('data-mode', 'sign-up')
+    expect(panel).toHaveAccessibleName(strings.auth.createAccount)
+    expect(panel.querySelector('.auth-panel__heading strong')).toHaveTextContent(strings.auth.createAccount)
+  })
+
   it('reports email confirmation without claiming an authenticated session', async () => {
     const onAuthenticated = vi.fn()
     const { authClient } = renderWithAppProviders(

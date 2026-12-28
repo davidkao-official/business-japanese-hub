@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom/vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { StrictMode } from 'react'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -696,6 +698,157 @@ describe('Career Game playable slice', () => {
     renderGame()
     expect(await screen.findByRole('heading', { name: '曖昧な依頼を受ける' })).toBeInTheDocument()
     expect(screen.getByText('場面 02 / 05')).toBeInTheDocument()
+  })
+
+  it('keeps the current step fully inside the horizontal rail on advance, resume and replay', async () => {
+    const railWidth = 350
+    const stepWidth = 210
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const rail = this.closest('.case-progress')
+      if (this === rail) return new DOMRect(20, 100, railWidth, 60)
+      if (rail && this.tagName === 'LI') {
+        const index = [...this.parentElement!.children].indexOf(this)
+        return new DOMRect(20 + index * stepWidth - rail.scrollLeft, 120, stepWidth, 40)
+      }
+      return new DOMRect()
+    })
+    const pageScroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const expectCurrentStepVisible = () => {
+      const rail = screen.getByRole('navigation', { name: 'ケース進行' })
+      const step = rail.querySelector('[aria-current="step"]')!.getBoundingClientRect()
+      expect(step.left).toBeGreaterThanOrEqual(20)
+      expect(step.right).toBeLessThanOrEqual(20 + railWidth)
+    }
+    try {
+      const firstRender = renderGame()
+      await startCase()
+      for (let file = 1; file < 5; file += 1) {
+        chooseFirstOption()
+        fireEvent.click(screen.getByRole('button', { name: '次の場面へ' }))
+        expectCurrentStepVisible()
+        expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+      }
+      firstRender.unmount()
+
+      renderGame()
+      expect(await screen.findByText('場面 05 / 05')).toBeInTheDocument()
+      expectCurrentStepVisible()
+      expect(document.body).toHaveFocus()
+
+      chooseFirstOption()
+      fireEvent.click(screen.getByRole('button', { name: '結果を見る' }))
+      fireEvent.click(screen.getByRole('button', { name: 'もう一度プレイ' }))
+      const restart = screen.queryByRole('button', { name: 'ケースを開始' })
+      if (restart) fireEvent.click(restart)
+      expect(screen.getByText('場面 01 / 05')).toBeInTheDocument()
+      expectCurrentStepVisible()
+      expect(pageScroll).not.toHaveBeenCalled()
+    } finally {
+      vi.restoreAllMocks()
+    }
+  })
+
+  it('brings the current step back when the rail turns horizontal or narrows, and otherwise keeps a manual scroll', async () => {
+    const stepWidth = 210
+    let layout = { horizontal: false, width: 240 }
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const rail = this.closest('.case-progress')
+      if (this === rail) return new DOMRect(20, 100, layout.width, 60)
+      if (rail && this.tagName === 'LI') {
+        const index = [...this.parentElement!.children].indexOf(this)
+        return layout.horizontal
+          ? new DOMRect(20 + index * stepWidth - rail.scrollLeft, 120, stepWidth, 40)
+          : new DOMRect(20, 120 + index * 40, layout.width, 40)
+      }
+      return new DOMRect()
+    })
+    const pageScroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView')
+    const resizeTo = (next: typeof layout) => {
+      layout = next
+      fireEvent(window, new Event('resize'))
+    }
+    try {
+      renderGame()
+      await startCase()
+      for (let file = 1; file < 5; file += 1) {
+        chooseFirstOption()
+        fireEvent.click(screen.getByRole('button', { name: '次の場面へ' }))
+      }
+      const rail = screen.getByRole('navigation', { name: 'ケース進行' })
+      const expectSceneFiveVisible = () => {
+        const current = rail.querySelector('[aria-current="step"]')!
+        expect(current).toHaveTextContent('05')
+        const step = current.getBoundingClientRect()
+        expect(step.left).toBeGreaterThanOrEqual(20)
+        expect(step.right).toBeLessThanOrEqual(20 + layout.width)
+      }
+      const choice = within(screen.getByRole('group', { name: 'あなたの判断' })).getAllByRole('button')[0]!
+      choice.focus()
+
+      resizeTo({ horizontal: true, width: 600 })
+      expectSceneFiveVisible()
+
+      // The browser stops at the end of the scroll range, so step five sits at the right edge.
+      rail.scrollLeft = 5 * stepWidth - 600
+      expectSceneFiveVisible()
+      resizeTo({ horizontal: true, width: 350 })
+      expectSceneFiveVisible()
+
+      // A mobile address bar resizes only the viewport height.
+      rail.scrollLeft = 0
+      resizeTo({ horizontal: true, width: 350 })
+      expect(rail.scrollLeft).toBe(0)
+
+      expect(choice).toHaveFocus()
+      expect(pageScroll).not.toHaveBeenCalled()
+      expect(scrollIntoView).not.toHaveBeenCalled()
+    } finally {
+      vi.restoreAllMocks()
+    }
+  })
+
+  it('pins the rail label while its steps scroll, and leaves the desktop rail a plain block', async () => {
+    renderGame()
+    await startCase()
+    const rail = screen.getByRole('navigation', { name: 'ケース進行' })
+    expect(rail).toHaveClass('case-progress')
+    // Sticky holds only against the scrolling rail itself, so the label must be its direct child.
+    expect(rail.querySelector(':scope > .case-progress__label')).not.toBeNull()
+
+    const style = document.createElement('style')
+    style.textContent = readFileSync(join(process.cwd(), 'apps/career-game/src/shell.css'), 'utf8')
+    document.head.append(style)
+    try {
+      const base = Array.from(style.sheet!.cssRules)
+      const desktopOnly = base
+        .filter((rule): rule is CSSMediaRule => rule instanceof CSSMediaRule
+          && rule.conditionText.replace(/\s/g, '') === '(min-width:64rem)')
+        .flatMap((rule) => Array.from(rule.cssRules))
+      expect(desktopOnly.length).toBeGreaterThan(0)
+      // One selector has one specificity, so its last declaration wins.
+      const value = (rules: CSSRule[], selector: string, property: string) => rules
+        .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule
+          && rule.selectorText.split(',').some((part) => part.trim() === selector))
+        .map((rule) => rule.style.getPropertyValue(property))
+        .filter(Boolean)
+        .at(-1)
+      const desktop = [...base, ...desktopOnly]
+
+      // Grid gives the label an area as wide as all the steps; in block layout it
+      // would be only as wide as the viewport and have no room to stick.
+      expect(value(base, '.case-progress', 'display')).toBe('grid')
+      expect(value(base, '.case-progress', 'overflow-x')).toBe('auto')
+      expect(value(base, '.case-progress__label', 'position')).toBe('sticky')
+      expect(value(base, '.case-progress__label', 'inset-inline-start')).toMatch(/^0(px)?$/)
+      expect(value(base, '.case-progress__label', 'justify-self')).toMatch(/^(self-)?start$/)
+
+      expect(value(desktop, '.case-progress', 'display')).toBe('block')
+      expect(value(desktop, '.case-progress', 'overflow')).toBe('visible')
+      expect(value(desktop, '.case-progress', 'position')).toBe('sticky')
+    } finally {
+      style.remove()
+    }
   })
 
   it('shows strong, mixed and risky outcomes with their own label and one neutral presentation', async () => {

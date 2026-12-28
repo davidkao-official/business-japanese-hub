@@ -156,8 +156,22 @@ describe('Workplace Learn routes and details', () => {
   }
   const itemTitles = () => [...document.querySelectorAll('.workplace-learn__item h3')].map((heading) => heading.textContent)
 
-  it('shows real counts before selection and lists categories with material first', () => {
+  it('shows every category with material before any action, collapses only empty ones, and lists material first', () => {
     const filters = renderLanding()
+    const more = filters.getByText('その他の分類')
+    const collapsed = more.closest('details')!
+    expect(collapsed).not.toHaveAttribute('open')
+    for (const name of ['すべて 2件', '職場コミュニケーション 1件', '日本の職場語彙 1件']) {
+      expect(filters.getByRole('button', { name })).toBeVisible()
+    }
+    const collapsedButtons = within(collapsed).getAllByRole('button', { hidden: true })
+    expect(collapsedButtons.map((button) => button.textContent)).toEqual([
+      '思考と問題解決 0件', '文書・資料作成 0件', '会議とプロジェクト 0件',
+    ])
+    for (const button of collapsedButtons) expect(button).not.toBeVisible()
+    fireEvent.click(more)
+    expect(collapsed).toHaveAttribute('open')
+    for (const button of collapsedButtons) expect(button).toBeVisible()
     expect(filters.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'すべて 2件', '職場コミュニケーション 1件', '日本の職場語彙 1件',
       '思考と問題解決 0件', '文書・資料作成 0件', '会議とプロジェクト 0件',
@@ -169,6 +183,7 @@ describe('Workplace Learn routes and details', () => {
 
   it('returns from an empty category to all material and keeps keyboard focus on the filters', () => {
     const filters = renderLanding()
+    fireEvent.click(filters.getByText('その他の分類'))
     fireEvent.click(filters.getByRole('button', { name: '思考と問題解決 0件' }))
     expect(screen.getByRole('status')).toHaveTextContent('このテーマの教材は準備中です。')
     expect(itemTitles()).toEqual([])
@@ -190,7 +205,7 @@ describe('Workplace Learn routes and details', () => {
     const filters = renderLanding(entries)
     expect(filters.getByRole('button', { name: all })).toHaveAttribute('aria-pressed', 'true')
     expect(itemTitles()).toHaveLength(entries.length)
-    expect(filters.getByRole('button', { name: communication })).toBeInTheDocument()
+    expect(filters.getByRole('button', { name: communication })).toBeVisible()
   })
 
   it('states that nothing is published when the whole catalog is empty', () => {
@@ -260,6 +275,65 @@ describe('Workplace Learn routes and details', () => {
     )
     expect(screen.queryByText('V1 に表示しない補足文。')).not.toBeInTheDocument()
     expect(screen.getByText(item.kind === 'lesson' ? item.meaningInContextJa : '')).toHaveAttribute('lang', 'ja')
+  })
+
+  it('gives a lesson one tools rail whose outline links reach the sections it renders', () => {
+    const { container } = renderWithAppProviders(
+      <Routes><Route path="/learn/workplace/:slug" element={<WorkplaceLessonPage />} /></Routes>,
+      { initialEntries: [`/learn/workplace/${sampleWorkplaceLearnItem.slug}`] },
+    )
+    const rail = screen.getByRole('complementary', { name: 'このレッスンのツール' })
+    expect(within(rail).getByRole('region', { name: getStrings('ja').workplaceLearn.saveLabel })).toBeInTheDocument()
+    expect(container.querySelectorAll('.workplace-learn__save')).toHaveLength(1)
+
+    const outline = within(rail).getByRole('navigation', { name: 'このレッスンの構成' })
+    const links = within(outline).getAllByRole('link')
+    const sections = [...container.querySelectorAll('.workplace-learn__body > section')]
+    expect(sections.length).toBeGreaterThan(4)
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(sections.map((section) => `#${section.id}`))
+    expect(links.map((link) => link.textContent)).toEqual(sections.map((section) => section.querySelector('h2')!.textContent))
+    expect(new Set(sections.map((section) => section.id)).size).toBe(sections.length)
+    expect(container.querySelectorAll('nav[aria-label="このレッスンの構成"], .workplace-learn__outline')).toHaveLength(1)
+
+    // Related vocabulary follows the lesson in the document, so focus and reading order match the layout at every width.
+    const vocabulary = screen.getByRole('region', { name: getStrings('ja').workplaceLearn.relatedVocabulary })
+    const vocabularyLink = within(vocabulary).getByRole('link', { name: /見込み/ })
+    expect(vocabularyLink).toHaveAttribute('href', '/learn/vocabulary/sample-mikomi-estimate')
+    expect(screen.getAllByRole('heading', { name: getStrings('ja').workplaceLearn.relatedVocabulary })).toHaveLength(1)
+    const follows = (earlier: Element, later: Element) => Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING)
+    const header = container.querySelector('.workplace-learn__detail-header')!
+    const body = container.querySelector('.workplace-learn__body')!
+    // §7.5: title and lead, saving and outline, the lesson, then related vocabulary, at every width.
+    expect(follows(header, rail)).toBe(true)
+    expect(header.contains(rail)).toBe(false)
+    expect(follows(rail, body)).toBe(true)
+    expect(rail.contains(body)).toBe(false)
+    expect(follows(rail, screen.getByText(getStrings('ja').workplaceLearn.sampleNote))).toBe(true)
+    expect(follows(container.querySelector('.workplace-learn__body textarea')!, vocabularyLink)).toBe(true)
+    expect(follows(body, vocabulary)).toBe(true)
+    expect(body.contains(vocabulary)).toBe(false)
+  })
+
+  it('shows no vocabulary block in the rail for a lesson without related vocabulary and keeps every outline link live', () => {
+    const item = { ...sampleWorkplaceLearnItem, relatedVocabularyIds: [] }
+    const { container } = renderWithAppProviders(
+      <Routes><Route path="/learn/workplace/:slug" element={<WorkplaceLessonPage catalogEntries={[toWorkplaceLearnCatalogEntry(item)]} publicItems={[item]} />} /></Routes>,
+      { initialEntries: [`/learn/workplace/${item.slug}`] },
+    )
+    const hrefs = within(screen.getByRole('navigation', { name: 'このレッスンの構成' })).getAllByRole('link').map((link) => link.getAttribute('href'))
+    for (const href of hrefs) expect(container.querySelector(`.workplace-learn__body > ${href}`)).not.toBeNull()
+    expect(container.querySelector('.workplace-learn__rail-vocabulary')).toBeNull()
+    expect(screen.queryByRole('heading', { name: getStrings('ja').workplaceLearn.relatedVocabulary })).toBeNull()
+  })
+
+  it('keeps the vocabulary detail without a lesson rail or outline', () => {
+    const { container } = renderWithAppProviders(
+      <Routes><Route path="/learn/vocabulary/:slug" element={<WorkplaceVocabularyPage />} /></Routes>,
+      { initialEntries: [`/learn/vocabulary/${sampleWorkplaceVocabularyItem.slug}`] },
+    )
+    expect(container.querySelector('.workplace-learn__rail, .workplace-learn__outline, .workplace-learn__article--lesson')).toBeNull()
+    const save = container.querySelector('.workplace-learn__article > .workplace-learn__save')!
+    expect(save.previousElementSibling).toBe(container.querySelector('.workplace-learn__vocabulary-body'))
   })
 
   it('resolves related Read and Practice items through public registries and renders unknown links as unavailable', () => {

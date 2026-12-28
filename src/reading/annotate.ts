@@ -51,6 +51,31 @@ function findFree(
   return undefined
 }
 
+/**
+ * Places each logic point's label on the paragraph that contains its Japanese text
+ * verbatim (design-system §7.8). A text the source does not contain exactly, or
+ * contains more than once, gets no label, and a paragraph shows a label once.
+ * `labels[paragraph]` is in source order.
+ */
+export function locateLogicLabels(
+  paragraphs: readonly string[],
+  points: readonly { label: string; japaneseText?: string }[],
+): string[][] {
+  const placed = paragraphs.map(() => [] as { label: string; start: number }[])
+  for (const { label, japaneseText } of points) {
+    if (!japaneseText) continue
+    const matches = paragraphs.flatMap((text, paragraph) => {
+      const starts: { paragraph: number; start: number }[] = []
+      for (let start = text.indexOf(japaneseText); start !== -1; start = text.indexOf(japaneseText, start + 1)) starts.push({ paragraph, start })
+      return starts
+    })
+    if (matches.length !== 1) continue
+    const [{ paragraph, start }] = matches as [{ paragraph: number; start: number }]
+    if (!placed[paragraph]!.some((entry) => entry.label === label)) placed[paragraph]!.push({ label, start })
+  }
+  return placed.map((entries) => entries.sort((left, right) => left.start - right.start).map((entry) => entry.label))
+}
+
 /** ① to ㊿ as real characters, so Japanese line breaking applies to them. */
 export function noteMark(note: number): string {
   if (note <= 20) return String.fromCodePoint(0x2460 + note - 1)

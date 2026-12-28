@@ -79,20 +79,23 @@
 }
 
 .home-specimen blockquote {
+  max-width: var(--measure-material);
   margin: 0;
   font-size: var(--size-material-key);
 }
 
+/* The lesson's key sheet rhythm: the key phrase, then its explanation at body size. */
 .home-specimen__explanation {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
   padding-block-start: var(--space-4);
   border-block-start: var(--stroke-thin) solid var(--role-border-subtle);
 }
 
 .home-specimen__explanation > p:last-child {
+  max-width: var(--measure-ja);
   color: var(--bjh-text-gloss);
-  font-size: var(--size-ui);
+  font-size: var(--size-body);
   line-height: var(--leading-ja);
 }
 

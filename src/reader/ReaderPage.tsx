@@ -1,4 +1,4 @@
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigationType, useParams } from 'react-router-dom'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAuth } from '@business-japanese-hub/platform-auth'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
@@ -85,6 +85,8 @@ function ChapterLearningEvidence({ bookId, chapterId }: { bookId: string; chapte
 export function ReaderPage() {
   const strings = useStrings()
   const location = useLocation()
+  // A shell mounted by a link starts at its top; POP keeps the browser's own position.
+  const enteredByLink = useNavigationType() !== 'POP'
   const { user, authLoading, repository } = useUserState()
   const { slug, chapterSlug } = useParams<{ slug: string; chapterSlug?: string }>()
   const book = slug ? getBookBySlug(slug) : undefined
@@ -380,7 +382,9 @@ export function ReaderPage() {
           restoreEntryKey={resumeEntryKey}
           resumeOwnerId={currentOwnerId}
           onResumeConsumed={consumeResumeEntry}
-          resetInitialViewport={ownerTransition || previousBookViewport || consumedMarkerIsStale}
+          resetInitialViewport={
+            enteredByLink || ownerTransition || previousBookViewport || consumedMarkerIsStale
+          }
           canPersistPosition={!loading && !error}
           skipInitialPositionSave={
             ownerTransition ||

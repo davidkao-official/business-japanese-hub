@@ -233,6 +233,29 @@ html[data-reader-theme] {
   }
 }
 
+/* Large browser text on a phone leaves no room beside the controls, so the
+ * book and chapter take a full-width second row. */
+@media (max-width: 19.99rem) {
+  .reader-shell {
+    --reader-topbar-h: 5.5rem;
+  }
+
+  .reader-topbar__inner {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0;
+  }
+
+  .reader-topbar__meta {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .reader-topbar__actions {
+    margin-inline-start: auto;
+  }
+}
+
 /* Peek handle — appears only while the mobile chrome is hidden */
 .reader-peek {
   position: fixed;
@@ -291,8 +314,8 @@ html[data-reader-theme] {
 }
 
 .reader-chapter-header__title {
-  font-size: 2em;
-  line-height: 1.3;
+  font-size: 1.6em;
+  line-height: 1.4;
   letter-spacing: normal;
   text-wrap: balance;
 }
@@ -326,12 +349,12 @@ html[data-reader-theme] {
 }
 
 .reader-blocks h2.reader-heading {
-  font-size: 1.4em;
+  font-size: 1.3em;
   line-height: 1.45;
 }
 
 .reader-blocks h3.reader-heading {
-  font-size: 1.18em;
+  font-size: 1.15em;
   line-height: 1.5;
 }
 
