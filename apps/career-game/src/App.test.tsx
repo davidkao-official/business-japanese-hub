@@ -808,21 +808,47 @@ describe('Career Game playable slice', () => {
     }
   })
 
-  it('pins the rail label while its steps scroll, and leaves the desktop rail a plain block', () => {
-    const shellCss = readFileSync(join(process.cwd(), 'apps/career-game/src/shell.css'), 'utf8')
-    const [mobile, desktop] = shellCss.split('@media (min-width: 64rem)') as [string, string]
-    const rule = (css: string, selector: string) =>
-      css.match(new RegExp(`\\n\\s*\\${selector} \\{([^}]*)\\}`))?.[1] ?? ''
+  it('pins the rail label while its steps scroll, and leaves the desktop rail a plain block', async () => {
+    renderGame()
+    await startCase()
+    const rail = screen.getByRole('navigation', { name: 'ケース進行' })
+    expect(rail).toHaveClass('case-progress')
+    // Sticky holds only against the scrolling rail itself, so the label must be its direct child.
+    expect(rail.querySelector(':scope > .case-progress__label')).not.toBeNull()
 
-    // Grid gives the label an area as wide as all the steps; in block layout it
-    // would be only as wide as the viewport and have no room to stick.
-    expect(rule(mobile, '.case-progress')).toMatch(/display:\s*grid/)
-    expect(rule(mobile, '.case-progress')).toMatch(/overflow-x:\s*auto/)
-    const label = rule(mobile, '.case-progress__label')
-    expect(label).toMatch(/position:\s*sticky/)
-    expect(label).toMatch(/inset-inline-start:\s*0/)
-    expect(label).toMatch(/justify-self:\s*start/)
-    expect(rule(desktop, '.case-progress')).toMatch(/display:\s*block/)
+    const style = document.createElement('style')
+    style.textContent = readFileSync(join(process.cwd(), 'apps/career-game/src/shell.css'), 'utf8')
+    document.head.append(style)
+    try {
+      const base = Array.from(style.sheet!.cssRules)
+      const desktopOnly = base
+        .filter((rule): rule is CSSMediaRule => rule instanceof CSSMediaRule
+          && rule.conditionText.replace(/\s/g, '') === '(min-width:64rem)')
+        .flatMap((rule) => Array.from(rule.cssRules))
+      expect(desktopOnly.length).toBeGreaterThan(0)
+      // One selector has one specificity, so its last declaration wins.
+      const value = (rules: CSSRule[], selector: string, property: string) => rules
+        .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule
+          && rule.selectorText.split(',').some((part) => part.trim() === selector))
+        .map((rule) => rule.style.getPropertyValue(property))
+        .filter(Boolean)
+        .at(-1)
+      const desktop = [...base, ...desktopOnly]
+
+      // Grid gives the label an area as wide as all the steps; in block layout it
+      // would be only as wide as the viewport and have no room to stick.
+      expect(value(base, '.case-progress', 'display')).toBe('grid')
+      expect(value(base, '.case-progress', 'overflow-x')).toBe('auto')
+      expect(value(base, '.case-progress__label', 'position')).toBe('sticky')
+      expect(value(base, '.case-progress__label', 'inset-inline-start')).toMatch(/^0(px)?$/)
+      expect(value(base, '.case-progress__label', 'justify-self')).toBe('start')
+
+      expect(value(desktop, '.case-progress', 'display')).toBe('block')
+      expect(value(desktop, '.case-progress', 'overflow')).toBe('visible')
+      expect(value(desktop, '.case-progress', 'position')).toBe('sticky')
+    } finally {
+      style.remove()
+    }
   })
 
   it('shows strong, mixed and risky outcomes with their own label and one neutral presentation', async () => {

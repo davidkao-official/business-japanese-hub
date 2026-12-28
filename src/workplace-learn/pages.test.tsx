@@ -303,11 +303,12 @@ describe('Workplace Learn routes and details', () => {
     const follows = (earlier: Element, later: Element) => Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING)
     const header = container.querySelector('.workplace-learn__detail-header')!
     const body = container.querySelector('.workplace-learn__body')!
+    // §7.5: title and lead, saving and outline, the lesson, then related vocabulary, at every width.
     expect(follows(header, rail)).toBe(true)
-    // The lesson comes before its tools in the document; the desktop grid places the rail beside it.
-    expect(follows(body, rail)).toBe(true)
-    expect(follows(rail, vocabulary)).toBe(true)
+    expect(header.contains(rail)).toBe(false)
+    expect(follows(rail, body)).toBe(true)
     expect(rail.contains(body)).toBe(false)
+    expect(follows(rail, screen.getByText(getStrings('ja').workplaceLearn.sampleNote))).toBe(true)
     expect(follows(container.querySelector('.workplace-learn__body textarea')!, vocabularyLink)).toBe(true)
     expect(follows(body, vocabulary)).toBe(true)
     expect(body.contains(vocabulary)).toBe(false)
@@ -331,7 +332,8 @@ describe('Workplace Learn routes and details', () => {
       { initialEntries: [`/learn/vocabulary/${sampleWorkplaceVocabularyItem.slug}`] },
     )
     expect(container.querySelector('.workplace-learn__rail, .workplace-learn__outline, .workplace-learn__article--lesson')).toBeNull()
-    expect(container.querySelector('.workplace-learn__article > .workplace-learn__save')).not.toBeNull()
+    const save = container.querySelector('.workplace-learn__article > .workplace-learn__save')!
+    expect(save.previousElementSibling).toBe(container.querySelector('.workplace-learn__vocabulary-body'))
   })
 
   it('resolves related Read and Practice items through public registries and renders unknown links as unavailable', () => {
