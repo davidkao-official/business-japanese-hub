@@ -27,7 +27,7 @@ function stopwatchReadings(): Array<string | null> {
 function answerCurrentQuestion() {
   fireEvent.click(screen.getAllByRole('radio')[0]!)
   fireEvent.click(screen.getByRole('button', { name: '解答する' }))
-  fireEvent.click(screen.getByRole('button', { name: '次の問題へ' }))
+  fireEvent.click(screen.getByRole('button', { name: /^(次の問題へ|結果を見る)$/ }))
 }
 
 afterEach(() => {

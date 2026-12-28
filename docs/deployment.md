@@ -400,12 +400,37 @@ their service-role persistence RPCs are not browser-executable.
 events, validates an exact non-authoritative vocabulary, and writes only
 sanitized logs.
 
+`plus-launch-notice` uses `verify_jwt=false` because a visitor's `GET` only asks
+whether the feature is available; every account read or write verifies the
+bearer in the handler. Apply its migration before deploying it. Until it is
+deployed, the Plus page hides the notice.
+
+The app records requests but does not send the notice. When applications open,
+an operator lists the confirmed recipients in server-only SQL, sends the one
+notice through the approved mail sender, then deletes the requests:
+
+```sql
+select u.email
+from public.plus_launch_notice n
+join auth.users u on u.id = n.user_id
+where u.email_confirmed_at is not null
+order by n.requested_at;
+```
+
+The page and the privacy policy promise one email and no other use, so do not
+add these addresses to any other list.
+
 ### 2.6 Configure scheduled jobs
 
 In server-only SQL/operator context, replace placeholder rows in
-`scheduled_job_config` with this project's deployed `repair-reconcile` and
-`order-email` function URLs. Create Vault secret `scheduled_job_secret` with the
-same value as `SCHEDULED_JOB_SECRET`.
+`scheduled_job_config` with this project's deployed `repair-reconcile`,
+`order-email`, and `plus-period-reconcile` function URLs. Create Vault secret
+`scheduled_job_secret` with the same value as `SCHEDULED_JOB_SECRET`.
+
+Backend deploy must set `plus_period_reconcile_function_url`
+(`https://<project-ref>.supabase.co/functions/v1/plus-period-reconcile`) after
+deploying the `plus-period-reconcile` Edge Function; until it is set, the hourly
+job logs and skips.
 
 Keep these active jobs:
 
@@ -414,6 +439,7 @@ Keep these active jobs:
 | `payments-repair-layer-b` | `*/10 * * * *` | `select public.scheduled_repair_call();` |
 | `payments-recon-layer-c` | `0 3 * * *` | `select public.scheduled_reconciliation_call();` |
 | `order-email-outbox` | `* * * * *` | `select public.scheduled_order_email_call();` |
+| `plus-period-reconcile` | `17 * * * *` | `select public.scheduled_plus_period_reconcile_call();` |
 
 Compute only the scheduled-job secret digest in a trusted shell:
 

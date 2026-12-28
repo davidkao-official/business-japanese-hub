@@ -24,7 +24,7 @@ export function LibraryLinkPage() {
         {strings.libraryLink.title}
       </h1>
       <p className="page__lead">{strings.libraryLink.message}</p>
-      <Link className="page__action" to="/library">
+      <Link className="page__action btn btn--primary" to="/library">
         {strings.reader.backToLibrary}
       </Link>
     </section>

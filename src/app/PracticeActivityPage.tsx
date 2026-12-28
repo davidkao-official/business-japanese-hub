@@ -2,6 +2,7 @@ import { useStrings, getActiveLocale } from '../i18n/strings'
 import { Fragment, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '@business-japanese-hub/platform-auth'
+import { ChoiceRow } from '../components/ui/ChoiceRow'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { LegacyLearningAccessNotice, useLegacyLearningAccess } from './LegacyLearningAccess'
 import { NotFoundPage } from './NotFoundPage'
@@ -90,31 +91,29 @@ function SessionPracticeActivity() {
                     {exercise.options.map((option, optionIndex) => {
                       const value = String(optionIndex)
                       return (
-                        <label key={value}>
-                          <input
-                            type="radio"
-                            name={`practice-${exercise.id}`}
-                            value={value}
-                            checked={response === value}
-                            onChange={(event) => {
-                              const nextResponse = event.currentTarget.value
-                              setResponses((current) => ({
-                                ...current,
-                                [exercise.id]: nextResponse,
-                              }))
-                              setSubmitted((current) => ({ ...current, [exercise.id]: false }))
-                              setRevealed((current) => ({ ...current, [exercise.id]: false }))
-                            }}
-                          />{' '}
+                        <ChoiceRow
+                          key={value}
+                          type="radio"
+                          index={optionIndex}
+                          name={`practice-${exercise.id}`}
+                          value={value}
+                          checked={response === value}
+                          onChange={() => {
+                            setResponses((current) => ({ ...current, [exercise.id]: value }))
+                            setSubmitted((current) => ({ ...current, [exercise.id]: false }))
+                            setRevealed((current) => ({ ...current, [exercise.id]: false }))
+                          }}
+                        >
                           {renderLearningText(option)}
-                        </label>
+                        </ChoiceRow>
                       )
                     })}
                   </fieldset>
                 ) : (
-                  <label className="practice-activity-card__response">
+                  <label className="practice-activity-card__response field">
                     <span lang={getActiveLocale()}>{ui.practiceResponseLabel}</span>
                     <textarea
+                      className="field__control"
                       rows={4}
                       value={response}
                       onChange={(event) => {
