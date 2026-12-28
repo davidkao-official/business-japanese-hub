@@ -156,12 +156,22 @@ describe('Workplace Learn routes and details', () => {
   }
   const itemTitles = () => [...document.querySelectorAll('.workplace-learn__item h3')].map((heading) => heading.textContent)
 
-  it('shows real counts before selection and lists categories with material first', () => {
+  it('shows every category with material before any action, collapses only empty ones, and lists material first', () => {
     const filters = renderLanding()
     const more = filters.getByText('その他の分類')
-    expect(more.closest('details')).not.toHaveAttribute('open')
+    const collapsed = more.closest('details')!
+    expect(collapsed).not.toHaveAttribute('open')
+    for (const name of ['すべて 2件', '職場コミュニケーション 1件', '日本の職場語彙 1件']) {
+      expect(filters.getByRole('button', { name })).toBeVisible()
+    }
+    const collapsedButtons = within(collapsed).getAllByRole('button', { hidden: true })
+    expect(collapsedButtons.map((button) => button.textContent)).toEqual([
+      '思考と問題解決 0件', '文書・資料作成 0件', '会議とプロジェクト 0件',
+    ])
+    for (const button of collapsedButtons) expect(button).not.toBeVisible()
     fireEvent.click(more)
-    expect(more.closest('details')).toHaveAttribute('open')
+    expect(collapsed).toHaveAttribute('open')
+    for (const button of collapsedButtons) expect(button).toBeVisible()
     expect(filters.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'すべて 2件', '職場コミュニケーション 1件', '日本の職場語彙 1件',
       '思考と問題解決 0件', '文書・資料作成 0件', '会議とプロジェクト 0件',
@@ -195,7 +205,7 @@ describe('Workplace Learn routes and details', () => {
     const filters = renderLanding(entries)
     expect(filters.getByRole('button', { name: all })).toHaveAttribute('aria-pressed', 'true')
     expect(itemTitles()).toHaveLength(entries.length)
-    expect(filters.getByRole('button', { name: communication })).toBeInTheDocument()
+    expect(filters.getByRole('button', { name: communication })).toBeVisible()
   })
 
   it('states that nothing is published when the whole catalog is empty', () => {

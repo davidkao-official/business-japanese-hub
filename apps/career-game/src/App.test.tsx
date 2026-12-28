@@ -748,6 +748,66 @@ describe('Career Game playable slice', () => {
     }
   })
 
+  it('brings the current step back when the rail turns horizontal or narrows, and otherwise keeps a manual scroll', async () => {
+    const stepWidth = 210
+    let layout = { horizontal: false, width: 240 }
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const rail = this.closest('.case-progress')
+      if (this === rail) return new DOMRect(20, 100, layout.width, 60)
+      if (rail && this.tagName === 'LI') {
+        const index = [...this.parentElement!.children].indexOf(this)
+        return layout.horizontal
+          ? new DOMRect(20 + index * stepWidth - rail.scrollLeft, 120, stepWidth, 40)
+          : new DOMRect(20, 120 + index * 40, layout.width, 40)
+      }
+      return new DOMRect()
+    })
+    const pageScroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView')
+    const resizeTo = (next: typeof layout) => {
+      layout = next
+      fireEvent(window, new Event('resize'))
+    }
+    try {
+      renderGame()
+      await startCase()
+      for (let file = 1; file < 5; file += 1) {
+        chooseFirstOption()
+        fireEvent.click(screen.getByRole('button', { name: '次の場面へ' }))
+      }
+      const rail = screen.getByRole('navigation', { name: 'ケース進行' })
+      const expectSceneFiveVisible = () => {
+        const current = rail.querySelector('[aria-current="step"]')!
+        expect(current).toHaveTextContent('05')
+        const step = current.getBoundingClientRect()
+        expect(step.left).toBeGreaterThanOrEqual(20)
+        expect(step.right).toBeLessThanOrEqual(20 + layout.width)
+      }
+      const choice = within(screen.getByRole('group', { name: 'あなたの判断' })).getAllByRole('button')[0]!
+      choice.focus()
+
+      resizeTo({ horizontal: true, width: 600 })
+      expectSceneFiveVisible()
+
+      // The browser stops at the end of the scroll range, so step five sits at the right edge.
+      rail.scrollLeft = 5 * stepWidth - 600
+      expectSceneFiveVisible()
+      resizeTo({ horizontal: true, width: 350 })
+      expectSceneFiveVisible()
+
+      // A mobile address bar resizes only the viewport height.
+      rail.scrollLeft = 0
+      resizeTo({ horizontal: true, width: 350 })
+      expect(rail.scrollLeft).toBe(0)
+
+      expect(choice).toHaveFocus()
+      expect(pageScroll).not.toHaveBeenCalled()
+      expect(scrollIntoView).not.toHaveBeenCalled()
+    } finally {
+      vi.restoreAllMocks()
+    }
+  })
+
   it('pins the rail label while its steps scroll, and leaves the desktop rail a plain block', () => {
     const shellCss = readFileSync(join(process.cwd(), 'apps/career-game/src/shell.css'), 'utf8')
     const [mobile, desktop] = shellCss.split('@media (min-width: 64rem)') as [string, string]

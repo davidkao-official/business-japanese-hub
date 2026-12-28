@@ -127,14 +127,15 @@ function withReviewEntry(signedIn: boolean, pickers: ReactElement[]) {
 export function WebTestHubPage() {
   const ui = useStrings().learningUi
   useDocumentTitle(ui.webDocumentTitle)
-  useFunnelStep('spi_viewed')
   useWebTestDescription()
   return <WebTestCatalog />
 }
 
+/** The SPI unit list behind both /practice and /practice/web-test, so it counts the view for either route. */
 export function WebTestCatalog({ practiceEntry = false }: { practiceEntry?: boolean }) {
   const ui = useStrings().learningUi
   const { user } = useAuth()
+  useFunnelStep('spi_viewed')
   if (!catalog) return <CatalogUnavailable />
 
   return (

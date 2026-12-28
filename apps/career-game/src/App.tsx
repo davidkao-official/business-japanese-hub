@@ -178,11 +178,22 @@ function ProgressRail({ entries }: { entries: ProgressRailEntry[] }) {
 
   // Move only the rail's own inline scroll, instantly: scrollIntoView could
   // also scroll the page. The desktop rail does not overflow, so it stays put.
+  // A new rail width (rotation, breakpoint) realigns too; a height-only resize,
+  // such as a mobile address bar, keeps the learner's own scroll position.
   useLayoutEffect(() => {
     const rail = railRef.current
     const step = rail?.querySelector('[aria-current="step"]')
     if (!rail || !step) return
-    rail.scrollLeft += step.getBoundingClientRect().left - rail.getBoundingClientRect().left
+    let alignedWidth: number | undefined
+    const align = () => {
+      const { left, width } = rail.getBoundingClientRect()
+      if (width === alignedWidth) return
+      alignedWidth = width
+      rail.scrollLeft += step.getBoundingClientRect().left - left
+    }
+    align()
+    window.addEventListener('resize', align)
+    return () => window.removeEventListener('resize', align)
   }, [activeKey])
 
   return (

@@ -502,12 +502,22 @@ describe('Business Reading discovery', () => {
     return within(screen.getByRole('group', { name: '資料の種類' }))
   }
 
-  it('shows which categories have articles before selection and returns from an empty one', () => {
+  it('shows every category with articles before any action, collapses only empty ones, and returns from an empty one', () => {
     const filters = renderLanding()
     const more = filters.getByText('その他の分類')
-    expect(more.closest('details')).not.toHaveAttribute('open')
+    const collapsed = more.closest('details')!
+    expect(collapsed).not.toHaveAttribute('open')
+    for (const name of ['すべて 1件', 'ビジネス文書 1件']) {
+      expect(filters.getByRole('button', { name })).toBeVisible()
+    }
+    const collapsedButtons = within(collapsed).getAllByRole('button', { hidden: true })
+    expect(collapsedButtons.map((button) => button.textContent)).toEqual([
+      'ビジネスニュース 0件', '企業・IR 0件', '業界レポート 0件', '政府資料 0件',
+    ])
+    for (const button of collapsedButtons) expect(button).not.toBeVisible()
     fireEvent.click(more)
-    expect(more.closest('details')).toHaveAttribute('open')
+    expect(collapsed).toHaveAttribute('open')
+    for (const button of collapsedButtons) expect(button).toBeVisible()
     expect(filters.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'すべて 1件', 'ビジネス文書 1件', 'ビジネスニュース 0件', '企業・IR 0件', '業界レポート 0件', '政府資料 0件',
     ])
@@ -528,8 +538,8 @@ describe('Business Reading discovery', () => {
 
   it('counts several articles and names title, summary, source and access on each row', () => {
     const filters = renderLanding([...readingCatalog, { ...plusEntry, category: 'company-ir' }])
-    expect(filters.getByRole('button', { name: 'すべて 2件' })).toBeInTheDocument()
-    expect(filters.getByRole('button', { name: '企業・IR 1件' })).toBeInTheDocument()
+    expect(filters.getByRole('button', { name: 'すべて 2件' })).toBeVisible()
+    expect(filters.getByRole('button', { name: '企業・IR 1件' })).toBeVisible()
     expect(screen.queryByRole('heading', { name: 'Plus の記事' })).not.toBeInTheDocument()
     const rows = screen.getAllByRole('article')
     expect(rows).toHaveLength(2)

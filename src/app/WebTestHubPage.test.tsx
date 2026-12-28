@@ -9,6 +9,7 @@ import {
   WebTestMixedRunnerPage,
   WebTestRunnerEntryPage,
 } from './WebTestHubPage'
+import { ProductModePage } from './ProductModePage'
 import { preparePrivatePracticeQuestionBankRelease } from '../content-delivery/privatePracticeQuestionBank'
 import { nonProprietaryPracticeQuestionBankFixture } from '../practice-web-test/fixtures/nonProprietaryPracticeFixture'
 import { getActiveLocale, getStrings, LOCALE_STORAGE_KEY, setLocalePreference } from '../i18n/strings'
@@ -62,6 +63,7 @@ function WebTestLocation() {
 function renderWebTestAt(path: string, options: Parameters<typeof renderWithAppProviders>[1] = {}) {
   return renderWithAppProviders(
     <Routes>
+      <Route path="/practice" element={<ProductModePage mode="practice" />} />
       <Route path="/practice/web-test" element={<WebTestHubPage />} />
       <Route path="/practice/web-test/:family" element={<WebTestFamilyPage />} />
       <Route path="/practice/web-test/:family/mixed" element={<><WebTestMixedRunnerPage /><WebTestLocation /></>} />
@@ -223,6 +225,22 @@ describe('Web Test discovery and runner-entry routes', () => {
     renderWebTestAt('/practice/web-test/spi/verbal/semantic-relation?mode=untimed-learning&review=spi-free-v-relation-02')
 
     expect(screen.getByRole('heading', { name: 'ページが見つかりません' })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['/practice', `${getStrings('ja').learningModes.modes.practice.title} — ${getStrings('ja').app.name}`],
+    ['/practice/web-test', getStrings('ja').learningUi.webDocumentTitle],
+    ['/practice/web-test/spi', `SPI｜${getStrings('ja').learningUi.webTitle} — Business Japanese Hub`],
+  ])('counts the SPI unit list as viewed exactly once on %s and keeps its document title', (path, title) => {
+    renderWebTestAt(path)
+    expect(screen.getByRole('link', { name: /時間を計らず練習 二語の関係/ })).toBeVisible()
+    expect(trackMock.mock.calls).toEqual([['spi_viewed']])
+    expect(document.title).toBe(title)
+  })
+
+  it('does not count an unknown test family as a viewed SPI unit list', () => {
+    renderWebTestAt('/practice/web-test/unknown')
+    expect(trackMock).not.toHaveBeenCalled()
   })
 
   it('shows the free sample inventory alongside the full bank on hub, domain, and unit cards', () => {
