@@ -59,6 +59,12 @@ function sameFiles(left: Record<string, string>, right: Record<string, string>):
   return same(leftKeys, rightKeys) && leftKeys.every((path) => left[path] === right[path])
 }
 
+// Gitignored local files are not published inventory. Only the static inventory
+// comparison skips them; the private-artifact scan below still reads them.
+function isLocalOnlyFile(path: string): boolean {
+  return basename(path) === '.DS_Store' || path.startsWith('content-dist/preview/')
+}
+
 const root = repoRoot()
 const policy = JSON.parse(readFileSync(join(root, '.content-boundary', 'legacy-books.json'), 'utf8')) as LegacyBooksFile
 const legacySlugs = policy.schemaVersion === 2 ? exactStrings(policy.slugs) : null
@@ -88,6 +94,9 @@ if (!legacySlugs || !legacyFiles) {
     join(root, 'public'),
   ]) {
     collectFiles(path, root, actualFiles)
+  }
+  for (const path of Object.keys(actualFiles)) {
+    if (isLocalOnlyFile(path)) delete actualFiles[path]
   }
   if (!sameFiles(actualFiles, legacyFiles)) {
     console.error('ERR  static legacy inventory changed; do not route future content through books/content-dist/Vite')
