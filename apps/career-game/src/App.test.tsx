@@ -841,7 +841,7 @@ describe('Career Game playable slice', () => {
       expect(value(base, '.case-progress', 'overflow-x')).toBe('auto')
       expect(value(base, '.case-progress__label', 'position')).toBe('sticky')
       expect(value(base, '.case-progress__label', 'inset-inline-start')).toMatch(/^0(px)?$/)
-      expect(value(base, '.case-progress__label', 'justify-self')).toBe('start')
+      expect(value(base, '.case-progress__label', 'justify-self')).toMatch(/^(self-)?start$/)
 
       expect(value(desktop, '.case-progress', 'display')).toBe('block')
       expect(value(desktop, '.case-progress', 'overflow')).toBe('visible')

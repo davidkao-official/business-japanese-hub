@@ -32,6 +32,7 @@ describe('Workplace Learn lesson layout (§7.5)', () => {
     const style = document.createElement('style')
     style.textContent = css
     document.head.append(style)
+    const lessonPage = document.createElement('section')
     try {
       const rules = Array.from(style.sheet!.cssRules)
       const media = rules.filter((rule): rule is CSSMediaRule => rule instanceof CSSMediaRule)
@@ -47,15 +48,41 @@ describe('Workplace Learn lesson layout (§7.5)', () => {
       expect(value(`${lesson}rail-vocabulary`, 'grid-column')).toBe('2')
       expect(value(`${lesson}rail-vocabulary`, 'grid-row')).toBe('3')
 
-      // Narrower layouts follow the source, so nothing outside the desktop rule may place or reorder a block.
-      const everyRule = [...rules, ...media.flatMap((rule) => Array.from(rule.cssRules))]
-        .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule)
-      for (const rule of everyRule) {
-        expect(rule.style.getPropertyValue('order'), rule.selectorText).toBe('')
-        if (rule.parentRule !== desktop) expect(rule.style.getPropertyValue('grid-row'), rule.selectorText).toBe('')
+      // Source order is the reading order at every width, so check what each lesson block ends up with, not how
+      // the stylesheet is written. jsdom resolves the cascade but not widths, so give it one width's rules at a time.
+      lessonPage.className = 'workplace-learn'
+      lessonPage.innerHTML = `<article class="workplace-learn__article workplace-learn__article--lesson">
+        <div class="workplace-learn__detail-header"></div>
+        <aside class="workplace-learn__rail">
+          <section class="workplace-learn__save"><p class="workplace-learn__save-label"></p><p role="status"></p><button class="btn"></button></section>
+          <nav class="workplace-learn__outline"></nav>
+        </aside>
+        <div class="workplace-learn__main">
+          <p class="workplace-learn__sample-note"></p>
+          <div class="workplace-learn__body"><section></section><section class="workplace-learn__caution"></section><section class="workplace-learn__self-practice"></section><p class="workplace-learn__takeaway"></p></div>
+        </div>
+        <section class="workplace-learn__rail-vocabulary"></section>
+        <nav class="workplace-learn__related"></nav>
+      </article>`
+      document.body.append(lessonPage)
+      for (const width of [40, 56, 72]) {
+        style.textContent = rules.flatMap((rule) => {
+          if (!(rule instanceof CSSMediaRule)) return [rule.cssText]
+          const applies = [...rule.conditionText.matchAll(/\((min|max)-width:\s*([\d.]+)rem\)/g)]
+            .every(([, bound, rem]) => bound === 'min' ? width >= Number(rem) : width <= Number(rem))
+          return applies ? Array.from(rule.cssRules, (inner) => inner.cssText) : []
+        }).join('\n')
+        for (const block of lessonPage.querySelectorAll('article *')) {
+          const computed = getComputedStyle(block)
+          const name = `${block.className || block.tagName} at ${width}rem`
+          expect(computed.getPropertyValue('order'), name).toBe('0')
+          // Only the desktop grid may place a block.
+          if (width < 64) expect(computed.getPropertyValue('grid-row'), name).toMatch(/^(auto( \/ auto)?)?$/)
+        }
       }
     } finally {
       style.remove()
+      lessonPage.remove()
     }
   })
 })
