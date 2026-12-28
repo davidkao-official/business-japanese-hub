@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import {
   applyChoice,
@@ -173,8 +173,20 @@ function fixedDecisionPath(scenario: Scenario): DecisionScene[] | undefined {
 }
 
 function ProgressRail({ entries }: { entries: ProgressRailEntry[] }) {
+  const railRef = useRef<HTMLElement>(null)
+  const activeKey = entries.find((entry) => entry.state === 'active')?.key
+
+  // Move only the rail's own inline scroll, instantly: scrollIntoView could
+  // also scroll the page. The desktop rail does not overflow, so it stays put.
+  useLayoutEffect(() => {
+    const rail = railRef.current
+    const step = rail?.querySelector('[aria-current="step"]')
+    if (!rail || !step) return
+    rail.scrollLeft += step.getBoundingClientRect().left - rail.getBoundingClientRect().left
+  }, [activeKey])
+
   return (
-    <nav className="case-progress" aria-label="ケース進行">
+    <nav className="case-progress" aria-label="ケース進行" ref={railRef}>
       <p className="case-progress__label">
         進行記録
       </p>

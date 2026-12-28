@@ -698,6 +698,54 @@ describe('Career Game playable slice', () => {
     expect(screen.getByText('場面 02 / 05')).toBeInTheDocument()
   })
 
+  it('keeps the current step fully inside the horizontal rail on advance, resume and replay', async () => {
+    const railWidth = 350
+    const stepWidth = 210
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const rail = this.closest('.case-progress')
+      if (this === rail) return new DOMRect(20, 100, railWidth, 60)
+      if (rail && this.tagName === 'LI') {
+        const index = [...this.parentElement!.children].indexOf(this)
+        return new DOMRect(20 + index * stepWidth - rail.scrollLeft, 120, stepWidth, 40)
+      }
+      return new DOMRect()
+    })
+    const pageScroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const expectCurrentStepVisible = () => {
+      const rail = screen.getByRole('navigation', { name: 'ケース進行' })
+      const step = rail.querySelector('[aria-current="step"]')!.getBoundingClientRect()
+      expect(step.left).toBeGreaterThanOrEqual(20)
+      expect(step.right).toBeLessThanOrEqual(20 + railWidth)
+    }
+    try {
+      const firstRender = renderGame()
+      await startCase()
+      for (let file = 1; file < 5; file += 1) {
+        chooseFirstOption()
+        fireEvent.click(screen.getByRole('button', { name: '次の場面へ' }))
+        expectCurrentStepVisible()
+        expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+      }
+      firstRender.unmount()
+
+      renderGame()
+      expect(await screen.findByText('場面 05 / 05')).toBeInTheDocument()
+      expectCurrentStepVisible()
+      expect(document.body).toHaveFocus()
+
+      chooseFirstOption()
+      fireEvent.click(screen.getByRole('button', { name: '結果を見る' }))
+      fireEvent.click(screen.getByRole('button', { name: 'もう一度プレイ' }))
+      const restart = screen.queryByRole('button', { name: 'ケースを開始' })
+      if (restart) fireEvent.click(restart)
+      expect(screen.getByText('場面 01 / 05')).toBeInTheDocument()
+      expectCurrentStepVisible()
+      expect(pageScroll).not.toHaveBeenCalled()
+    } finally {
+      vi.restoreAllMocks()
+    }
+  })
+
   it('shows strong, mixed and risky outcomes with their own label and one neutral presentation', async () => {
     const expected = [
       ['目的への賛意を示し、根拠と代案を短く相談する', '効果的な判断'],

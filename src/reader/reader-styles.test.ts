@@ -335,6 +335,20 @@ describe('Reader design contract', () => {
     expect(h3).toBeLessThan(h2)
   })
 
+  it('gives the book and chapter their own row when large text leaves the bar too narrow', () => {
+    // Media-query rem follows the browser default font size: 320px at 20px is
+    // 16rem, while 320px and 390px at 16px stay on the compact single row.
+    const start = readerCss.indexOf('@media (max-width: 19.99rem)')
+    expect(start).toBeGreaterThan(-1)
+    const block = readerCss.slice(start, readerCss.indexOf('\n}\n', start))
+    expect(block).toMatch(/\.reader-shell\s*\{[^}]*--reader-topbar-h:/)
+    expect(block).toMatch(/\.reader-topbar__inner\s*\{[^}]*flex-wrap:\s*wrap/)
+    expect(block).toMatch(/\.reader-topbar__meta\s*\{[^}]*order:\s*1;[^}]*flex-basis:\s*100%/)
+    expect(block).not.toMatch(/font-size|min-(?:width|height)|display:\s*none/)
+    expect(tokensCss).toContain('--reader-topbar-h: 3.25rem')
+    expect(readerCss).toMatch(/\.reader-topbar__action\s*\{[^}]*min-width:\s*var\(--control-min-h\);[^}]*min-height:\s*var\(--control-min-h\)/)
+  })
+
   it('keeps the Reader responsive geometry and avoids the §7 anti-patterns', () => {
     expect(readerCss).toContain('@media (min-width: 64rem)')
     expect(readerCss).toContain('@media (min-width: 80rem)')

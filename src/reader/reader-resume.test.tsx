@@ -9,7 +9,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { Suspense, type ReactElement, type ReactNode } from 'react'
 import { AuthProvider } from '@business-japanese-hub/platform-auth'
 import type { SessionUser } from '@business-japanese-hub/platform-auth'
-import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BookPage } from '../app/BookPage'
 import { LibraryPage } from '../app/LibraryPage'
@@ -95,6 +95,16 @@ function SnapshotHashLink() {
   )
 }
 
+function HistoryButtons() {
+  const navigate = useNavigate()
+  return (
+    <>
+      <button type="button" onClick={() => navigate(-1)}>Test history back</button>
+      <button type="button" onClick={() => navigate(1)}>Test history forward</button>
+    </>
+  )
+}
+
 function ReaderRoutes() {
   return (
     <>
@@ -104,6 +114,7 @@ function ReaderRoutes() {
         <Link to="/books/email-manners/read/requests-and-closings?resume=1">Test new Continue entry</Link>
         <Link to="/books/meeting-japanese/read/meeting-purpose">Test different book</Link>
         <SnapshotHashLink />
+        <HistoryButtons />
       </nav>
       <Routes>
         <Route element={<Layout />}>
@@ -500,6 +511,33 @@ describe('reader resume intent', () => {
         blockId: savedBlockId,
       }),
     )
+  })
+
+  it('opens a fresh Book preview at the top but leaves history traversal to the browser', async () => {
+    let scrollY = 0
+    Object.defineProperty(window, 'scrollY', { configurable: true, get: () => scrollY })
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(((options: ScrollToOptions) => {
+      scrollY = options.top ?? 0
+    }) as typeof window.scrollTo)
+    renderWithAppProviders(<ReaderRoutes />, { initialEntries: ['/books/meeting-japanese'] })
+    // The action row is replaced once ownership has resolved.
+    await waitFor(() => expect(document.querySelector('.book-actions [aria-busy="true"]')).toBeNull())
+    const preview = await screen.findByRole('link', { name: '試し読み' })
+    const chapterTitle = meetingBook.chapters[0]!.title
+
+    scrollY = 250
+    fireEvent.click(preview)
+    expect(await screen.findByRole('heading', { level: 1, name: chapterTitle })).toBeInTheDocument()
+    expect(scrollY).toBe(0)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Test history back' }))
+    expect(await screen.findByRole('link', { name: '試し読み' })).toBeInTheDocument()
+    scrollY = 400
+    scrollTo.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'Test history forward' }))
+    expect(await screen.findByRole('heading', { level: 1, name: chapterTitle })).toBeInTheDocument()
+    expect(scrollTo).not.toHaveBeenCalled()
+    expect(scrollY).toBe(400)
   })
 
   it('does not restore a saved block over a deliberate chapter URL', async () => {

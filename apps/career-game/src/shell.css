@@ -704,6 +704,8 @@ button {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
+  /* A long title is ellipsized rather than making its step wider than the rail. */
+  max-inline-size: calc(100vw - 2 * var(--container-padding));
   padding: var(--space-2) var(--space-3);
   border-inline-start: var(--stroke-medium) solid var(--game-rule-soft);
   color: var(--game-ink-muted);

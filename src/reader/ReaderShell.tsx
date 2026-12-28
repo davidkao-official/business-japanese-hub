@@ -58,7 +58,7 @@ export interface ReaderShellProps {
   resumeOwnerId?: string | null
   /** Record consumption before the asynchronous URL cleanup can commit. */
   onResumeConsumed?: () => void
-  /** Reset a viewport inherited from a different consumed owner/book entry. */
+  /** Reset a viewport inherited from the linking page or a different consumed owner/book entry. */
   resetInitialViewport?: boolean
   /** Keep transient anchors out of persistence while the initial read settles. */
   canPersistPosition?: boolean
