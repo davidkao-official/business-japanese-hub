@@ -294,7 +294,9 @@ describe('Workplace Learn routes and details', () => {
     const header = container.querySelector('.workplace-learn__detail-header')!
     const body = container.querySelector('.workplace-learn__body')!
     expect(follows(header, rail)).toBe(true)
-    expect(follows(rail, body)).toBe(true)
+    // The lesson comes before its tools in the document; the desktop grid places the rail beside it.
+    expect(follows(body, rail)).toBe(true)
+    expect(follows(rail, vocabulary)).toBe(true)
     expect(rail.contains(body)).toBe(false)
     expect(follows(container.querySelector('.workplace-learn__body textarea')!, vocabularyLink)).toBe(true)
     expect(follows(body, vocabulary)).toBe(true)
