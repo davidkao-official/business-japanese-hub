@@ -161,6 +161,13 @@ describe('bounded layout and typography regressions', () => {
   })
 })
 
+describe('purchase CTA rows', () => {
+  it('top-aligns CTA rows that hold a purchase CTA so its status note cannot push siblings down', () => {
+    const shop = readStyle('shop.css')
+    expect(shop).toMatch(/\.cta-row:has\(> \.purchase-cta\)\s*\{\s*align-items:\s*flex-start;\s*\}/)
+  })
+})
+
 describe('active control and choice styles', () => {
   it('paints the selected Appearance on its visible segment and rings it on keyboard focus', () => {
     withRules(['global.css', 'standalone-controls.css'], (rules) => {
@@ -189,12 +196,5 @@ describe('active control and choice styles', () => {
       expect(key.get('background')).toBe('var(--role-action-primary-background)')
       expect(key.get('color')).toBe('var(--role-action-primary-foreground)')
     })
-  })
-})
-
-describe('purchase CTA rows', () => {
-  it('top-aligns CTA rows that hold a purchase CTA so its status note cannot push siblings down', () => {
-    const shop = readStyle('shop.css')
-    expect(shop).toMatch(/\.cta-row:has\(> \.purchase-cta\)\s*\{\s*align-items:\s*flex-start;\s*\}/)
   })
 })
