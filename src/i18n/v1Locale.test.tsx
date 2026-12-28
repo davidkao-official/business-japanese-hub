@@ -32,7 +32,8 @@ describe('Japanese-only V1 presentation', () => {
   it('renders no language picker in the header, mobile sheet, or standalone control', () => {
     renderWithAppProviders(<><Header /><LanguageControl /></>)
     expect(screen.queryByRole('button', { name: /表示言語/ })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'メニューを開く' }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'その他' })[0]!)
+    expect(screen.getByRole('dialog', { name: 'その他' })).toBeInTheDocument()
     expect(screen.queryByRole('radiogroup', { name: /表示言語/ })).not.toBeInTheDocument()
   })
 

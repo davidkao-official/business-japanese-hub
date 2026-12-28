@@ -101,7 +101,7 @@ export function PurchaseResultPage() {
           {strings.purchaseResult.title}
         </h1>
         <p className="page__lead">{strings.purchaseResult.missingOrder}</p>
-        <Link className="page__action" to="/library">
+        <Link className="page__action btn btn--primary" to="/library">
           {strings.purchaseResult.goToLibrary}
         </Link>
       </section>
@@ -122,7 +122,7 @@ export function PurchaseResultPage() {
             <p className="purchase-result__note">{strings.purchaseResult.stillProcessing}</p>
             {baseUrl && (
               <button
-                className="page__action"
+                className="page__action btn btn--primary"
                 type="button"
                 onClick={() => {
                   setFinished(false)
@@ -134,7 +134,7 @@ export function PurchaseResultPage() {
             )}
           </>
         )}
-        <Link className="page__action" to="/library">
+        <Link className="page__action btn btn--primary" to="/library">
           {strings.purchaseResult.goToLibrary}
         </Link>
       </section>
@@ -149,7 +149,7 @@ export function PurchaseResultPage() {
         </h1>
         <p className="page__lead">{strings.purchaseResult.succeededMessage}</p>
         <OrderReceipt order={order} />
-        <Link className="page__action" to="/library">
+        <Link className="page__action btn btn--primary" to="/library">
           {strings.purchaseResult.goToLibrary}
         </Link>
       </section>
@@ -164,7 +164,7 @@ export function PurchaseResultPage() {
         </h1>
         <p className="page__lead">{strings.purchaseResult.refundedMessage}</p>
         <OrderReceipt order={order} />
-        <Link className="page__action" to="/library">
+        <Link className="page__action btn btn--primary" to="/library">
           {strings.purchaseResult.goToLibrary}
         </Link>
       </section>
@@ -178,7 +178,7 @@ export function PurchaseResultPage() {
           {strings.purchaseResult.cancelledTitle}
         </h1>
         <p className="page__lead">{strings.purchaseResult.cancelledMessage}</p>
-        <Link className="page__action" to="/library">
+        <Link className="page__action btn btn--primary" to="/library">
           {strings.purchaseResult.goToLibrary}
         </Link>
       </section>
@@ -192,7 +192,7 @@ export function PurchaseResultPage() {
         {strings.purchaseResult.failedTitle}
       </h1>
       <p className="page__lead">{strings.purchaseResult.failedMessage}</p>
-      <Link className="page__action" to="/library">
+      <Link className="page__action btn btn--primary" to="/library">
         {strings.purchaseResult.goToLibrary}
       </Link>
     </section>
