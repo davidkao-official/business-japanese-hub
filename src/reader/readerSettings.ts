@@ -7,6 +7,8 @@
  * 34em target regardless of scale.
  */
 
+import { systemPrefersDark } from '../lib/appearance/appearance'
+
 export type ReaderFontSize = 'small' | 'standard' | 'large' | 'xlarge'
 export type ReaderTheme = 'light' | 'sepia' | 'dark'
 export type ReaderFont = 'serif' | 'sans'
@@ -31,10 +33,13 @@ export const DEFAULT_READER_SETTINGS: ReaderSettings = {
   font: 'serif',
 }
 
-/** OS-level color scheme, applied as the initial theme before the user chooses. */
+/**
+ * Initial theme before the reader chooses: the app's effective theme, which
+ * `<html data-theme>` carries from before first paint. The system scheme only
+ * applies when no app theme has been resolved.
+ */
 export function initialReaderSettings(): ReaderSettings {
-  const prefersDark =
-    typeof window !== 'undefined' &&
-    !!window.matchMedia?.('(prefers-color-scheme: dark)')?.matches
-  return { ...DEFAULT_READER_SETTINGS, theme: prefersDark ? 'dark' : 'light' }
+  const appTheme = document.documentElement.dataset.theme
+  const dark = appTheme ? appTheme === 'dark' : systemPrefersDark()
+  return { ...DEFAULT_READER_SETTINGS, theme: dark ? 'dark' : 'light' }
 }

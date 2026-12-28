@@ -1,0 +1,308 @@
+/* Public home — real material first (docs/design-system.md §7.1). */
+
+.home {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  width: 100%;
+}
+
+.home-hero {
+  display: grid;
+  gap: var(--space-6);
+  padding-block-end: clamp(var(--space-7), 6vw, var(--space-8));
+}
+
+.home-hero__copy {
+  min-width: 0;
+}
+
+.home-hero__badge {
+  margin-block-end: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--size-caption);
+  font-weight: var(--weight-bold);
+}
+
+.home-hero__title {
+  font-size: var(--size-display);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-display);
+}
+
+/* English headline phrases are longer than a phone, so they wrap as words. */
+.home-hero__title:lang(en) .phrase {
+  display: inline;
+  white-space: normal;
+}
+
+.home-hero__support {
+  max-width: var(--measure-ja);
+  margin-block-start: var(--space-4);
+  color: var(--color-text-muted);
+  line-height: var(--leading-ja);
+}
+
+.home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+}
+
+.home-hero__note {
+  margin-block-start: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--size-caption);
+}
+
+/* Sheets: the lesson specimen and the labelled sample record. */
+.home-specimen,
+.home-record {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: clamp(var(--space-4), 3vw, var(--space-5));
+  border: var(--stroke-thin) solid var(--role-border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
+}
+
+.home-panel__label {
+  color: var(--color-text-muted);
+  font-size: var(--size-caption);
+}
+
+.home-panel__label strong {
+  margin-inline-end: var(--space-1);
+  color: var(--color-text);
+}
+
+.home-specimen blockquote {
+  margin: 0;
+  font-size: var(--size-material-key);
+}
+
+.home-specimen__explanation {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-4);
+  border-block-start: var(--stroke-thin) solid var(--role-border-subtle);
+}
+
+.home-specimen__explanation > p:last-child {
+  color: var(--bjh-text-gloss);
+  font-size: var(--size-ui);
+  line-height: var(--leading-ja);
+}
+
+.home-specimen figcaption,
+.home-record figcaption {
+  color: var(--color-text-muted);
+  font-size: var(--size-caption);
+}
+
+.home-specimen figcaption {
+  display: grid;
+}
+
+.home-link {
+  justify-self: start;
+  color: var(--role-text-link);
+  font-size: var(--size-ui);
+}
+
+/* Sections */
+.home-section {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: clamp(var(--space-7), 6vw, var(--space-8));
+  border-block-start: var(--stroke-thin) solid var(--role-border-subtle);
+}
+
+.home-section__lead {
+  max-width: var(--measure-ja);
+  color: var(--color-text-muted);
+}
+
+.home-split {
+  gap: var(--space-6);
+}
+
+.home-split > div:first-child {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.home-section__action {
+  justify-self: start;
+  margin-block-start: var(--space-2);
+}
+
+/* Career journey */
+.home-journey {
+  margin-block-start: var(--space-3);
+  border-block-start: var(--stroke-medium) solid var(--color-text);
+}
+
+.home-journey__header {
+  display: none;
+}
+
+.home-journey > li {
+  border-block-end: var(--stroke-thin) solid var(--role-border-subtle);
+}
+
+.home-journey__row {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-4);
+  text-decoration: none;
+}
+
+.home-journey__row:hover .home-journey__name {
+  text-decoration: underline;
+}
+
+.home-journey__content {
+  display: grid;
+}
+
+.home-journey__mode,
+.home-journey__stages {
+  color: var(--color-text-muted);
+  font-size: var(--size-caption);
+}
+
+.home-journey__name {
+  font-weight: var(--weight-bold);
+}
+
+.home-journey__summary {
+  color: var(--color-text-muted);
+  font-size: var(--size-ui);
+  line-height: 1.6;
+}
+
+/* Learning record */
+.home-questions {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+  padding-inline-start: var(--space-5);
+  list-style: decimal;
+  font-weight: var(--weight-medium);
+}
+
+.home-record p:not([class]) {
+  font-size: var(--size-ui);
+  line-height: var(--leading-ja);
+}
+
+.home-record__notice {
+  justify-self: start;
+  padding: 0 var(--space-2);
+  border: var(--stroke-thin) solid var(--role-border-control);
+  border-radius: var(--radius-chip);
+  color: var(--color-text-muted);
+  font-size: var(--size-caption);
+}
+
+.home-record__steps > li {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: baseline;
+  padding-block: var(--space-3);
+  border-block-start: var(--stroke-thin) solid var(--role-border-subtle);
+  font-size: var(--size-ui);
+}
+
+.home-record__step {
+  color: var(--color-text-muted);
+}
+
+.home-record__result {
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+
+.home-record__result--ok {
+  color: var(--bjh-mark-ok);
+}
+
+.home-record__result--ng {
+  color: var(--bjh-mark-ng);
+}
+
+/* Founders */
+.home-founders {
+  display: grid;
+}
+
+@media (min-width: 64rem) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .home-split,
+  .home-founders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-8);
+  }
+
+  .home-journey {
+    margin-block-start: 0;
+  }
+
+  .home-journey__header,
+  .home-journey__row {
+    display: grid;
+    grid-template-columns: 15rem repeat(5, minmax(0, 1fr));
+    align-items: center;
+    column-gap: var(--space-2);
+  }
+
+  .home-journey__header {
+    margin-block-start: var(--space-3);
+    font-size: var(--size-ui);
+    font-weight: var(--weight-bold);
+  }
+
+  /* The bar already sits under its stages; keep the names for assistive tech. */
+  .home-journey__stages {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .home-journey__summary {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-chip);
+    background: var(--role-accent-background);
+    color: var(--role-accent-foreground);
+  }
+
+  .home-journey__summary[data-stages='1-2'] {
+    grid-column: 2 / span 2;
+  }
+
+  .home-journey__summary[data-stages='1-5'] {
+    grid-column: 2 / span 5;
+  }
+
+  .home-journey__summary[data-stages='3-4'] {
+    grid-column: 4 / span 2;
+  }
+
+  .home-journey__summary[data-stages='3-5'] {
+    grid-column: 4 / span 3;
+  }
+}

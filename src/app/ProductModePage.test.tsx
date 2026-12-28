@@ -66,6 +66,16 @@ describe('product mode gateways', () => {
     )
   })
 
+  it('announces that Career Game opens on a separate site before the learner follows the link', () => {
+    renderWithAppProviders(<ProductModePage mode="experience" />)
+
+    const strings = getStrings('ja')
+    expect(screen.getByText(strings.nav.experienceSiteHint)).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: strings.learningModes.experience.openCareerGame }),
+    ).toHaveAccessibleDescription(strings.nav.experienceSiteHint)
+  })
+
   it('uses a configured Career Game origin through the canonical resolver seam', () => {
     vi.stubEnv('VITE_CAREER_GAME_ORIGIN', 'https://game.example.jp/')
     renderWithAppProviders(<ProductModePage mode="experience" />)
@@ -110,8 +120,7 @@ describe('product mode gateways', () => {
       screen.getByRole('navigation', { name: strings.learningModes.navigationLabel }),
     ).toBeInTheDocument()
 
-    const eyebrow = document.querySelector('.product-mode-page__eyebrow')
-    expect(eyebrow).not.toHaveAttribute('lang', 'en')
-    expect(eyebrow).toHaveTextContent(strings.learningModes.modes.read.title)
+    // The title is not repeated as a caption above itself.
+    expect(document.querySelector('.product-mode-page__eyebrow')).toBeNull()
   })
 })

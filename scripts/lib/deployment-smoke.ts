@@ -46,7 +46,7 @@ const SMOKE_CONTRACTS: Record<DeploymentProduct, DeploymentSmokeContract> = {
     ],
     fingerprint: 'ビジネスシーンで役立つ日本語を学ぶためのプラットフォームです。',
     label: 'Library',
-    title: 'ビジネス日本語ハブ',
+    title: 'Business Japanese Hub｜ビジネス日本語ハブ',
   },
   'career-game': {
     directRoutes: [
