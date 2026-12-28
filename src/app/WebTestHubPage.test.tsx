@@ -1835,7 +1835,10 @@ describe('S5 trial path, focus mode and result actions', () => {
     })
     renderWebTestAt(VERBAL_UNIT, { session: { id: 's5-ordering' } })
     const up = await screen.findByRole('button', { name: '二番を上へ' })
+    // The question renders before its focus effect has necessarily run; a late one would take focus back.
+    await waitFor(() => expect(screen.getByRole('heading', { name: '順番の問題' })).toHaveFocus())
     up.focus()
+    expect(up).toHaveFocus()
     fireEvent.click(up)
     expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('二番')
     // A natively disabled button would drop focus to the document in browsers.
