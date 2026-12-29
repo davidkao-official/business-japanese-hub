@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { renderWithAppProviders } from '../test/appProviders'
 import {
@@ -1724,6 +1725,41 @@ describe('S5 trial path, focus mode and result actions', () => {
     expect(scrolled.mock.contexts).toContain(screen.getByRole('heading', { name: /分速 80m で歩くと/ }))
   })
 
+  it('brings the whole notice back when Shift+Tab reaches its link from the first choice', async () => {
+    fetchPracticePayloadMock.mockResolvedValueOnce({ kind: 'forbidden' })
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+    renderWebTestAt(SAMPLE_UNIT, { session: { id: 's5-notice-keyboard' } })
+    const notice = await screen.findByRole('region', { name: '無料サンプル問題' })
+    await waitFor(() => expect(notice).toHaveFocus())
+
+    act(() => screen.getAllByRole('radio')[0]!.focus())
+    scrolled.mockClear()
+    await userEvent.tab({ shift: true })
+    const link = within(notice).getByRole('link', { name: '学習記録を開く' })
+    expect(link).toHaveFocus()
+    expect(scrolled.mock.contexts).toEqual([notice, link])
+    expect(scrolled.mock.calls).toEqual([
+      [{ block: 'start', behavior: 'instant' }],
+      [{ block: 'nearest', behavior: 'instant' }],
+    ])
+  })
+
+  it('does not scroll again while keyboard focus moves inside the notice', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+    renderWebTestAt(SAMPLE_UNIT)
+    const notice = await screen.findByRole('region', { name: '無料サンプル問題' })
+    await waitFor(() => expect(notice).toHaveFocus())
+    fireEvent.click(within(notice).getByText('ログインして解答を保存する'))
+    const submit = within(notice).getByRole('button', { name: 'ログインして続ける' })
+    const createAccount = within(notice).getByRole('button', { name: '初めての方はこちら' })
+
+    act(() => submit.focus())
+    scrolled.mockClear()
+    act(() => createAccount.focus())
+    expect(createAccount).toHaveFocus()
+    expect(scrolled).not.toHaveBeenCalled()
+  })
+
   it('keeps progress, exit and save status on screen while answering, then returns the site chrome', async () => {
     renderWebTestAt(SAMPLE_UNIT)
     await screen.findByText('1／2 問目')
@@ -1799,7 +1835,10 @@ describe('S5 trial path, focus mode and result actions', () => {
     })
     renderWebTestAt(VERBAL_UNIT, { session: { id: 's5-ordering' } })
     const up = await screen.findByRole('button', { name: '二番を上へ' })
+    // The question renders before its focus effect has necessarily run; a late one would take focus back.
+    await waitFor(() => expect(screen.getByRole('heading', { name: '順番の問題' })).toHaveFocus())
     up.focus()
+    expect(up).toHaveFocus()
     fireEvent.click(up)
     expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('二番')
     // A natively disabled button would drop focus to the document in browsers.

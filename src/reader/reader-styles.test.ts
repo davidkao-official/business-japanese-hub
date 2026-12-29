@@ -15,11 +15,18 @@ let outDir = ''
 
 beforeAll(async () => {
   outDir = mkdtempSync(join(tmpdir(), 'bjh-reader-css-'))
-  await build({
-    configFile: join(process.cwd(), 'vite.config.ts'),
-    logLevel: 'silent',
-    build: { outDir, emptyOutDir: true, minify: false },
-  })
+  // The temporary CSS build also emits deployment metadata. Supply a fixture
+  // identity because the test runner can copy the sources without Git metadata.
+  vi.stubEnv('CF_PAGES_COMMIT_SHA', '0'.repeat(40))
+  try {
+    await build({
+      configFile: join(process.cwd(), 'vite.config.ts'),
+      logLevel: 'silent',
+      build: { outDir, emptyOutDir: true, minify: false },
+    })
+  } finally {
+    vi.unstubAllEnvs()
+  }
   const cssFiles = readdirSync(join(outDir, 'assets')).filter((file) => file.endsWith('.css'))
   if (cssFiles.length !== 1) throw new Error(`Expected one emitted app stylesheet, got ${cssFiles.length}`)
   appCssPath = join(outDir, 'assets', cssFiles[0])
