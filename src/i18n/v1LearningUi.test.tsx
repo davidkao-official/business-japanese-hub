@@ -21,7 +21,7 @@ describe('Multi-locale learning interface', () => {
     render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: '從「日文檢定的日文」，成長為「日本商業社會的日文」。' })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('zh-TW')
-    expect(screen.getByRole('button', { name: /顯示語言.*繁體中文/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '顯示語言: 繁體中文' })).toBeInTheDocument()
   })
 
   it.each([
@@ -41,7 +41,7 @@ describe('Multi-locale learning interface', () => {
     expect(screen.getByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('ja')
     expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('ja')
-    expect(screen.getByRole('button', { name: /表示言語.*日本語/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '表示言語: 日本語' })).toBeInTheDocument()
     const walker = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT)
     let node = walker.nextNode()
     while (node) {
