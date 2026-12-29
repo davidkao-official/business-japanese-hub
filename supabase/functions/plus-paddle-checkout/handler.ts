@@ -123,8 +123,9 @@ export async function handlePlusPaddleCheckout(
   req: HandlerRequest,
   deps: PlusPaddleCheckoutDeps,
 ): Promise<HandlerResult> {
+  const { env } = deps
   if (req.method === 'GET') {
-    if (!paddleCheckoutOpen(deps.env)) {
+    if (!paddleCheckoutOpen(env)) {
       return noStore(jsonResult(200, {
         open: false,
         environment: null,
@@ -135,9 +136,9 @@ export async function handlePlusPaddleCheckout(
     }
     return noStore(jsonResult(200, {
       open: true,
-      environment: deps.env.paddleEnv,
-      clientToken: deps.env.paddleClientToken,
-      consentRevision: deps.env.plusConsentRevision,
+      environment: env.paddleEnv,
+      clientToken: env.paddleClientToken,
+      consentRevision: env.plusConsentRevision,
       plans: PADDLE_PASS_PLAN_LIST,
     }))
   }
@@ -146,7 +147,6 @@ export async function handlePlusPaddleCheckout(
   const userId = await authenticateBearer(deps.db, headerValue(req.headers, 'authorization'))
   if (!userId) return noStore(unauthorized())
 
-  const { env } = deps
   if (!paddleCheckoutOpen(env)) {
     return noStore(jsonResult(503, { error: 'paddle checkout closed' }))
   }

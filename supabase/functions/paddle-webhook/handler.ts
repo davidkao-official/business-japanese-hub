@@ -17,7 +17,7 @@ import {
 import type { DbClient } from '../_shared/db.ts'
 import type { Logger } from '../_shared/log.ts'
 import { resolvePlusMembershipAccess } from '../_shared/membership.ts'
-import { sha256Hex } from '../../../src/lib/payments/ecpay/checkmac.ts'
+import { sha256Hex } from '../../../src/lib/payments/crypto.ts'
 import { passPeriodFor } from '../../../src/lib/payments/paddle/plans.ts'
 import { verifyPaddleSignature } from '../../../src/lib/payments/paddle/signature.ts'
 import { parsePaddleWebhookEvent } from '../../../src/lib/payments/paddle/webhook.ts'
@@ -107,11 +107,12 @@ export async function handlePaddleWebhook(
       log.error({ eventId: event.eventId }, 'paddle receipt insert failed')
       return jsonResult(500, { error: 'retry' })
     }
-    if (receipt.data === 'conflict') {
+    const receiptStatus = String(receipt.data ?? '')
+    if (receiptStatus === 'conflict') {
       log.error({ eventId: event.eventId }, 'paddle receipt conflict')
       return jsonResult(200, { received: true, status: 'conflict' })
     }
-    if (receipt.data === 'replayed') {
+    if (receiptStatus === 'replayed') {
       const existing = await db
         .from('plus_membership_paddle_receipt')
         .select('lifecycle_result')
@@ -178,7 +179,7 @@ export async function handlePaddleWebhook(
     return jsonResult(200, { received: true, ignored: true })
   }
 
-  const orig = original.data as {
+  const orig = original.data as unknown as {
     user_id: string
     plan_code: string
     consent_revision: string
@@ -208,7 +209,7 @@ export async function handlePaddleWebhook(
     p_facts_sha256: factsSha256,
   })
   if (receipt.error) return jsonResult(500, { error: 'retry' })
-  if (receipt.data === 'conflict') return jsonResult(200, { received: true, status: 'conflict' })
+  if (String(receipt.data ?? '') === 'conflict') return jsonResult(200, { received: true, status: 'conflict' })
 
   const written = await db.rpc('record_plus_membership_event', {
     p_source_system: sourceSystem,

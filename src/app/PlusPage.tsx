@@ -358,7 +358,7 @@ function PlusPaddlePassPanel({ config }: { config: PaddleCheckoutConfig }) {
                 onChange={() => setSelectedPlan(plan.planCode)}
               />
               <span className="plus-pass-option__title">{title}</span>
-              <p className="plus-pass-option__detail">{detail}</p>
+              <span className="plus-pass-option__detail">{detail}</span>
             </label>
           )
         })}
