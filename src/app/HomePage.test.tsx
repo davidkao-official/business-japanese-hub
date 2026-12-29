@@ -6,7 +6,7 @@ vi.mock('../i18n/locales', async (importOriginal) => {
 })
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { getStrings, setLocalePreference } from '../i18n/strings'
 import { renderWithAppProviders } from '../test/appProviders'
 import { sampleWorkplaceLearnItem } from '../workplace-learn/sample'
@@ -114,7 +114,7 @@ describe('learning-service home', () => {
     })
     expect(title).toHaveAttribute('lang', 'ja')
     expect(Array.from(title.querySelectorAll('.phrase'), (phrase) => phrase.textContent)).toEqual([
-      '「試験の日本語」', 'から', '「日本の', 'ビジネス社会で使う', '日本語」へ。',
+      '「試験の日本語」', 'から', '「日本の', 'ビジネス社会で', '使う日本語」へ。',
     ])
     for (const phrase of title.querySelectorAll('.phrase')) {
       expect(phrase.textContent).not.toMatch(/[「『（]$/u)
@@ -122,11 +122,43 @@ describe('learning-service home', () => {
     }
   })
 
+  it('supports interactive hero demo tabs, journey stage filters, and FAQ accordion', () => {
+    setLocalePreference(null)
+    renderWithAppProviders(<HomePage />)
+
+    // Default first-visit locale is zh-TW
+    expect(screen.getByRole('heading', { level: 1, name: '從「日文檢定的日文」，成長為「日本商業社會的日文」。' })).toBeInTheDocument()
+
+    // Switch to Tab 2 (N1+ reading multi-meaning grammar)
+    fireEvent.click(screen.getByRole('tab', { name: '研報多義文法' }))
+    expect(screen.getByText(/接續詞「尤も」/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'を抱えつつも、' }))
+    expect(screen.getByText(/表逆接讓步/)).toBeInTheDocument()
+
+    // Switch to Tab 3 (SPI quick drill)
+    fireEvent.click(screen.getByRole('tab', { name: 'SPI 試做' }))
+    fireEvent.click(screen.getByRole('button', { name: /240 円の利益/ }))
+    expect(screen.getByRole('status')).toHaveTextContent('回答正確')
+
+    // Journey stage filter
+    const journey = screen.getByRole('region', { name: '從求職到入社後，都有下一步可以學' })
+    expect(within(journey).getAllByRole('link')).toHaveLength(5)
+    fireEvent.click(within(journey).getByRole('button', { name: '求職・選考' }))
+    expect(within(journey).getAllByRole('link')).toHaveLength(3)
+
+    // FAQ accordion
+    const faq = screen.getByRole('region', { name: '常見問題 FAQ' })
+    const secondQuestion = within(faq).getByRole('button', { name: /介面預設是繁體中文/ })
+    expect(secondQuestion).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(secondQuestion)
+    expect(secondQuestion).toHaveAttribute('aria-expanded', 'true')
+  })
+
   it.each([
     ['zh-TW', '從「日文檢定的日文」，成長為「日本商業社會的日文」。'],
     ['zh-CN', '从「日语考试中的日语」，成长为「日本商业社会中的日语」。'],
     ['en', 'Move beyond Japanese for JLPT exams and into the language of Japan’s business world.'],
-  ] as const)('keeps the dormant %s homepage complete', (locale, headline) => {
+  ] as const)('keeps the %s homepage complete', (locale, headline) => {
     setLocalePreference(locale)
     renderWithAppProviders(<HomePage />)
 

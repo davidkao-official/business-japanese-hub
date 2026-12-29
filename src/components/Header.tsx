@@ -4,6 +4,7 @@ import { useStrings } from '../i18n/strings'
 import { AccountControl } from './AccountControl'
 import { AppearanceControl } from './AppearanceControl'
 import { Brand } from './Brand'
+import { LanguageControl } from './LanguageControl'
 import { Navigation, TabBar } from './Navigation'
 import { ShellMenu } from './ShellMenu'
 
@@ -17,8 +18,8 @@ type CloseFocusTarget = 'trigger' | 'brand' | 'main'
 
 /**
  * Site chrome: header, bottom tab bar and their shared その他 menu. CSS shows
- * either the header navigation or the tab bar; the account entry is one
- * control that stays in the header at every width.
+ * either the header navigation or the tab bar; the language switcher and
+ * account entry stay in the header at every width.
  */
 export function Header() {
   const strings = useStrings()
@@ -131,7 +132,11 @@ export function Header() {
       } else if (focused === headerTriggerRef.current) {
         if (wideQuery.matches) brandRef.current?.focus()
         else if (!desktopQuery.matches) focusVisibleTrigger()
-      } else if (toolsRef.current?.contains(focused) && !focused.closest('.account-control')) {
+      } else if (
+        toolsRef.current?.contains(focused) &&
+        !focused.closest('.account-control') &&
+        !focused.closest('.language-control')
+      ) {
         const visibleFrom = focused.closest('.appearance-preference') ? wideQuery : desktopQuery
         if (!visibleFrom.matches) focusVisibleTrigger()
       }
@@ -160,6 +165,7 @@ export function Header() {
             >
               {strings.nav.plus}
             </NavLink>
+            <LanguageControl variant="desktop" />
             {!menuOpen && <AppearanceControl />}
             <button
               ref={headerTriggerRef}

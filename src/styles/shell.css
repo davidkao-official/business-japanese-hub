@@ -156,6 +156,67 @@
   color: var(--state-disabled-fg);
 }
 
+/* Header language dropdown: always single-line and accessible at every width. */
+.site-header__tools > .language-control--desktop {
+  display: block;
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.site-header__tools .language-control__trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: var(--tap-min);
+  min-block-size: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  border: var(--stroke-thin) solid var(--role-border-control);
+  border-radius: var(--radius-control);
+  background: var(--role-surface-content);
+  color: var(--role-text-primary);
+  font-size: var(--size-ui);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.site-header__tools .language-control__trigger::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: var(--tap-min);
+  transform: translateY(-50%);
+  content: '';
+}
+
+.site-header__tools .language-control__trigger:hover,
+.site-header__tools .language-control__trigger[aria-expanded='true'] {
+  background: var(--role-surface-inset);
+}
+
+.site-header__tools .language-control__menu {
+  border: var(--stroke-thin) solid var(--role-border-subtle);
+  border-radius: var(--radius-menu);
+  background: var(--role-surface-content);
+  box-shadow: var(--shadow-menu);
+}
+
+.site-header__tools .language-control__option {
+  border-radius: var(--radius-control);
+  font-size: var(--size-ui);
+  white-space: nowrap;
+}
+
+.site-header__tools .language-control__option[aria-checked='true'] {
+  background: var(--role-accent-background);
+  color: var(--role-accent-foreground);
+  font-weight: var(--weight-bold);
+}
+
+.site-header__tools .language-control__check {
+  color: var(--role-accent-foreground);
+}
+
 /* The panel hangs just below the sticky header and scrolls inside the viewport. */
 .site-header .account-control__panel {
   inset-block-start: calc(100% + ((var(--header-h) - var(--control-h-sm)) / 2) + var(--space-1));

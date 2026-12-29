@@ -52,8 +52,8 @@ function collectStringLeaves(value: unknown): string[] {
 }
 
 describe('i18n', () => {
-  it('keeps ja as the fallback locale', () => {
-    expect(DEFAULT_LOCALE).toBe('ja')
+  it('keeps zh-TW as the fallback locale', () => {
+    expect(DEFAULT_LOCALE).toBe('zh-TW')
   })
 
   it.each([
@@ -81,20 +81,22 @@ describe('i18n', () => {
     expect(localeFromLanguageTag('fr-FR')).toBeNull()
   })
 
-  it('prefers a persisted presentation-locale override over the browser locale', () => {
-    expect(getActiveLocale()).toBe('ja')
-    setLocalePreference('zh-TW')
-    expect(getActiveLocale()).toBe('zh-TW')
+  it('prefers a persisted presentation-locale override over the default locale', () => {
     setLocalePreference(null)
+    expect(getActiveLocale()).toBe('zh-TW')
+    setLocalePreference('ja')
     expect(getActiveLocale()).toBe('ja')
+    setLocalePreference(null)
+    expect(getActiveLocale()).toBe('zh-TW')
   })
 
   it('keeps a same-tab locale override when localStorage writes fail', () => {
+    setLocalePreference(null)
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('storage denied')
     })
 
-    expect(getActiveLocale()).toBe('ja')
+    expect(getActiveLocale()).toBe('zh-TW')
     act(() => setLocalePreference('zh-CN'))
     expect(getActiveLocale()).toBe('zh-CN')
 
@@ -103,15 +105,16 @@ describe('i18n', () => {
   })
 
   it('reactively switches useLocale/useStrings in the same tab', () => {
+    setLocalePreference(null)
     const { result } = renderHook(() => ({ locale: useLocale(), strings: useStrings() }))
-
-    expect(result.current.locale).toBe('ja')
-    expect(result.current.strings.legal.title).toBe('法律情報')
-
-    act(() => setLocalePreference('zh-TW'))
 
     expect(result.current.locale).toBe('zh-TW')
     expect(result.current.strings.legal.title).toBe('法律資訊')
+
+    act(() => setLocalePreference('ja'))
+
+    expect(result.current.locale).toBe('ja')
+    expect(result.current.strings.legal.title).toBe('法律情報')
 
     act(() => setLocalePreference('zh-CN'))
     expect(result.current.locale).toBe('zh-CN')
