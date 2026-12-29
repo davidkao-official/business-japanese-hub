@@ -164,13 +164,13 @@
   --lp-offer-grid-columns: minmax(0, 1.2fr) minmax(12rem, 0.8fr);
   --lp-offer-cover-max-width: 16rem;
 
-  /* Typography: V1 Japanese UI is local Gothic; material is local Mincho. */
-  --font-ja: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic",
-    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP", system-ui, sans-serif;
-  --font-material: "Hiragino Mincho ProN", "BIZ UDPMincho", "Yu Mincho", "YuMincho",
-    "Noto Serif JP", "Noto Serif CJK JP", var(--font-ja);
+  /* Typography: unified modern Gothic using Noto Sans JP paired with Noto Sans TC. */
+  --font-ja: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic",
+    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", system-ui, sans-serif;
+  --font-material: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic",
+    "Yu Gothic UI", "Yu Gothic", "Noto Sans CJK JP", var(--font-ja);
   --font-en: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-zh-hant: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-zh-hant: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-zh-hans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --font-ko: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --font-sans: var(--font-ja);
