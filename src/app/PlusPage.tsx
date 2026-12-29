@@ -10,7 +10,14 @@ import { trackFunnelStep, useFunnelStep } from '../lib/analytics/funnel'
 import { cancelPlusMembership, type PlusCancelResult } from '../lib/membership/cancel'
 import { startPlusCheckout, submitHostedCheckout } from '../lib/membership/checkout'
 import { useMembershipAccess } from '../lib/membership/MembershipAccessContext'
+import {
+  openPaddleOverlayCheckout,
+  startPaddlePassCheckout,
+  type PaddleCheckoutConfig,
+} from '../lib/membership/paddleCheckout'
+import { usePaddleCheckoutConfig } from '../lib/membership/usePaddleCheckoutConfig'
 import { usePlusCheckoutRevision } from '../lib/membership/usePlusCheckoutRevision'
+import type { PaddlePassPlanCode } from '../lib/payments/paddle/plans'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { PRODUCT_MODES } from './productModes'
 
@@ -21,7 +28,8 @@ export function PlusPage() {
   const { user } = useAuth()
   const { state: membership } = useMembershipAccess()
   const consentRevision = usePlusCheckoutRevision()
-  const checkoutOpen = consentRevision !== null
+  const paddleConfig = usePaddleCheckoutConfig()
+  const checkoutOpen = consentRevision !== null || paddleConfig !== null
   const { opening, marked, ending } = plus.headline
   useDocumentTitle(`${strings.app.name} Plus`)
   useFunnelStep('plus_viewed')
@@ -53,7 +61,9 @@ export function PlusPage() {
       <section className="plus-availability" aria-labelledby="plus-availability-title">
         <h2 id="plus-availability-title">{checkoutOpen ? plus.priceStatus.open : plus.availabilityTitle}</h2>
         {checkoutOpen ? null : <p>{plus.availabilityBody}</p>}
-        <PlusCheckoutPanel consentRevision={consentRevision} />
+        {paddleConfig
+          ? <PlusPaddlePassPanel config={paddleConfig} />
+          : <PlusCheckoutPanel consentRevision={consentRevision} />}
         {checkoutOpen || membership.kind === 'active-member' || membership.kind === 'checking' ? null : <PlusLaunchNotice key={`notice-${user?.id ?? 'signed-out'}`} />}
         {/* Keyed by account so one user's cancel result never shows to the next. */}
         <PlusCancelPanel key={user?.id ?? 'signed-out'} />
@@ -236,6 +246,140 @@ function PlusCheckoutPanel({ consentRevision }: { consentRevision: string | null
         onClick={() => void start()}
       >
         {busy ? checkout.starting : checkout.cta}
+      </button>
+    </div>
+  )
+}
+
+/**
+ * Paddle one-time Pass checkout (30-day / 90-day, non-renewing). Paid access is
+ * granted only after the verified `paddle-webhook` records the membership event.
+ */
+function PlusPaddlePassPanel({ config }: { config: PaddleCheckoutConfig }) {
+  const strings = useStrings().plus
+  const checkout = strings.checkout
+  const pass = strings.paddlePass
+  const { state, retry } = useMembershipAccess()
+  const { getAccessToken } = useAuth()
+  const [selectedPlan, setSelectedPlan] = useState<PaddlePassPlanCode>(
+    config.plans[0]?.planCode ?? 'plus_pass_30d',
+  )
+  const [agreed, setAgreed] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [closed, setClosed] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [completed, setCompleted] = useState(false)
+  const [recheckCount, setRecheckCount] = useState(0)
+
+  const awaitingPaymentResult = completed && state.kind !== 'active-member' &&
+    state.kind !== 'signed-out' && recheckCount < PAYMENT_RECHECK_LIMIT
+  useEffect(() => {
+    if (!awaitingPaymentResult || state.kind === 'checking') return
+    const timer = setTimeout(() => {
+      setRecheckCount((count) => count + 1)
+      retry()
+    }, PAYMENT_RECHECK_MS)
+    return () => clearTimeout(timer)
+  }, [awaitingPaymentResult, state.kind, retry])
+
+  if (state.kind === 'signed-out') {
+    return (
+      <div className="plus-checkout">
+        <p>{checkout.signInPrompt}</p>
+        <AuthPanel />
+      </div>
+    )
+  }
+
+  if (awaitingPaymentResult) {
+    return (
+      <div className="plus-checkout">
+        <h3>{checkout.returnedTitle}</h3>
+        <p>{checkout.returnedBody}</p>
+      </div>
+    )
+  }
+
+  if (state.kind === 'active-member') {
+    return <p className="plus-checkout">{checkout.alreadyMember}</p>
+  }
+
+  if (state.kind !== 'non-member') return null
+
+  const start = async () => {
+    if (busy) return
+    setBusy(true)
+    setClosed(false)
+    setFailed(false)
+    const result = await startPaddlePassCheckout(getAccessToken, selectedPlan, config.consentRevision)
+    if (result.kind === 'checkout') {
+      trackFunnelStep('plus_checkout_started')
+      const opened = await openPaddleOverlayCheckout({
+        environment: config.environment,
+        clientToken: config.clientToken,
+        transactionId: result.transactionId,
+        onCompleted: () => {
+          setCompleted(true)
+          setRecheckCount(0)
+          retry()
+        },
+      })
+      if (!opened) setFailed(true)
+    } else if (result.kind === 'already-member') {
+      retry()
+    } else if (result.kind === 'closed') {
+      setClosed(true)
+    } else {
+      setFailed(true)
+    }
+    setBusy(false)
+  }
+
+  return (
+    <div className="plus-checkout">
+      <h3>{pass.openTitle}</h3>
+      <p>{pass.openBody}</p>
+      <fieldset className="plus-pass-options">
+        <legend>{pass.planGroupLabel}</legend>
+        {config.plans.map((plan) => {
+          const isSelected = selectedPlan === plan.planCode
+          const title = plan.planCode === 'plus_pass_90d' ? pass.plan90dTitle : pass.plan30dTitle
+          const detail = plan.planCode === 'plus_pass_90d' ? pass.plan90dDetail : pass.plan30dDetail
+          return (
+            <label
+              key={plan.planCode}
+              className={isSelected ? 'plus-pass-option plus-pass-option--selected' : 'plus-pass-option'}
+            >
+              <input
+                type="radio"
+                name="plus-paddle-pass"
+                value={plan.planCode}
+                checked={isSelected}
+                onChange={() => setSelectedPlan(plan.planCode)}
+              />
+              <span className="plus-pass-option__title">{title}</span>
+              <span className="plus-pass-option__detail">{detail}</span>
+            </label>
+          )
+        })}
+      </fieldset>
+      <label className="plus-checkout__consent check-row">
+        <input
+          type="checkbox"
+          checked={agreed}
+          onChange={(event) => setAgreed(event.target.checked)}
+        />
+        <span>{pass.consent}</span>
+      </label>
+      {closed ? <p>{checkout.closed}</p> : null}
+      {failed ? <p role="alert">{checkout.failed}</p> : null}
+      <button
+        type="button"
+        className="btn btn--primary"
+        disabled={!agreed || busy}
+        onClick={() => void start()}
+      >
+        {busy ? pass.starting : pass.cta}
       </button>
     </div>
   )

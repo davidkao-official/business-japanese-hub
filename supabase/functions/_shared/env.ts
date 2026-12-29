@@ -12,9 +12,11 @@
  * `OrderResultURL` always point at the same project's Edge Function gateway.
  */
 import type { EcpayEnv } from '../../../src/lib/payments/ecpay/urls.ts';
+import type { PaddleEnv } from '../../../src/lib/payments/paddle/urls.ts';
 import type { PaypalEnv } from '../../../src/lib/payments/paypal/urls.ts';
 
 export type { EcpayEnv };
+export type { PaddleEnv };
 export type { PaypalEnv };
 
 /** Explicit deployment identity used to prevent live/non-live provider mixing. */
@@ -73,6 +75,20 @@ export interface Env {
   plusCheckoutAdmitted: boolean;
   /** Consent/disclosure revision bound to each Plus order; unset keeps checkout closed. */
   plusConsentRevision: string | undefined;
+  /** Paddle Billing environment ('sandbox' | 'live'); optional for non-Paddle deploys. */
+  paddleEnv?: PaddleEnv | undefined;
+  /** Server-only Paddle Billing API key; never exposed to browser clients. */
+  paddleApiKey?: string;
+  /** Server-only Paddle webhook signing secret (ntfset_...); never exposed to clients. */
+  paddleWebhookSecret?: string;
+  /** Public Paddle.js client-side token (test_... / live_...) returned only when admitted. */
+  paddleClientToken?: string;
+  /** Server-authoritative Paddle Price ID for the 30-day one-time Plus Pass. */
+  paddlePriceId30d?: string;
+  /** Server-authoritative Paddle Price ID for the 90-day one-time Plus Pass. */
+  paddlePriceId90d?: string;
+  /** Independent Owner gate for Paddle one-time Pass checkout: opens only when 'true'. */
+  paddleCheckoutAdmitted?: boolean;
 }
 
 /** Minimal reader over the environment (satisfied by `Deno.env`). */
@@ -98,6 +114,13 @@ function parseEcpayEnv(value: string | undefined): EcpayEnv | undefined {
 /** Parse `PAYPAL_ENV`; missing/unknown values disable PayPal. */
 function parsePaypalEnv(value: string | undefined): PaypalEnv | undefined {
   if (value === 'prod') return 'prod';
+  if (value === 'sandbox') return 'sandbox';
+  return undefined;
+}
+
+/** Parse `PADDLE_ENV`; missing/unknown values disable Paddle. */
+function parsePaddleEnv(value: string | undefined): PaddleEnv | undefined {
+  if (value === 'live') return 'live';
   if (value === 'sandbox') return 'sandbox';
   return undefined;
 }
@@ -147,6 +170,13 @@ export function readEnvFrom(reader: EnvReader): Env {
     fundingReconCsv: reader.get('FUNDING_RECON_CSV'),
     plusCheckoutAdmitted: reader.get('PLUS_CHECKOUT_ADMITTED') === 'true',
     plusConsentRevision: reader.get('PLUS_CONSENT_REVISION'),
+    paddleEnv: parsePaddleEnv(reader.get('PADDLE_ENV')),
+    paddleApiKey: reader.get('PADDLE_API_KEY'),
+    paddleWebhookSecret: reader.get('PADDLE_WEBHOOK_SECRET'),
+    paddleClientToken: reader.get('PADDLE_CLIENT_TOKEN'),
+    paddlePriceId30d: reader.get('PADDLE_PRICE_ID_30D'),
+    paddlePriceId90d: reader.get('PADDLE_PRICE_ID_90D'),
+    paddleCheckoutAdmitted: reader.get('PADDLE_CHECKOUT_ADMITTED') === 'true',
   };
 }
 
