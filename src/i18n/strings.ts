@@ -207,6 +207,18 @@ export interface AppStrings {
       returnedTitle: string
       returnedBody: string
     }
+    paddlePass: {
+      openTitle: string
+      openBody: string
+      planGroupLabel: string
+      plan30dTitle: string
+      plan30dDetail: string
+      plan90dTitle: string
+      plan90dDetail: string
+      consent: string
+      cta: string
+      starting: string
+    }
     launchNotice: {
       title: string
       body: string
@@ -673,6 +685,18 @@ const ja: AppStrings = {
       failed: 'お申し込みを開始できませんでした。時間をおいて再度お試しください。',
       returnedTitle: 'お支払い結果を確認しています',
       returnedBody: '決済の反映には数分かかる場合があります。会員状態は自動で更新されます。',
+    },
+    paddlePass: {
+      openTitle: 'Plus パス（買い切り・自動更新なし）のお申し込み',
+      openBody: '自動更新されない期間パスです。決済は海外クレジットカード・Apple Pay・PayPal 対応の Paddle（Merchant of Record）を通じて安全に行われます。',
+      planGroupLabel: 'パスの期間を選択',
+      plan30dTitle: '30日間パス（US$9.99 / 目安 NT$299）',
+      plan30dDetail: '30日間 Plus 教材・学習記録を利用できます。期限終了後に自動課金されません。',
+      plan90dTitle: '90日間パス（US$24.99 / 目安 NT$799）',
+      plan90dDetail: '就活・SPI 対策とビジネス読解を3か月集中して進められます。自動課金はありません。',
+      consent: '自動更新されない買い切りパスであること、および Paddle の販売・返金条件（購入後14日以内の返金申請可）を確認しました。',
+      cta: 'Paddle で購入手続きへ進む',
+      starting: 'Paddle 決済画面を開いています…',
     },
     launchNotice: {
       title: '受け付け開始をメールでお知らせします',
@@ -1155,6 +1179,18 @@ const en: AppStrings = {
       returnedTitle: 'Checking your payment result',
       returnedBody: 'It may take a few minutes for the payment to be reflected. Your membership status updates automatically.',
     },
+    paddlePass: {
+      openTitle: 'Choose a Plus Pass (one-time, no auto-renewal)',
+      openBody: 'A fixed-duration pass with no automatic renewal. Payment is processed securely by Paddle (Merchant of Record) with global cards, Apple Pay, and PayPal.',
+      planGroupLabel: 'Select pass duration',
+      plan30dTitle: '30-Day Pass (US$9.99 / approx. NT$299)',
+      plan30dDetail: '30 days of Plus materials and saved learning history. Stops automatically at expiry.',
+      plan90dTitle: '90-Day Pass (US$24.99 / approx. NT$799)',
+      plan90dDetail: 'Three months for focused SPI prep and business reading. No automatic renewal.',
+      consent: 'I understand this is a non-renewing one-time pass and agree to Paddle’s Buyer Terms, including the 14-day refund policy.',
+      cta: 'Continue to Paddle checkout',
+      starting: 'Opening Paddle checkout…',
+    },
     launchNotice: {
       title: 'Get an email when applications open',
       body: 'We will email the address of your signed-in account once, when applications open. We will not use this request for anything else, and you can withdraw it at any time.',
@@ -1635,6 +1671,18 @@ const zhTW: AppStrings = {
       failed: '無法開始訂閱，請稍後再試。',
       returnedTitle: '正在確認付款結果',
       returnedBody: '付款反映可能需要幾分鐘。會員狀態會自動更新。',
+    },
+    paddlePass: {
+      openTitle: '購買 Plus 通行證（單次買斷、不自動續扣）',
+      openBody: '固定期間的單次通行證，到期自動結束、不會自動續扣。付款透過支援全球信用卡、Apple Pay 與 PayPal 的 Paddle（Merchant of Record）安全處理。',
+      planGroupLabel: '選擇通行證期間',
+      plan30dTitle: '30 天通行證（US$9.99 / 約 NT$299）',
+      plan30dDetail: '30 天內使用全部 Plus 教材與學習紀錄，到期不自動扣款。',
+      plan90dTitle: '90 天通行證（US$24.99 / 約 NT$799）',
+      plan90dDetail: '三個月集中準備日本求職 SPI 與商務閱讀，無自動續扣壓力。',
+      consent: '我了解此為不自動續扣的單次期間通行證，並同意 Paddle 買家條款與 14 天退款政策。',
+      cta: '前往 Paddle 結帳',
+      starting: '正在開啟 Paddle 結帳畫面…',
     },
     launchNotice: {
       title: '開放申請時以 email 通知你',

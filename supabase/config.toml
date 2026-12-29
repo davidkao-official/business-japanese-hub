@@ -96,3 +96,11 @@ verify_jwt = false
 
 [functions.paypal-browser-return]
 verify_jwt = false
+
+[functions.plus-paddle-checkout]
+# GET (the public gate read) carries no JWT; POST self-verifies the bearer.
+verify_jwt = false
+
+[functions.paddle-webhook]
+# Paddle webhook POST carries no user JWT; the handler verifies Paddle-Signature HMAC-SHA256.
+verify_jwt = false
