@@ -28,8 +28,8 @@ function LaunchedLanguageControl({ variant = 'desktop' }: { variant?: 'desktop' 
   useEffect(() => {
     if (variant !== 'desktop' || typeof window.matchMedia !== 'function') return
     const desktopQuery = window.matchMedia('(min-width: 80rem)')
-    const onBreakpointChange = (event: MediaQueryListEvent) => {
-      if (!event.matches) setOpen(false)
+    const onBreakpointChange = (event?: MediaQueryListEvent) => {
+      if (!(event?.matches ?? desktopQuery.matches)) setOpen(false)
     }
     if (typeof desktopQuery.addEventListener === 'function') {
       desktopQuery.addEventListener('change', onBreakpointChange)
