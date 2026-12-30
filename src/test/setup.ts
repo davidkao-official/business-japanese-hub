@@ -23,9 +23,9 @@ Element.prototype.scrollIntoView = () => {}
 beforeEach(() => {
   // Every test renders a fresh "document": Layout's boot entry is unhandled.
   resetBootEntry()
-  // Locale + appearance preferences are presentation state, not durable test
-  // state. Each test starts from the deterministic defaults unless it opts in.
-  window.localStorage.removeItem('business-japanese-hub.locale')
+  // Historical V1 test suites assert Japanese copy; locale-default tests clear
+  // this preference explicitly to exercise the zh-TW first-visit default.
+  window.localStorage.setItem('business-japanese-hub.locale', 'ja')
   window.localStorage.removeItem('business-japanese-hub.appearance')
   // The AppearanceProvider leaves <html data-theme> set for the whole mount;
   // clean the shared jsdom document back to neutral so a dark test cannot

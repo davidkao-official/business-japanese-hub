@@ -50,8 +50,9 @@ describe('S2 Source & Gloss foundation', () => {
 
   it('keeps the Japanese stacks and type, geometry, and breakpoint vocabulary in tokens', () => {
     expect(tokensCss).toContain(':lang(ja)')
-    expect(tokensCss).toContain('--font-ja: "Hiragino Sans"')
-    expect(tokensCss).toContain('--font-material: "Hiragino Mincho ProN"')
+    expect(tokensCss).toContain('--font-ja: "Noto Sans JP", "Hiragino Sans"')
+    expect(tokensCss).toContain('--font-material: "Noto Sans JP", "Hiragino Sans"')
+    expect(tokensCss).toContain('--font-zh-hant: "Noto Sans TC"')
     expect(tokensCss).not.toMatch(/--font-ja:[^;]*(?:Inter|Noto Sans TC|PingFang TC)/)
     expect(tokensCss).toContain('--size-caption: 0.8125rem')
     expect(tokensCss).toContain('--radius-control: 7px')

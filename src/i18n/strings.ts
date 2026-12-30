@@ -1,4 +1,4 @@
-import { jaLearningUi, zhTWLearningUi, type LearningUiStrings } from './learningUi'
+import { enLearningUi, jaLearningUi, zhTWLearningUi, type LearningUiStrings } from './learningUi'
 /**
  * i18n — typed, framework-free string module.
  * ---------------------------------------------------------------------
@@ -153,6 +153,29 @@ export interface AppStrings {
       explanation: string
       source: string
     }
+    demo: {
+      badge: string
+      tabs: [string, string, string]
+      readingTag: string
+      readingHint: string
+      readingGlosses: {
+        kakae: { term: string; reading: string; usage: string; others: string }
+        mottomo: { term: string; reading: string; usage: string; others: string }
+      }
+      readingCta: string
+      spiTag: string
+      spiPromptJa: string
+      spiChoices: Array<{ label: string; textJa: string; correct: boolean }>
+      spiCorrectLabel: string
+      spiIncorrectLabel: string
+      spiExplanation: string
+      spiCta: string
+    }
+    pains: {
+      eyebrow: string
+      title: string
+      items: Array<{ tag: string; quote: string; solution: string }>
+    }
     journey: {
       title: string
       lead: string
@@ -160,6 +183,12 @@ export interface AppStrings {
       /** The five career stages, in order (docs/product-contract.md §2). */
       stages: [string, string, string, string, string]
       allStages: string
+      filters: {
+        all: string
+        jobhunt: string
+        workplace: string
+        pro: string
+      }
       contents: Record<'learn' | 'read' | 'practice' | 'my-learning' | 'experience', { title: string; summary: string }>
     }
     record: {
@@ -172,6 +201,11 @@ export interface AppStrings {
       panelNote: string
     }
     comparePlus: string
+    faq: {
+      eyebrow: string
+      title: string
+      items: Array<{ question: string; answer: string }>
+    }
     founders: {
       lead: string
       aboutLink: string
@@ -599,7 +633,7 @@ const ja: AppStrings = {
       badge: '日本語能力試験 N1 に合格し、日本で働く・働きたい方へ',
       headline: {
         opening: '「', examJapanese: '試験の日本語', afterExam: '」', beforeWorkplace: 'から「',
-        workplaceJapanese: ['日本の', 'ビジネス社会で使う', '日本語'], ending: '」へ。',
+        workplaceJapanese: ['日本の', 'ビジネス社会で', '使う日本語'], ending: '」へ。',
       },
       support: '就職活動の Web テスト、企業資料の読解、入社後の報告や相談まで。読める日本語を、仕事で使える日本語にしていきます。',
       trySpiSample: 'SPI 無料サンプルを解く',
@@ -611,12 +645,59 @@ const ja: AppStrings = {
       explanation: '解説',
       source: '無料で読めるサンプル教材（架空の場面）',
     },
+    demo: {
+      badge: 'ログイン不要・ミニ体験',
+      tabs: ['職場の例文', '研報の多義文法', 'SPI 非言語'],
+      readingTag: 'ビジネス読解 · N1+ 多義・使い分け体験',
+      readingHint: '破線表現をクリックすると、本記事での用法と他の主な意味を比べられます。',
+      readingGlosses: {
+        kakae: {
+          term: 'を抱えつつも、',
+          reading: 'をかかえつつも',
+          usage: '【本記事の用法】「〜つつも」の逆接・譲歩（下振れ要因を持ち続けながらも、なお〜）。',
+          others: '【他の主な意味】①「〜つつ」単独＝同時進行 ②「〜つつある」＝変化の進行。動詞「抱える」は実務で課題・案件を背負う意味で頻出。',
+        },
+        mottomo: {
+          term: 'もっとも、',
+          reading: 'もっとも',
+          usage: '【本記事の用法】接続詞「尤も」（ただし・とはいえ、通常ひらがな表記）。前文を認めたうえで本音の警戒点へ切り替えます。',
+          others: '【他の主な意味】①最も（副詞：一番・最上）②尤も（名詞・形容動詞・間投詞：納得・当然／例：ごもっともです）③尤も（接続詞：ただし＝本記事）。',
+        },
+      },
+      readingCta: 'ビジネス読解サンプルを見る',
+      spiTag: 'SPI 非言語 · 割合と損益（1分チェック）',
+      spiPromptJa: '原価 2,000 円の商品に 40% の利益を見込んで定価をつけ、定価の 20% 引きで販売しました。利益はいくら？',
+      spiChoices: [
+        { label: 'A', textJa: '240 円の利益', correct: true },
+        { label: 'B', textJa: '400 円の利益', correct: false },
+        { label: 'C', textJa: '利益は 0 円', correct: false },
+      ],
+      spiCorrectLabel: '正解です',
+      spiIncorrectLabel: '解説を確認しましょう',
+      spiExplanation: '定価＝2,000×1.4＝2,800円、売価＝2,800×0.8＝2,240円、利益＝240円。「40%増のあと20%引き＝20%増」と誤算させる定番問題です。',
+      spiCta: 'SPI 無料サンプルをさらに解く',
+    },
+    pains: {
+      eyebrow: 'N1 合格後にぶつかりやすい 3 つの壁',
+      title: '「読めるのに、仕事で使えない」瞬間はありませんか',
+      items: [
+        { tag: '就活 SPI', quote: '「N1 は高得点なのに、SPI 非言語は条件の整理だけで制限時間が足りなくなる。」', solution: '「題意・整理・処理」の 3 段階に分け、どこで迷ったかを可視化します。' },
+        { tag: '企業レポート・IR', quote: '「漢字は分かるのに、『もっとも、〜つつも』で筆者の本音がどこにあるか掴めない。」', solution: '日本語の原文で、多義語彙・論理構造・ビジネス文脈まで丁寧に解き明かします。' },
+        { tag: '日本職場の報連相', quote: '「進捗の遅れを誠実に伝えたいのに、どう言えば信頼を損ねないか迷う。」', solution: '実務の場面に沿って、事実と次回報告の見通しをセットで伝える表現を磨きます。' },
+      ],
+    },
     journey: {
       title: '就職活動から入社後まで、次に学ぶことがある',
       lead: 'ひとつのキャリアの流れに沿って学べます。内定はゴールではありません。',
       contentLabel: '学び方',
       stages: ['就職準備', '選考', '入社', '職場に慣れる', '専門性を高める'],
       allStages: 'すべての段階',
+      filters: {
+        all: 'すべての段階',
+        jobhunt: '就職準備・選考',
+        workplace: '入社・職場',
+        pro: '専門性・読解',
+      },
       contents: {
         practice: { title: '就活 Web テスト対策', summary: 'SPI の言語・非言語を、分野ごとに練習する' },
         read: { title: 'ビジネス資料の読解と書籍', summary: '日本語の原文で、資料の論点と文脈を読む' },
@@ -639,6 +720,15 @@ const ja: AppStrings = {
       panelNote: '観察された結果を示すもので、間違いの原因を判定するものではありません。',
     },
     comparePlus: '無料と Plus の違いを見る',
+    faq: {
+      eyebrow: '始める前の確認',
+      title: 'よくある質問 FAQ',
+      items: [
+        { question: '登録やクレジットカードなしで試せますか？', answer: 'はい。SPI 無料サンプルや公開中の読解・職場表現サンプルは、ログイン不要でブラウザからすぐ体験できます。' },
+        { question: '表示言語を切り替えても、教材の日本語レベルは変わりませんか？', answer: '変わりません。ヘッダーから繁體中文・简体中文・日本語の UI を切り替えられ、教材本文や実戦表現は本物のビジネス日本語のまま学べます。' },
+        { question: '学習記録に架空のスコアやランクは表示されますか？', answer: '表示されません。実際の解答と保存履歴だけにもとづき、次に復習すべき内容を分かりやすく示します。' },
+      ],
+    },
     founders: {
       lead: '「N1の先で、日本語を本当に仕事で使える力にするには？」という問いから、Business Japanese Hub は始まりました。',
       aboutLink: 'Business Japanese Hub について',
@@ -988,7 +1078,7 @@ const ja: AppStrings = {
 
 const en: AppStrings = {
   learningUi: {
-    ...jaLearningUi,
+    ...enLearningUi,
     webWhatIsAskedLabel: 'What the question asks',
     webSolutionLabel: 'Approach',
     webExplanationLabel: 'Explanation',
@@ -1092,12 +1182,59 @@ const en: AppStrings = {
       explanation: 'Explanation',
       source: 'Free sample lesson (fictional situation)',
     },
+    demo: {
+      badge: 'Zero-login demo',
+      tabs: ['Workplace example', 'N1+ grammar gloss', 'SPI quick drill'],
+      readingTag: 'Business reading · N1+ multi-meaning grammar',
+      readingHint: 'Click a highlighted phrase below to compare this usage with other common meanings.',
+      readingGlosses: {
+        kakae: {
+          term: 'を抱えつつも、',
+          reading: 'をかかえつつも',
+          usage: 'In this context: concessive "while carrying downside risks, still...".',
+          others: 'Other uses: plain 〜つつ marks simultaneous action; 〜つつある marks ongoing change; 抱える in business means handling issues or projects.',
+        },
+        mottomo: {
+          term: 'もっとも、',
+          reading: 'もっとも',
+          usage: 'In this context: conjunction 尤も ("however / that said"), introducing the report’s real caution.',
+          others: 'Other meanings: ① 最も (adverb: most / highest) ② 尤も (reasonable / understandable, e.g. ごもっともです) ③ 尤も (conjunction: however = this article).',
+        },
+      },
+      readingCta: 'Open Business Reading samples',
+      spiTag: 'SPI nonverbal · Percentage & profit (1-min check)',
+      spiPromptJa: '原価 2,000 円の商品に 40% の利益を見込んで定価をつけ、定価の 20% 引きで販売しました。利益はいくら？',
+      spiChoices: [
+        { label: 'A', textJa: '240 円の利益', correct: true },
+        { label: 'B', textJa: '400 円の利益', correct: false },
+        { label: 'C', textJa: '利益は 0 円', correct: false },
+      ],
+      spiCorrectLabel: 'Correct',
+      spiIncorrectLabel: 'Not quite — check the steps',
+      spiExplanation: 'List price = ¥2,800 (¥2,000 × 1.4); 20% off = ¥2,240; profit = ¥240. Subtracting 20% directly from 40% is a classic SPI trap.',
+      spiCta: 'Continue to free SPI samples',
+    },
+    pains: {
+      eyebrow: 'Why JLPT N1 alone hits a wall',
+      title: 'Three moments every foreign professional in Japan recognizes',
+      items: [
+        { tag: 'SPI Web test', quote: '"I passed N1, yet decoding SPI nonverbal conditions still eats half my timer."', solution: 'Break each problem into meaning, setup, and working so bottlenecks stand out.' },
+        { tag: 'Reports & IR', quote: '"I know every kanji, yet connectors like もっとも hide the real warning."', solution: 'Read authentic Japanese prose with clickable multi-meaning grammar and context notes.' },
+        { tag: 'Workplace reporting', quote: '"When a task slips, I want to be honest without sounding unreliable."', solution: 'Practise real workplace phrasing that pairs clear facts with the next update time.' },
+      ],
+    },
     journey: {
       title: 'Something to learn next, from job hunting to life at work',
       lead: 'Learn along one career path. A job offer is not the finish line.',
       contentLabel: 'Ways to learn',
       stages: ['Preparing', 'Selection', 'Joining', 'Settling in', 'Specializing'],
       allStages: 'Every stage',
+      filters: {
+        all: 'All stages',
+        jobhunt: 'Job hunt',
+        workplace: 'On the job',
+        pro: 'Deep reading',
+      },
       contents: {
         practice: { title: 'Recruitment Web tests', summary: 'Practise SPI verbal and nonverbal units' },
         read: { title: 'Business reading and books', summary: 'Read the argument and context in the original Japanese' },
@@ -1120,6 +1257,15 @@ const en: AppStrings = {
       panelNote: 'This shows observed results. It does not diagnose the cause of a mistake.',
     },
     comparePlus: 'Compare Free and Plus',
+    faq: {
+      eyebrow: 'Before you begin',
+      title: 'Frequently asked questions',
+      items: [
+        { question: 'Do I need an account or credit card to start?', answer: 'No. Free SPI samples, public reading materials, and workplace lessons work right in your browser.' },
+        { question: 'Does switching the UI language simplify the Japanese materials?', answer: 'No. Interface controls switch freely between Traditional Chinese, Simplified Chinese, and Japanese, while authentic Japanese business materials stay intact.' },
+        { question: 'Does My Learning invent scores or readiness ratings?', answer: 'No. It records only your real answers and saved items so you know exactly what to review next.' },
+      ],
+    },
     founders: {
       lead: 'Business Japanese Hub began with one question: after N1, how does Japanese become a real working skill?',
       aboutLink: 'About Business Japanese Hub',
@@ -1573,12 +1719,59 @@ const zhTW: AppStrings = {
       explanation: '解說',
       source: '可免費閱讀的範例教材（虛構情境）',
     },
+    demo: {
+      badge: '免登入即時體驗',
+      tabs: ['職場例句', '研報多義文法', 'SPI 試做'],
+      readingTag: '商業閱讀 · N1+ 多義文法體驗',
+      readingHint: '點擊下方虛線標記，查看本篇用法與其他常見含義辨析。',
+      readingGlosses: {
+        kakae: {
+          term: 'を抱えつつも、',
+          reading: 'をかかえつつも',
+          usage: '【本篇用法】「〜つつも」表逆接讓步（背負下行風險的同時，仍舊…）。',
+          others: '【其他常見義】①單用「〜つつ」＝同時進行 ②「〜つつある」＝變化進行中；動詞「抱える」在商務上指背負課題或案件。',
+        },
+        mottomo: {
+          term: 'もっとも、',
+          reading: 'もっとも',
+          usage: '【本篇用法】接續詞「尤も」（不過／話雖如此，通常寫平假名），用於切入真正警戒點。',
+          others: '【其他常見義】①最も（副詞：最・第一）②尤も（名詞／形容動詞：理所當然・有道理，如「ごもっともです」）③尤も（接續詞：不過＝本篇）。',
+        },
+      },
+      readingCta: '前往商業閱讀體驗完整文章',
+      spiTag: 'SPI 非語言 · 比例與損益（1 分鐘試做）',
+      spiPromptJa: '原価 2,000 円の商品に 40% の利益を見込んで定価をつけ、定価の 20% 引きで販売しました。利益はいくら？',
+      spiChoices: [
+        { label: 'A', textJa: '240 円の利益', correct: true },
+        { label: 'B', textJa: '400 円の利益', correct: false },
+        { label: 'C', textJa: '利益は 0 円', correct: false },
+      ],
+      spiCorrectLabel: '回答正確',
+      spiIncorrectLabel: '差一點，看解析',
+      spiExplanation: '定價＝2,000×1.4＝2,800 日圓；八折售價＝2,800×0.8＝2,240 日圓；利潤＝240 日圓。直接心算「+40%再-20%＝+20%」是 SPI 最經典陷阱。',
+      spiCta: '繼續挑戰完整 SPI 免費範例',
+    },
+    pains: {
+      eyebrow: '為什麼考過 N1 還是卡關？',
+      title: '這三個瞬間，你是不是也很有感',
+      items: [
+        { tag: '就活 SPI', quote: '「N1 考很高，但寫 SPI 非語言時光看懂日文題意就花掉一半時間。」', solution: '拆分「題意・整理・計算」三步驟，快速抓出卡關點。' },
+        { tag: '商業研報・IR', quote: '「每個漢字都認識，但『もっとも、〜つつも』讀完還是抓不到報告真正的本音。」', solution: '直接從日文原文切入，標出多義文法、邏輯轉折與商務脈絡。' },
+        { tag: '日本職場溝通', quote: '「進度延誤想誠實回報，卻不知道怎麼說才不會讓日本主管覺得沒責任感。」', solution: '透過真實職場案例，練出兼顧事實與下次報告時間的回報表達。' },
+      ],
+    },
     journey: {
       title: '從求職到入社後，都有下一步可以學',
       lead: '沿著同一條職涯路線學習。拿到內定不是終點。',
       contentLabel: '學習方式',
       stages: ['求職準備', '選考', '入社', '適應職場', '提升專業'],
       allStages: '所有階段',
+      filters: {
+        all: '全部階段',
+        jobhunt: '求職・選考',
+        workplace: '入社・職場',
+        pro: '商業精讀',
+      },
       contents: {
         practice: { title: '求職 Web Test 練習', summary: '依單元練習 SPI 語言與非語言題' },
         read: { title: '商業資料閱讀與書籍', summary: '直接從日文原文掌握論點與脈絡' },
@@ -1601,6 +1794,15 @@ const zhTW: AppStrings = {
       panelNote: '這裡顯示觀察到的結果，不判定答錯的原因。',
     },
     comparePlus: '查看免費與 Plus 的差異',
+    faq: {
+      eyebrow: '開始前你可能想知道',
+      title: '常見問題 FAQ',
+      items: [
+        { question: '一定要註冊帳號或綁定信用卡才能體驗嗎？', answer: '不需要。SPI 免費範例、公開商業閱讀與職場範例都可以在瀏覽器直接練習，免註冊、免綁卡。' },
+        { question: '介面預設是繁體中文，教材內容會因此變淺嗎？', answer: '不會。右上角可隨時切換繁體中文、簡體中文與日本語介面，而所有商業文章原文、SPI 題幹與職場例句皆保留原汁原味的商務日文。' },
+        { question: '學習紀錄會不會給出虛構的等級或分數？', answer: '不會。學習紀錄只呈現你實際作答與保存的真實結果，幫你在下次回來時精準接續複習。' },
+      ],
+    },
     founders: {
       lead: 'Business Japanese Hub 從一個問題開始：「N1 之後，我要怎麼讓日文真正變成工作能力？」',
       aboutLink: '關於 Business Japanese Hub',
@@ -2043,12 +2245,59 @@ const zhCN: AppStrings = {
       explanation: '解说',
       source: '可免费阅读的示例教材（虚构情境）',
     },
+    demo: {
+      badge: '免登录即时体验',
+      tabs: ['职场例句', '研报多义语法', 'SPI 试做'],
+      readingTag: '商业阅读 · N1+ 多义语法体验',
+      readingHint: '点击下方虚线标记，查看本篇用法与其他常见含义辨析。',
+      readingGlosses: {
+        kakae: {
+          term: 'を抱えつつも、',
+          reading: 'をかかえつつも',
+          usage: '【本篇用法】「〜つつも」表逆接让步（背负下行风险的同时，仍旧…）。',
+          others: '【其他常见义】①单用「〜つつ」＝同时进行 ②「〜つつある」＝变化进行中；动词「抱える」在商务上指背负课题或案件。',
+        },
+        mottomo: {
+          term: 'もっとも、',
+          reading: 'もっとも',
+          usage: '【本篇用法】接续词「尤も」（不过／话虽如此，通常写平假名），用于切入真正警戒点。',
+          others: '【其他常见义】①最も（副词：最・第一）②尤も（名词／形容动词：理所当然・有道理，如「ごもっともです」）③尤も（接续词：不过＝本篇）。',
+        },
+      },
+      readingCta: '前往商业阅读体验完整文章',
+      spiTag: 'SPI 非言语 · 比例与损益（1 分钟试做）',
+      spiPromptJa: '原価 2,000 円の商品に 40% の利益を見込んで定価をつけ、定価の 20% 引きで販売しました。利益はいくら？',
+      spiChoices: [
+        { label: 'A', textJa: '240 円の利益', correct: true },
+        { label: 'B', textJa: '400 円の利益', correct: false },
+        { label: 'C', textJa: '利益は 0 円', correct: false },
+      ],
+      spiCorrectLabel: '回答正确',
+      spiIncorrectLabel: '差一点，看解析',
+      spiExplanation: '定价＝2,000×1.4＝2,800 日元；八折售价＝2,800×0.8＝2,240 日元；利润＝240 日元。直接心算「+40%再-20%＝+20%」是 SPI 常见陷阱。',
+      spiCta: '继续挑战完整 SPI 免费范例',
+    },
+    pains: {
+      eyebrow: '为什么考过 N1 还是卡壳？',
+      title: '这三个瞬间，你是不是也很有同感',
+      items: [
+        { tag: '就活 SPI', quote: '「N1 考很高，但做 SPI 非言语时光看懂日语题意就花掉一半时间。」', solution: '拆分「题意・整理・计算」三步骤，快速抓出卡关点。' },
+        { tag: '商业研报・IR', quote: '「每个汉字都认识，但『もっとも、〜つつも』读完还是抓不到报告真正的重点。」', solution: '直接从日语原文切入，标出多义语法、逻辑转折与商务语境。' },
+        { tag: '日本职场沟通', quote: '「进度延误想诚实汇报，却不知道怎么说才不会让日本上司觉得没责任感。」', solution: '通过真实职场案例，练出兼顾事实与下一步安排的汇报表达。' },
+      ],
+    },
     journey: {
       title: '从求职到入职后，都有下一步可以学',
       lead: '沿着同一条职业路线学习。拿到内定不是终点。',
       contentLabel: '学习方式',
       stages: ['求职准备', '选考', '入职', '适应职场', '提升专业'],
       allStages: '所有阶段',
+      filters: {
+        all: '全部阶段',
+        jobhunt: '求职・选考',
+        workplace: '入职・职场',
+        pro: '商业精读',
+      },
       contents: {
         practice: { title: '求职 Web Test 练习', summary: '按单元练习 SPI 语言与非语言题' },
         read: { title: '商业资料阅读与书籍', summary: '直接从日文原文掌握论点与语境' },
@@ -2071,6 +2320,15 @@ const zhCN: AppStrings = {
       panelNote: '这里显示观察到的结果，不判定答错的原因。',
     },
     comparePlus: '查看免费与 Plus 的差异',
+    faq: {
+      eyebrow: '开始前你可能想知道',
+      title: '常见问题 FAQ',
+      items: [
+        { question: '一定要注册账号或绑定信用卡才能体验吗？', answer: '不需要。SPI 免费范例、公开商业阅读与职场示例都可以在浏览器直接练习，无须注册或绑卡。' },
+        { question: '界面切换成中文后，教材内容会因此变浅吗？', answer: '不会。右上角可随时切换繁体中文、简体中文与日语界面，而所有商业文章原文、SPI 题干与职场例句皆保留原汁原味的商务日语。' },
+        { question: '学习记录会不会给出虚构的等级或分数？', answer: '不会。学习记录只呈现你实际作答与保存的真实结果，帮助你在下次回来时精准接续复盘。' },
+      ],
+    },
     founders: {
       lead: 'Business Japanese Hub 从一个问题开始：「N1 之后，我要怎么让日语真正变成工作能力？」',
       aboutLink: '关于 Business Japanese Hub',
@@ -2161,29 +2419,17 @@ function readPersistedLocale(): Locale | null {
   }
 }
 
-function readBrowserLocale(): Locale {
-  if (typeof navigator === 'undefined') return DEFAULT_LOCALE
-  const candidates = [
-    ...(Array.isArray(navigator.languages) ? navigator.languages : []),
-    navigator.language,
-  ]
-  for (const candidate of candidates) {
-    const locale = localeFromLanguageTag(candidate)
-    if (locale) return locale
-  }
-  return DEFAULT_LOCALE
-}
-
 /**
- * Runtime presentation locale. A persisted preference wins over browser
- * language only after that locale launches. V1 is Japanese-only; this lookup
- * never rewrites a dormant preference. This value is presentation-only and must never be used to infer
+ * Runtime presentation locale. A persisted preference wins when that locale is
+ * launched; first-time visitors default to `DEFAULT_LOCALE` (zh-TW) and can
+ * switch languages from the header dropdown. Dormant preferences are never
+ * overwritten. This value is presentation-only and must never be used to infer
  * consumer jurisdiction, tax treatment, payment provider, or entitlement.
  */
 export function getActiveLocale(): Locale {
   const preferred = volatileLocaleOverride !== undefined
-    ? volatileLocaleOverride ?? readBrowserLocale()
-    : readPersistedLocale() ?? readBrowserLocale()
+    ? volatileLocaleOverride ?? DEFAULT_LOCALE
+    : readPersistedLocale() ?? DEFAULT_LOCALE
   return resolveLaunchedLocale(preferred, LAUNCHED_LOCALES)
 }
 

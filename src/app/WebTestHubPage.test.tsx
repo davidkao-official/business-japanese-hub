@@ -569,7 +569,7 @@ describe('Web Test discovery and runner-entry routes', () => {
 
   it.each(['matching', 'absent', 'mismatched-version'] as const)('keeps V1 feedback Japanese with %s support overlays through the member flow', async (overlayCase) => {
     fetchPracticePayloadMock.mockClear()
-    setLocalePreference('zh-TW')
+    setLocalePreference('ja')
     expect(getActiveLocale()).toBe('ja')
     const release = preparePrivatePracticeQuestionBankRelease('practice-web-test-fixture', nonProprietaryPracticeQuestionBankFixture)
     if (!release.ok) throw new Error(release.reason)
@@ -636,7 +636,7 @@ describe('Web Test discovery and runner-entry routes', () => {
     expect(grid.getByRole('columnheader', { name: '担当業務' })).toHaveAttribute('scope', 'col')
     expect(grid.getByRole('rowheader', { name: '甲' })).toHaveAttribute('scope', 'row')
     expect(screen.getByText('該当')).toBeInTheDocument()
-    expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('zh-TW')
+    expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('ja')
     expect(screen.getByText('請輸入三。')).toHaveAttribute('lang', 'ja')
     rendered.authClient.emitAuthStateChange({ id: 'synthetic-member', email: 'refreshed@example.com' })
     await Promise.resolve()

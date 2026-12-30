@@ -14,7 +14,16 @@ afterEach(() => {
   window.history.replaceState(null, '', '/')
 })
 
-describe('Japanese learning interface', () => {
+describe('Multi-locale learning interface', () => {
+  it('renders the homepage in Traditional Chinese by default when no preference is stored', () => {
+    setLocalePreference(null)
+    window.history.replaceState(null, '', '/')
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: '從「日文檢定的日文」，成長為「日本商業社會的日文」。' })).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('zh-TW')
+    expect(screen.getByRole('button', { name: '顯示語言: 繁體中文' })).toBeInTheDocument()
+  })
+
   it.each([
     ['/', '「試験の日本語」から「日本のビジネス社会で使う日本語」へ。'],
     ['/practice/web-test', jaLearningUi.webTitle],
@@ -25,14 +34,14 @@ describe('Japanese learning interface', () => {
     ['/read', '日本のビジネス資料を、文脈とともに読む'],
     ['/about', 'Business Japanese Hubについて'],
     ['/practice/web-test/about-spi', 'SPIとは？日本での就職・転職前に知っておきたいWebテスト'],
-  ])('renders %s in Japanese without rewriting the dormant preference', (path, heading) => {
-    setLocalePreference('zh-TW')
+  ])('renders %s in Japanese when ja is selected', (path, heading) => {
+    setLocalePreference('ja')
     window.history.replaceState(null, '', path)
     render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('ja')
-    expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('zh-TW')
-    expect(screen.queryByRole('button', { name: /表示言語/ })).not.toBeInTheDocument()
+    expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('ja')
+    expect(screen.getByRole('button', { name: '表示言語: 日本語' })).toBeInTheDocument()
     const walker = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT)
     let node = walker.nextNode()
     while (node) {
@@ -44,7 +53,7 @@ describe('Japanese learning interface', () => {
     }
   })
 
-  it('uses draft Japanese category labels by default and retains dormant Chinese labels', () => {
+  it('uses Traditional Chinese category labels by default and retains Japanese labels', () => {
     const categoryLabels = [
       ['verbal', 'vocabulary-in-context', 'webCategoryVocabularyInContext'],
       ['verbal', 'semantic-relation', 'webCategorySemanticRelation'],
@@ -56,7 +65,8 @@ describe('Japanese learning interface', () => {
       ['nonverbal', 'conditions-and-ordering', 'webCategoryConditionsAndOrdering'],
     ] as const
     for (const [domain, category, key] of categoryLabels) {
-      expect(practiceDiscoveryCategoryLabel('practice-web-test-spi-v1', 'spi', domain, category)).toBe(jaLearningUi[key])
+      expect(practiceDiscoveryCategoryLabel('practice-web-test-spi-v1', 'spi', domain, category)).toBe(zhTWLearningUi[key])
+      expect(practiceDiscoveryCategoryLabel('practice-web-test-spi-v1', 'spi', domain, category, 'ja')).toBe(jaLearningUi[key])
     }
     expect(practiceDiscoveryCategoryLabel('practice-web-test-spi-v1', 'spi', 'verbal', 'semantic-relation', 'zh-TW')).toBe('語句關係')
     expect(practiceDiscoveryCategoryLabel('practice-web-test-spi-v1', 'spi', 'verbal', 'private-editorial-label')).toBeUndefined()

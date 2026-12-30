@@ -150,7 +150,8 @@ describe('Issue #72 About public contract', () => {
       expect(card).toHaveAttribute('lang', 'ja')
       expect(within(card).getAllByRole('listitem').map((item) => item.textContent)).toEqual(profile.text.ja.credentials)
     }
-    const names = FOUNDER_PROFILE.languages!.map(({ label }) => screen.getByText(label))
+    const main = screen.getByRole('main')
+    const names = FOUNDER_PROFILE.languages!.map(({ label }) => within(main).getByText(label))
     expect(names.map((name) => [name.textContent, name.lang])).toEqual([
       ['繁體中文', 'zh-TW'], ['日本語', 'ja'], ['English', 'en'],
     ])
