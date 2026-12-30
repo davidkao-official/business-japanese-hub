@@ -43,7 +43,7 @@ describe('legal pages', () => {
     expect(screen.getByRole('heading', { name: '価格・支払' })).toBeInTheDocument()
   })
 
-  it.each(['zh-TW', 'zh-CN', 'en'] as const)('renders Traditional Chinese legal text for %s (with zh-TW default fallback for dormant en)', (locale) => {
+  it.each(['zh-TW', 'zh-CN'] as const)('renders Traditional Chinese legal text for %s', (locale) => {
     setLocalePreference(locale)
     renderWithAppProviders(
       <Routes><Route path="/legal/:slug" element={<LegalPage />} /></Routes>,
@@ -56,6 +56,17 @@ describe('legal pages', () => {
     } else {
       expect(screen.queryByText(/简体中文版本/)).not.toBeInTheDocument()
     }
+  })
+
+  it('renders English legal text when en is active', () => {
+    setLocalePreference('en')
+    renderWithAppProviders(
+      <Routes><Route path="/legal/:slug" element={<LegalPage />} /></Routes>,
+      { initialEntries: ['/legal/refunds'] },
+    )
+    expect(screen.getByRole('heading', { name: 'Returns & Refunds Policy' })).toHaveAttribute('lang', 'en')
+    expect(document.querySelector('.legal-doc__body')).toHaveAttribute('lang', 'en')
+    expect(screen.queryByText(/简体中文版本/)).not.toBeInTheDocument()
   })
 
   it('renders a not-found state for an unknown slug', () => {

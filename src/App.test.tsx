@@ -78,12 +78,12 @@ describe('application shell', () => {
     expect(heading).toHaveTextContent('「試験の日本語」から「日本のビジネス社会で使う日本語」へ。')
   })
 
-  it('updates the Library SPA root lang for launched locales and falls back to zh-TW for dormant en', async () => {
+  it('updates the Library SPA root lang for launched locales including zh-CN and en', async () => {
     setLocalePreference('zh-CN')
     renderShellRoutes(['/'])
     await waitFor(() => expect(document.documentElement).toHaveAttribute('lang', 'zh-CN'))
     setLocalePreference('en')
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('lang', 'zh-TW'))
+    await waitFor(() => expect(document.documentElement).toHaveAttribute('lang', 'en'))
     setLocalePreference(null)
   })
 

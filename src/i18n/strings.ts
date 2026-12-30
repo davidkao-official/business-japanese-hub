@@ -1,4 +1,4 @@
-import { jaLearningUi, zhTWLearningUi, type LearningUiStrings } from './learningUi'
+import { enLearningUi, jaLearningUi, zhTWLearningUi, type LearningUiStrings } from './learningUi'
 /**
  * i18n — typed, framework-free string module.
  * ---------------------------------------------------------------------
@@ -1078,7 +1078,7 @@ const ja: AppStrings = {
 
 const en: AppStrings = {
   learningUi: {
-    ...jaLearningUi,
+    ...enLearningUi,
     webWhatIsAskedLabel: 'What the question asks',
     webSolutionLabel: 'Approach',
     webExplanationLabel: 'Explanation',
